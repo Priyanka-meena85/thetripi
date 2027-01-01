@@ -11,7 +11,7 @@ export default async function AdminDashboardLayout({ children }: { children: Rea
     <div className="flex min-h-screen bg-muted/30">
       <AdminSidebar name={session?.name ?? ""} role={session?.role ?? "STAFF"} />
       <main className="flex-1 overflow-y-auto">
-        <div className="relative flex h-14 items-center justify-end bg-white px-6 shadow-sm">
+        <div className="relative flex h-14 items-center justify-end bg-white pr-6 pl-16 shadow-sm lg:pl-6">
           <NotificationsBell items={notifications.items} count={notifications.count} />
           <div className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-navy via-brand-blue to-brand-orange" />
         </div>

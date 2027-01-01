@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 import {
   LayoutDashboard,
   Newspaper,
@@ -24,6 +25,8 @@ import {
   LogOut,
   ExternalLink,
   Send,
+  Menu,
+  X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { logoutAction } from "@/lib/actions/auth";
@@ -52,15 +55,18 @@ function NavLink({
   label,
   icon: Icon,
   active,
+  onNavigate,
 }: {
   href: string;
   label: string;
   icon: typeof LayoutDashboard;
   active: boolean;
+  onNavigate?: () => void;
 }) {
   return (
     <Link
       href={href}
+      onClick={onNavigate}
       className={cn(
         "group relative flex items-center gap-2.5 rounded-lg py-1.5 pr-3 pl-3.5 text-sm font-medium transition-colors",
         active ? "bg-white/10 text-white" : "text-white/55 hover:bg-white/5 hover:text-white"
@@ -81,71 +87,124 @@ function NavLink({
 export function AdminSidebar({ name, role }: { name: string; role: string }) {
   const pathname = usePathname();
   const initial = name ? name.charAt(0).toUpperCase() : "?";
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const closeMobile = () => setMobileOpen(false);
 
   return (
-    <aside className="relative flex h-screen w-64 shrink-0 flex-col overflow-hidden bg-gradient-to-b from-navy via-navy to-[#0a1930]">
-      <div
-        className="pointer-events-none absolute -top-24 -right-20 size-64 rounded-full bg-brand-blue/20 blur-3xl"
-        aria-hidden
-      />
-      <div
-        className="pointer-events-none absolute bottom-0 -left-16 size-56 rounded-full bg-brand-orange/10 blur-3xl"
-        aria-hidden
-      />
+    <>
+      <button
+        type="button"
+        onClick={() => setMobileOpen(true)}
+        aria-label="Open menu"
+        className="fixed top-3 left-3 z-30 flex size-10 items-center justify-center rounded-lg bg-navy text-white shadow-md lg:hidden"
+      >
+        <Menu className="size-5" />
+      </button>
 
-      <div className="relative flex h-14 shrink-0 items-center gap-2.5 border-b border-white/10 px-5">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-blue to-brand-blue-dark shadow-sm">
-          <Send className="size-4 -translate-y-px rotate-45 text-white" />
-        </span>
-        <span className="font-heading text-lg leading-none font-bold">
-          <span className="text-white">the</span>
-          <span className="text-brand-blue">tripi</span>
-        </span>
-        <span className="ml-auto rounded-full bg-brand-orange/15 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-brand-orange uppercase">
-          Admin
-        </span>
-      </div>
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/40 lg:hidden"
+          onClick={() => setMobileOpen(false)}
+          aria-hidden
+        />
+      )}
 
-      <nav className="relative flex flex-1 flex-col gap-px overflow-y-auto px-3 py-3">
-        {NAV.map(({ href, label, icon, exact }) => (
-          <NavLink key={href} href={href} label={label} icon={icon} active={exact ? pathname === href : pathname.startsWith(href)} />
-        ))}
-        {role === "OWNER" && (
-          <NavLink href="/admin/staff" label="Staff" icon={UserCog} active={pathname.startsWith("/admin/staff")} />
+      <aside
+        className={cn(
+          "fixed inset-y-0 left-0 z-50 flex h-screen w-64 shrink-0 flex-col overflow-hidden bg-gradient-to-b from-navy via-navy to-[#0a1930] transition-transform duration-200 lg:static lg:z-auto lg:translate-x-0",
+          mobileOpen ? "translate-x-0" : "-translate-x-full"
         )}
-        {role === "OWNER" && (
-          <NavLink href="/admin/settings" label="Settings" icon={Settings} active={pathname.startsWith("/admin/settings")} />
-        )}
-      </nav>
+      >
+        <div
+          className="pointer-events-none absolute -top-24 -right-20 size-64 rounded-full bg-brand-blue/20 blur-3xl"
+          aria-hidden
+        />
+        <div
+          className="pointer-events-none absolute bottom-0 -left-16 size-56 rounded-full bg-brand-orange/10 blur-3xl"
+          aria-hidden
+        />
 
-      <div className="relative flex flex-col gap-1 border-t border-white/10 p-3">
-        <div className="flex items-center gap-2.5 px-2 py-1.5">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-orange to-brand-orange-dark text-xs font-bold text-white">
-            {initial}
+        <div className="relative flex h-14 shrink-0 items-center gap-2.5 border-b border-white/10 px-5">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-blue to-brand-blue-dark shadow-sm">
+            <Send className="size-4 -translate-y-px rotate-45 text-white" />
           </span>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-medium text-white">{name}</p>
-            <p className="text-xs text-white/50">{role === "OWNER" ? "Owner" : "Staff"}</p>
-          </div>
-        </div>
-        <Link
-          href="/"
-          target="_blank"
-          className="flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-sm font-medium text-white/55 transition-colors hover:bg-white/5 hover:text-white"
-        >
-          <ExternalLink className="size-4" />
-          View site
-        </Link>
-        <form action={logoutAction}>
+          <span className="font-heading text-lg leading-none font-bold">
+            <span className="text-white">the</span>
+            <span className="text-brand-blue">tripi</span>
+          </span>
+          <span className="ml-auto rounded-full bg-brand-orange/15 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-brand-orange uppercase">
+            Admin
+          </span>
           <button
-            type="submit"
-            className="flex w-full items-center gap-2.5 rounded-lg px-3 py-1.5 text-sm font-medium text-white/55 transition-colors hover:bg-white/5 hover:text-rose-300"
+            type="button"
+            onClick={() => setMobileOpen(false)}
+            aria-label="Close menu"
+            className="flex size-7 shrink-0 items-center justify-center rounded-md text-white/60 hover:bg-white/10 hover:text-white lg:hidden"
           >
-            <LogOut className="size-4" />
-            Log out
+            <X className="size-4" />
           </button>
-        </form>
-      </div>
-    </aside>
+        </div>
+
+        <nav className="relative flex flex-1 flex-col gap-px overflow-y-auto px-3 py-3">
+          {NAV.map(({ href, label, icon, exact }) => (
+            <NavLink
+              key={href}
+              href={href}
+              label={label}
+              icon={icon}
+              active={exact ? pathname === href : pathname.startsWith(href)}
+              onNavigate={closeMobile}
+            />
+          ))}
+          {role === "OWNER" && (
+            <NavLink
+              href="/admin/staff"
+              label="Staff"
+              icon={UserCog}
+              active={pathname.startsWith("/admin/staff")}
+              onNavigate={closeMobile}
+            />
+          )}
+          {role === "OWNER" && (
+            <NavLink
+              href="/admin/settings"
+              label="Settings"
+              icon={Settings}
+              active={pathname.startsWith("/admin/settings")}
+              onNavigate={closeMobile}
+            />
+          )}
+        </nav>
+
+        <div className="relative flex flex-col gap-1 border-t border-white/10 p-3">
+          <div className="flex items-center gap-2.5 px-2 py-1.5">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-orange to-brand-orange-dark text-xs font-bold text-white">
+              {initial}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium text-white">{name}</p>
+              <p className="text-xs text-white/50">{role === "OWNER" ? "Owner" : "Staff"}</p>
+            </div>
+          </div>
+          <Link
+            href="/"
+            target="_blank"
+            className="flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-sm font-medium text-white/55 transition-colors hover:bg-white/5 hover:text-white"
+          >
+            <ExternalLink className="size-4" />
+            View site
+          </Link>
+          <form action={logoutAction}>
+            <button
+              type="submit"
+              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-1.5 text-sm font-medium text-white/55 transition-colors hover:bg-white/5 hover:text-rose-300"
+            >
+              <LogOut className="size-4" />
+              Log out
+            </button>
+          </form>
+        </div>
+      </aside>
+    </>
   );
 }
