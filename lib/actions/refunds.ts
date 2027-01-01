@@ -4,7 +4,7 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { logActivity } from "@/lib/db/activity";
-import { getSession, requireOwner } from "@/lib/session";
+import { getSession, requireOwner, requireStaff } from "@/lib/session";
 import { sendEmail } from "@/lib/integrations/email";
 import { parseForm, requiredText, optionalText, positiveNumber } from "@/lib/validation";
 
@@ -21,6 +21,7 @@ const requestRefundSchema = z.object({
 });
 
 export async function requestRefund(bookingId: string, formData: FormData) {
+  await requireStaff();
   const session = await getSession();
   const { amount, reason, paymentId } = parseForm(requestRefundSchema, formData);
 
@@ -57,6 +58,7 @@ export async function requestRefund(bookingId: string, formData: FormData) {
 }
 
 export async function approveRefund(id: string) {
+  await requireStaff();
   const owner = await requireOwner();
   if (!owner) throw new Error("Only the owner can approve a refund.");
 
@@ -76,6 +78,7 @@ export async function approveRefund(id: string) {
 }
 
 export async function rejectRefund(id: string) {
+  await requireStaff();
   const owner = await requireOwner();
   if (!owner) throw new Error("Only the owner can reject a refund.");
 
@@ -95,6 +98,7 @@ export async function rejectRefund(id: string) {
 }
 
 export async function markRefundProcessed(id: string) {
+  await requireStaff();
   const owner = await requireOwner();
   if (!owner) throw new Error("Only the owner can mark a refund as processed.");
 

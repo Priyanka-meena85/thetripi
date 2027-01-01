@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getBlogBySlug } from "@/lib/db/blogs";
 import { formatDate } from "@/lib/utils";
+import { sanitizeBlogHtml } from "@/lib/sanitize";
 
 export const dynamic = "force-dynamic";
 
@@ -56,7 +57,7 @@ export default async function BlogDetailPage({
       </div>
       <div
         className="prose prose-sm sm:prose-base mt-8 max-w-none text-foreground/80 prose-headings:font-heading prose-headings:text-navy prose-a:text-brand-blue-dark"
-        dangerouslySetInnerHTML={{ __html: blog.content }}
+        dangerouslySetInnerHTML={{ __html: sanitizeBlogHtml(blog.content) }}
       />
     </article>
   );

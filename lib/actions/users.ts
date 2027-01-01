@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { createUser, countOwners } from "@/lib/db/users";
 import { logActivity } from "@/lib/db/activity";
-import { requireOwner } from "@/lib/session";
+import { requireOwner, requireStaff } from "@/lib/session";
 import type { Role } from "@/lib/auth";
 import { parseForm, requiredText, optionalText, optionalPhoneField, emailField } from "@/lib/validation";
 
@@ -19,6 +19,7 @@ const inviteStaffSchema = z.object({
 });
 
 export async function inviteStaff(formData: FormData) {
+  await requireStaff();
   const owner = await requireOwner();
   if (!owner) throw new Error("Only the owner can manage staff accounts.");
 
@@ -44,6 +45,7 @@ export async function inviteStaff(formData: FormData) {
 }
 
 export async function changeUserRole(id: string, formData: FormData) {
+  await requireStaff();
   const owner = await requireOwner();
   if (!owner) throw new Error("Only the owner can manage staff accounts.");
 
@@ -66,6 +68,7 @@ export async function changeUserRole(id: string, formData: FormData) {
 }
 
 export async function removeUser(id: string) {
+  await requireStaff();
   const owner = await requireOwner();
   if (!owner) throw new Error("Only the owner can manage staff accounts.");
 

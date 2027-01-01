@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { logActivity } from "@/lib/db/activity";
-import { getSession, requireOwner } from "@/lib/session";
+import { getSession, requireOwner, requireStaff } from "@/lib/session";
 import { formatSequence, yearPrefix } from "@/lib/numbering";
 import { sendEmail } from "@/lib/integrations/email";
 import { sendWhatsAppMessage } from "@/lib/integrations/whatsapp";
@@ -21,6 +21,7 @@ function revalidateBookingPaths(id?: string) {
 }
 
 export async function nextBookingNumber() {
+  await requireStaff();
   const count = await prisma.booking.count({ where: { bookingNumber: { startsWith: yearPrefix("BK") } } });
   return formatSequence("BK", count + 1);
 }
@@ -41,6 +42,7 @@ export async function createBookingRecord(input: {
   createdByName?: string;
   createdByUserId?: string;
 }) {
+  await requireStaff();
   const bookingNumber = await nextBookingNumber();
 
   const booking = await prisma.booking.create({
@@ -85,6 +87,7 @@ const createBookingSchema = z.object({
 });
 
 export async function createBooking(formData: FormData) {
+  await requireStaff();
   const session = await getSession();
   const data = parseForm(createBookingSchema, formData);
 
@@ -107,6 +110,7 @@ export async function createBooking(formData: FormData) {
 }
 
 export async function changeBookingStatus(id: string, status: BookingStatus) {
+  await requireStaff();
   const session = await getSession();
   const booking = await prisma.booking.update({
     where: { id },
@@ -141,6 +145,7 @@ export async function changeBookingStatus(id: string, status: BookingStatus) {
 }
 
 export async function assignBooking(id: string, assignedToId: string | null) {
+  await requireStaff();
   const session = await getSession();
   const booking = await prisma.booking.update({ where: { id }, data: { assignedToId } });
 
@@ -157,6 +162,7 @@ export async function assignBooking(id: string, assignedToId: string | null) {
 const recordPaymentSchema = z.object({ amount: positiveNumber("Amount") });
 
 export async function recordPayment(id: string, formData: FormData) {
+  await requireStaff();
   const session = await getSession();
   const { amount } = parseForm(recordPaymentSchema, formData);
   const method = String(formData.get("method") ?? "CASH") as PaymentMethod;
@@ -189,11 +195,13 @@ export async function recordPayment(id: string, formData: FormData) {
 }
 
 export async function generatePaymentLinkAction(id: string, amount: number) {
+  await requireStaff();
   const link = await createPaymentLink({ bookingId: id, amount });
   return link;
 }
 
 export async function generateInvoice(id: string) {
+  await requireStaff();
   const session = await getSession();
   const booking = await prisma.booking.findUnique({ where: { id } });
   if (!booking) throw new Error("Booking not found.");
@@ -232,6 +240,7 @@ export async function generateInvoice(id: string) {
 }
 
 export async function cancelInvoice(invoiceId: string, bookingId: string) {
+  await requireStaff();
   const owner = await requireOwner();
   if (!owner) throw new Error("Only the owner can cancel an invoice.");
 

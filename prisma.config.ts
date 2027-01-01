@@ -1,4 +1,4 @@
-import { defineConfig, env } from "prisma/config";
+import { defineConfig } from "prisma/config";
 
 try {
   process.loadEnvFile(".env");
@@ -9,7 +9,9 @@ try {
 export default defineConfig({
   schema: "prisma/schema.prisma",
   datasource: {
-    url: env("DATABASE_URL"),
+    // `prisma generate` (postinstall, CI, Vercel) needs no database, so don't fail when
+    // DATABASE_URL isn't set; migrate/seed still use the real value when it is.
+    url: process.env.DATABASE_URL ?? "file:./dev.db",
   },
   migrations: {
     seed: "npx tsx prisma/seed.ts",

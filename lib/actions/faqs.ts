@@ -4,7 +4,7 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { logActivity } from "@/lib/db/activity";
-import { getSession } from "@/lib/session";
+import { getSession, requireStaff } from "@/lib/session";
 import { parseForm, requiredText, optionalText } from "@/lib/validation";
 
 function revalidateFaqPaths() {
@@ -20,6 +20,7 @@ const faqSchema = z.object({
 });
 
 export async function createFaq(formData: FormData) {
+  await requireStaff();
   const session = await getSession();
   const data = parseForm(faqSchema, formData);
   const count = await prisma.faq.count();
@@ -38,6 +39,7 @@ export async function createFaq(formData: FormData) {
 }
 
 export async function updateFaqSortOrder(id: string, formData: FormData) {
+  await requireStaff();
   const session = await getSession();
   const sortOrder = Number(formData.get("sortOrder") ?? 0);
   await prisma.faq.update({ where: { id }, data: { sortOrder } });
@@ -52,6 +54,7 @@ export async function updateFaqSortOrder(id: string, formData: FormData) {
 }
 
 export async function deleteFaq(id: string) {
+  await requireStaff();
   const session = await getSession();
   await prisma.faq.delete({ where: { id } });
 

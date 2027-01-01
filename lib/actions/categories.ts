@@ -1,5 +1,6 @@
 "use server";
 
+import { requireStaff } from "@/lib/session";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -9,6 +10,7 @@ import { parseForm, requiredText } from "@/lib/validation";
 const categorySchema = z.object({ name: requiredText("Category name") });
 
 export async function createCategory(formData: FormData) {
+  await requireStaff();
   const { name } = parseForm(categorySchema, formData);
 
   await prisma.category.create({ data: { name } });
@@ -17,6 +19,7 @@ export async function createCategory(formData: FormData) {
 }
 
 export async function renameCategory(id: string, formData: FormData) {
+  await requireStaff();
   const { name } = parseForm(categorySchema, formData);
 
   const existing = await prisma.category.findUnique({ where: { id } });
@@ -33,6 +36,7 @@ export async function renameCategory(id: string, formData: FormData) {
 }
 
 export async function deleteCategory(id: string) {
+  await requireStaff();
   await prisma.category.delete({ where: { id } });
   revalidatePath("/admin/categories");
 }

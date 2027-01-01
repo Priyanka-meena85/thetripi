@@ -1,5 +1,7 @@
 "use server";
 
+import { requireStaff } from "@/lib/session";
+import { sanitizeBlogHtml } from "@/lib/sanitize";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -36,7 +38,7 @@ async function parseBlogForm(formData: FormData) {
     date: String(formData.get("date") ?? "").trim(),
     readTime: String(formData.get("readTime") ?? "").trim(),
     tags: JSON.stringify(tags),
-    content: String(formData.get("content") ?? "").trim(),
+    content: sanitizeBlogHtml(String(formData.get("content") ?? "").trim()),
   };
 }
 
@@ -50,6 +52,7 @@ function revalidateBlogPaths(slug?: string) {
 }
 
 export async function createBlog(formData: FormData) {
+  await requireStaff();
   const data = await parseBlogForm(formData);
   parseInput(blogDataSchema, data);
 
@@ -59,6 +62,7 @@ export async function createBlog(formData: FormData) {
 }
 
 export async function updateBlog(id: string, formData: FormData) {
+  await requireStaff();
   const data = await parseBlogForm(formData);
   parseInput(blogDataSchema, data);
 
@@ -68,6 +72,7 @@ export async function updateBlog(id: string, formData: FormData) {
 }
 
 export async function deleteBlog(id: string) {
+  await requireStaff();
   const blog = await prisma.blog.delete({ where: { id } });
   revalidateBlogPaths(blog.slug);
 }

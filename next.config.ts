@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Vercel preview: `vercel-build` seeds a SQLite snapshot at build time; ship it with the
+  // server functions so pages can read it (read-only there; writes need a hosted database).
+  ...(process.env.VERCEL ? { outputFileTracingIncludes: { "/**": ["./dev.db"] } } : {}),
   turbopack: {
     rules: {
       "*.css": {

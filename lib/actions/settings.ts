@@ -4,7 +4,7 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { logActivity } from "@/lib/db/activity";
-import { requireOwner } from "@/lib/session";
+import { requireOwner, requireStaff } from "@/lib/session";
 import { parseForm, optionalText, optionalEmailField, optionalPhoneField } from "@/lib/validation";
 
 const settingsSchema = z.object({
@@ -19,6 +19,7 @@ const settingsSchema = z.object({
 });
 
 export async function updateSettings(formData: FormData) {
+  await requireStaff();
   const session = await requireOwner();
   if (!session) throw new Error("Only the owner can change business settings.");
 

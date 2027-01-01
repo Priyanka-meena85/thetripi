@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { logActivity } from "@/lib/db/activity";
-import { getSession } from "@/lib/session";
+import { getSession, requireStaff } from "@/lib/session";
 import { parseForm, requiredText, optionalText, optionalPhoneField, optionalEmailField, positiveNumber } from "@/lib/validation";
 
 function revalidateVendorPaths(id?: string) {
@@ -24,6 +24,7 @@ const createVendorSchema = z.object({
 });
 
 export async function createVendor(formData: FormData) {
+  await requireStaff();
   const session = await getSession();
   const data = parseForm(createVendorSchema, formData);
 
@@ -49,6 +50,7 @@ export async function createVendor(formData: FormData) {
 }
 
 export async function archiveVendor(id: string) {
+  await requireStaff();
   const session = await getSession();
   const vendor = await prisma.vendor.update({ where: { id }, data: { isArchived: true } });
 
@@ -62,6 +64,7 @@ export async function archiveVendor(id: string) {
 }
 
 export async function restoreVendor(id: string) {
+  await requireStaff();
   const session = await getSession();
   const vendor = await prisma.vendor.update({ where: { id }, data: { isArchived: false } });
 
@@ -77,6 +80,7 @@ export async function restoreVendor(id: string) {
 const recordVendorPaymentSchema = z.object({ amount: positiveNumber("Amount") });
 
 export async function recordVendorPayment(vendorId: string, formData: FormData) {
+  await requireStaff();
   const session = await getSession();
   const { amount } = parseForm(recordVendorPaymentSchema, formData);
 
@@ -111,6 +115,7 @@ export async function recordVendorPayment(vendorId: string, formData: FormData) 
 }
 
 export async function markVendorPaymentPaid(paymentId: string, vendorId: string) {
+  await requireStaff();
   const session = await getSession();
   await prisma.vendorPayment.update({ where: { id: paymentId }, data: { status: "PAID", paidAt: new Date() } });
 

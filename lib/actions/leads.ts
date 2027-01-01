@@ -5,17 +5,27 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { logActivity } from "@/lib/db/activity";
-import { getSession } from "@/lib/session";
+import { getSession, requireStaff } from "@/lib/session";
+import { assertWithinRateLimit } from "@/lib/rate-limit";
 import type { LeadStatus } from "@/lib/leads";
 import { parseForm, parseInput, requiredText, optionalText, phoneField, optionalEmailField } from "@/lib/validation";
 
+// Public form: cap every field so anonymous visitors can't store unbounded text.
+const capped = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max, `Keep this under ${max} characters`)
+    .optional()
+    .transform((v) => (v ? v : undefined));
+
 const leadPublicSchema = z.object({
-  name: requiredText("Name"),
-  phone: phoneField(),
+  name: requiredText("Name").max(120, "Name is too long"),
+  phone: phoneField().max(20, "Phone is too long"),
   email: optionalEmailField(),
-  message: optionalText(),
-  source: requiredText("Source"),
-  packageSlug: optionalText(),
+  message: capped(2000),
+  source: requiredText("Source").max(120),
+  packageSlug: capped(160),
 });
 
 const leadManualSchema = z.object({
@@ -40,6 +50,7 @@ export async function createLeadPublic(input: {
   source: string;
   packageSlug?: string;
 }) {
+  await assertWithinRateLimit("lead", 5, 10 * 60 * 1000); // 5 enquiries / 10 min / IP
   const data = parseInput(leadPublicSchema, input);
 
   await prisma.lead.create({
@@ -57,6 +68,7 @@ export async function createLeadPublic(input: {
 }
 
 export async function createLeadManual(formData: FormData) {
+  await requireStaff();
   const session = await getSession();
   const data = parseForm(leadManualSchema, formData);
 
@@ -82,6 +94,7 @@ export async function createLeadManual(formData: FormData) {
 }
 
 export async function changeLeadStatus(id: string, status: LeadStatus) {
+  await requireStaff();
   const session = await getSession();
   const lead = await prisma.lead.update({ where: { id }, data: { status } });
 
@@ -95,6 +108,7 @@ export async function changeLeadStatus(id: string, status: LeadStatus) {
 }
 
 export async function assignLead(id: string, assignedToId: string | null) {
+  await requireStaff();
   const session = await getSession();
   const lead = await prisma.lead.update({ where: { id }, data: { assignedToId } });
 
@@ -109,6 +123,7 @@ export async function assignLead(id: string, assignedToId: string | null) {
 }
 
 export async function setFollowUpDate(id: string, formData: FormData) {
+  await requireStaff();
   const date = String(formData.get("followUpDate") ?? "").trim();
   await prisma.lead.update({
     where: { id },
@@ -118,6 +133,7 @@ export async function setFollowUpDate(id: string, formData: FormData) {
 }
 
 export async function setLeadCampaign(id: string, campaignId: string | null) {
+  await requireStaff();
   const session = await getSession();
   await prisma.lead.update({ where: { id }, data: { campaignId } });
 
@@ -132,6 +148,7 @@ export async function setLeadCampaign(id: string, campaignId: string | null) {
 }
 
 export async function addLeadNote(id: string, formData: FormData) {
+  await requireStaff();
   const session = await getSession();
   const text = String(formData.get("text") ?? "").trim();
   if (!text) return;
@@ -144,6 +161,7 @@ export async function addLeadNote(id: string, formData: FormData) {
 }
 
 export async function deleteLead(id: string) {
+  await requireStaff();
   const session = await getSession();
   const lead = await prisma.lead.delete({ where: { id } });
 

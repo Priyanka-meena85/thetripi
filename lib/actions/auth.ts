@@ -6,11 +6,12 @@ import { ADMIN_SESSION_COOKIE, createSessionToken, type Role } from "@/lib/auth"
 import { attemptLogin } from "@/lib/db/users";
 import { logActivity } from "@/lib/db/activity";
 import { getSession } from "@/lib/session";
+import { safeAdminPath } from "@/lib/safe-redirect";
 
 export async function loginAction(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
-  const next = String(formData.get("next") ?? "/admin");
+  const next = safeAdminPath(formData.get("next"));
 
   const result = await attemptLogin(email, password);
   if (!result.ok) {
@@ -37,7 +38,7 @@ export async function loginAction(formData: FormData) {
 
   await logActivity({ userId: user.id, action: "auth.login", detail: `${user.name} signed in` });
 
-  redirect(next || "/admin");
+  redirect(next);
 }
 
 export async function logoutAction() {
