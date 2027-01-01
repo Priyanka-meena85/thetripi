@@ -16,7 +16,7 @@ export function HowItWorks() {
   const prefersReducedMotion = useReducedMotion();
 
   return (
-    <section className="bg-white py-10">
+    <section className="py-14 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <ScrollReveal>
           <SectionHeading eyebrow="Simple by design" title="How It Works" align="center" className="mb-10" />
@@ -49,7 +49,7 @@ export function HowItWorks() {
                 <span className="relative flex size-14 items-center justify-center rounded-full bg-navy text-white shadow-md transition-transform duration-300 group-hover:scale-110 group-hover:bg-brand-blue-dark">
                   <Icon className="size-6" />
                 </span>
-                <span className="absolute -top-2 left-1/2 flex size-6 -translate-x-[calc(50%-1.6rem)] items-center justify-center rounded-full bg-brand-orange text-xs font-bold text-white shadow-sm">
+                <span className="absolute -top-2 left-1/2 flex size-6 -translate-x-[calc(50%-1.6rem)] items-center justify-center rounded-full bg-brand-orange-ink text-xs font-bold text-white shadow-sm">
                   {i + 1}
                 </span>
                 <h3 className="font-heading mt-4 text-base font-semibold text-navy">{title}</h3>

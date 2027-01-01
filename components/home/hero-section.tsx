@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
+import { EASE_OUT_SOFT } from "@/components/shared/scroll-reveal";
 import { useReducedMotion } from "@/components/shared/use-reduced-motion";
 import { Search, MapPin, Globe2, Users, SlidersHorizontal, ChevronDown, CalendarDays } from "lucide-react";
 import { CountUpStat } from "@/components/shared/count-up-stat";
@@ -32,6 +33,16 @@ export function HeroSection({ departures }: { departures: UpcomingDeparture[] })
   const [travelType, setTravelType] = useState("any");
   const [showMoreFilters, setShowMoreFilters] = useState(false);
   const nextDeparture = getNextDeparture(departures, TODAY_ISO);
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
+  const still = prefersReducedMotion ? 0 : 1;
+  const photoY = useTransform(scrollYProgress, [0, 1], ["0%", `${22 * still}%`]);
+  const photoScale = useTransform(scrollYProgress, [0, 1], [1.04, 1.04 + 0.08 * still]);
+  const enter = (delay: number) => ({
+    initial: prefersReducedMotion ? false : { opacity: 0, y: 14, filter: "blur(6px)" },
+    animate: { opacity: 1, y: 0, filter: "blur(0px)" },
+    transition: { duration: 0.9, delay, ease: EASE_OUT_SOFT },
+  });
 
   function handleSearch(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -49,18 +60,9 @@ export function HeroSection({ departures }: { departures: UpcomingDeparture[] })
   }
 
   return (
-    <section className="relative overflow-hidden">
+    <section ref={heroRef} className="relative overflow-hidden">
       <div className="absolute inset-0">
-        <motion.div
-          initial={{ scale: 1 }}
-          animate={{ scale: prefersReducedMotion ? 1 : 1.08 }}
-          transition={
-            prefersReducedMotion
-              ? { duration: 0 }
-              : { duration: 18, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" }
-          }
-          className="absolute inset-0"
-        >
+        <motion.div style={{ y: photoY, scale: photoScale }} className="absolute inset-0 will-change-transform">
           <Image
             src="https://upload.wikimedia.org/wikipedia/commons/b/bd/Sunrise_at_the_tip_of_Mount_Everest.jpg"
             alt="Traveller overlooking mountains"
@@ -75,26 +77,20 @@ export function HeroSection({ departures }: { departures: UpcomingDeparture[] })
 
       <div className="relative mx-auto flex max-w-5xl flex-col items-center px-4 pt-20 pb-10 text-center sm:px-6 sm:pt-28 sm:pb-14 lg:pt-32">
         <motion.h1
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
+          {...enter(0)}
           className="font-heading text-5xl font-extrabold tracking-tight text-white sm:text-6xl md:text-7xl"
         >
           TheTripi
         </motion.h1>
         <motion.p
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.1 }}
+          {...enter(0.12)}
           className="mt-2 font-heading text-lg font-bold tracking-wide text-white sm:text-xl"
         >
           MAKING TRAVEL <span className="text-brand-orange">GOATED</span>
         </motion.p>
 
         <motion.form
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
+          {...enter(0.24)}
           onSubmit={handleSearch}
           className="mt-8 w-full max-w-3xl rounded-2xl border border-white/40 bg-white/90 p-3 text-left shadow-2xl shadow-navy/20 backdrop-blur-xl sm:p-4"
         >
@@ -285,7 +281,7 @@ function HeroFilterFields({
   return (
     <div className={className}>
       <div className="flex flex-col gap-1">
-        <label className="px-1 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+        <label className="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
           Departure city
         </label>
         <Select value={departureCity} onValueChange={(v) => setDepartureCity(v ?? "any")}>
@@ -304,7 +300,7 @@ function HeroFilterFields({
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="hero-date" className="px-1 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+        <label htmlFor="hero-date" className="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
           Travel date
         </label>
         <div className="relative">
@@ -320,7 +316,7 @@ function HeroFilterFields({
       </div>
 
       <div className="flex flex-col gap-1">
-        <label className="px-1 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+        <label className="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
           Travellers
         </label>
         <div className="flex items-center gap-1.5">
@@ -344,11 +340,11 @@ function HeroFilterFields({
             className="h-10 flex-1 text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
           />
         </div>
-        <p className="px-1 text-[10px] text-muted-foreground">Adults / Children</p>
+        <p className="px-1 text-xs text-muted-foreground">Adults / Children</p>
       </div>
 
       <div className="flex flex-col gap-1">
-        <label className="px-1 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+        <label className="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
           Budget (per person)
         </label>
         <div className="flex items-center gap-1.5">
@@ -372,7 +368,7 @@ function HeroFilterFields({
       </div>
 
       <div className="flex flex-col gap-1">
-        <label className="px-1 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+        <label className="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
           Travel type
         </label>
         <Select value={travelType} onValueChange={(v) => setTravelType(v ?? "any")}>

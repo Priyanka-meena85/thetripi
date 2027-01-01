@@ -6,7 +6,7 @@ import { ScrollReveal } from "@/components/shared/scroll-reveal";
 
 export function CustomizeTripBanner() {
   return (
-    <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
       <ScrollReveal>
         <div className="grid items-center overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-foreground/10 lg:grid-cols-2">
           <div className="relative order-2 aspect-[4/3] w-full overflow-hidden lg:order-1 lg:aspect-auto lg:h-full">

@@ -19,7 +19,7 @@ export function VisaAssistanceSection() {
   const prefersReducedMotion = useReducedMotion();
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
       <ScrollReveal>
         <div className="relative grid items-center gap-8 overflow-hidden rounded-3xl bg-white p-6 shadow-sm ring-1 ring-foreground/10 sm:p-10 lg:grid-cols-2">
           <div

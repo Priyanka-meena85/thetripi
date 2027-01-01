@@ -4,7 +4,7 @@ import { PageBanner } from "@/components/shared/page-banner";
 import { SITE } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: "Payment Details | TheTripi",
+  title: "Payment Details",
   description: "Official bank account, UPI details and safe-payment guidance for TheTripi bookings.",
 };
 

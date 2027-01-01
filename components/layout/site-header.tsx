@@ -112,7 +112,7 @@ export function SiteHeader() {
 
           <Dialog open={enquireOpen} onOpenChange={setEnquireOpen}>
             <Button
-              className="hidden bg-brand-orange text-white hover:bg-brand-orange-dark sm:inline-flex"
+              className="hidden bg-brand-orange-ink text-white hover:bg-brand-orange-dark sm:inline-flex"
               onClick={() => setEnquireOpen(true)}
             >
               Enquire Now
@@ -142,7 +142,7 @@ export function SiteHeader() {
               <SheetHeader>
                 <SheetTitle>Menu</SheetTitle>
               </SheetHeader>
-              <nav className="flex flex-col gap-1 overflow-y-auto px-4">
+              <nav data-lenis-prevent className="flex flex-col gap-1 overflow-y-auto px-4">
                 <SheetClose nativeButton={false} render={<Link href="/" />}>
                   <span
                     className={cn(

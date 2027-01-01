@@ -6,7 +6,7 @@ import { getAllFaqs } from "@/lib/db/faqs";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "FAQ | TheTripi",
+  title: "FAQ",
   description: "Answers to common questions about booking, payment, visas and on-trip support.",
 };
 

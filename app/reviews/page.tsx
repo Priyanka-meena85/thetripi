@@ -6,7 +6,7 @@ import { getPublishedReviews } from "@/lib/db/reviews";
 import { aggregateRating } from "@/lib/data/reviews";
 
 export const metadata: Metadata = {
-  title: "Traveller Reviews | TheTripi",
+  title: "Traveller Reviews",
   description: "Read what travellers say about their trips with TheTripi.",
 };
 

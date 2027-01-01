@@ -11,7 +11,7 @@ import { formatPrice, formatDate } from "@/lib/utils";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "My Account | TheTripi",
+  title: "My Account",
   description: "Manage your profile, bookings, payments, saved packages and support requests.",
 };
 
@@ -99,7 +99,7 @@ export default async function AccountPage() {
                 </div>
                 <span
                   className={
-                    "shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium " +
+                    "shrink-0 rounded-full px-2 py-0.5 text-xs font-medium " +
                     (status === "Upcoming" ? "bg-brand-blue/15 text-brand-blue-dark" : "bg-muted text-muted-foreground")
                   }
                 >
@@ -156,7 +156,7 @@ export default async function AccountPage() {
             You have no open support requests. Need help with a booking?
           </p>
           <Link href="/contact">
-            <Button className="bg-brand-orange text-white hover:bg-brand-orange-dark">Raise a request</Button>
+            <Button className="bg-brand-orange-ink text-white hover:bg-brand-orange-dark">Raise a request</Button>
           </Link>
         </SectionCard>
       </div>

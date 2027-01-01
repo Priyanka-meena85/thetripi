@@ -14,9 +14,9 @@ export async function generateMetadata({
 }: PageProps<"/blogs/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const blog = await getBlogBySlug(slug);
-  if (!blog) return { title: "Blog | TheTripi" };
+  if (!blog) return { title: "Blog" };
   return {
-    title: `${blog.title} | TheTripi`,
+    title: `${blog.title}`,
     description: blog.excerpt,
     openGraph: { type: "article", title: blog.title, description: blog.excerpt, images: [blog.image] },
     twitter: { card: "summary_large_image", title: blog.title, description: blog.excerpt, images: [blog.image] },

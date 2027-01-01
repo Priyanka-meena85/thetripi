@@ -75,7 +75,7 @@ export function TripsyWidget() {
             )}
           </AnimatePresence>
         </motion.button>
-        <span className="pl-1 text-[11px] font-semibold text-navy/70">Tripsy</span>
+        <span className="pl-1 text-xs font-semibold text-navy/70">Tripsy</span>
       </div>
 
       <TripsyWizard open={wizardOpen} onOpenChange={setWizardOpen} />

@@ -21,7 +21,7 @@ import { EnquiryForm } from "@/components/shared/enquiry-form";
 import { TiltCard } from "@/components/shared/tilt-card";
 
 const badgeStyles: Record<string, string> = {
-  "Best Seller": "bg-brand-orange text-white",
+  "Best Seller": "bg-brand-orange-ink text-white",
   "Early Bird": "bg-brand-blue text-navy",
   New: "bg-navy text-white",
   "Limited Seats": "bg-destructive text-destructive-foreground",
@@ -58,7 +58,7 @@ export function TripCard({
             </Badge>
           )}
           {pkg.seatsLeft !== undefined && pkg.seatsLeft <= 5 && (
-            <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
+            <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-xs font-medium text-white backdrop-blur-sm">
               <Users className="size-3" />
               {pkg.seatsLeft} seats left
             </span>
@@ -118,7 +118,7 @@ export function TripCard({
                 render={
                   <Button
                     size="sm"
-                    className="min-w-0 flex-1 shrink truncate bg-brand-orange text-white hover:bg-brand-orange-dark"
+                    className="min-w-0 flex-1 shrink truncate bg-brand-orange-ink text-white hover:bg-brand-orange-dark"
                   />
                 }
               >

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 
 export const metadata: Metadata = {
-  title: "Admin login | TheTripi",
+  title: "Admin login",
 };
 
 export default async function AdminLoginPage({

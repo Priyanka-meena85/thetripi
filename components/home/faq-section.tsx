@@ -7,7 +7,7 @@ export async function FaqSection() {
   const faqs = await getAllFaqs();
 
   return (
-    <section className="bg-white py-10">
+    <section className="py-14 sm:py-20">
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <ScrollReveal>
           <SectionHeading eyebrow="Good to know" title="Frequently Asked Questions" align="center" className="mb-8" />

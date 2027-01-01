@@ -55,7 +55,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${fontSans.variable} ${fontHeading.variable} h-full scroll-smooth antialiased`}
+      className={`${fontSans.variable} ${fontHeading.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-background pb-16 text-foreground sm:pb-0">
         <script

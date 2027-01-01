@@ -18,9 +18,9 @@ export async function generateMetadata({
 }: PageProps<"/destinations/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const destination = await getDestinationBySlug(slug);
-  if (!destination) return { title: "Destination | TheTripi" };
+  if (!destination) return { title: "Destination" };
   return {
-    title: `${destination.name} Packages & Travel Guide | TheTripi`,
+    title: `${destination.name} Packages & Travel Guide`,
     description: destination.tagline,
   };
 }
@@ -45,7 +45,7 @@ export default async function DestinationPage({
             <Button variant="outline">Browse packages</Button>
           </Link>
           <Link href="/customize-trip">
-            <Button className="bg-brand-orange text-white hover:bg-brand-orange-dark">Customise a trip</Button>
+            <Button className="bg-brand-orange-ink text-white hover:bg-brand-orange-dark">Customise a trip</Button>
           </Link>
         </div>
       </div>
@@ -108,7 +108,7 @@ export default async function DestinationPage({
             </div>
             <p className="mt-1 text-sm text-muted-foreground">{destination.bestTimeToVisit}</p>
             <Link href="/customize-trip" className="mt-4 block">
-              <Button className="w-full bg-brand-orange text-white hover:bg-brand-orange-dark">
+              <Button className="w-full bg-brand-orange-ink text-white hover:bg-brand-orange-dark">
                 Customise a trip here
               </Button>
             </Link>

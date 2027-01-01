@@ -42,7 +42,7 @@ export function BookWithConfidence() {
   const prefersReducedMotion = useReducedMotion();
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-navy via-navy to-brand-blue-dark py-14">
+    <section className="relative overflow-hidden bg-gradient-to-br from-navy via-navy to-brand-blue-dark py-14 sm:py-20">
       <div
         aria-hidden
         className="pointer-events-none absolute -top-20 -left-20 size-72 rounded-full bg-brand-blue/20 blur-3xl"
@@ -81,7 +81,7 @@ export function BookWithConfidence() {
                 <span className="relative flex size-12 items-center justify-center rounded-xl bg-white/10 text-brand-blue transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
                   <Icon className="size-6" />
                   {badge && (
-                    <span className="absolute -top-2 -right-2 rounded-full bg-brand-orange px-1.5 py-0.5 text-[10px] font-bold text-white shadow">
+                    <span className="absolute -top-2 -right-2 rounded-full bg-brand-orange-ink px-1.5 py-0.5 text-xs font-bold text-white shadow">
                       {badge}
                     </span>
                   )}

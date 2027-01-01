@@ -11,7 +11,7 @@ export function FinalCta() {
   const prefersReducedMotion = useReducedMotion();
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
+    <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
       <ScrollReveal>
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy via-navy to-brand-blue-dark p-6 sm:p-10 lg:p-12">
           <div

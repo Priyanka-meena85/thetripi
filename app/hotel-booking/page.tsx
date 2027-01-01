@@ -11,7 +11,7 @@ import { TiltCard } from "@/components/shared/tilt-card";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 
 export const metadata: Metadata = {
-  title: "Hotel Booking | TheTripi",
+  title: "Hotel Booking",
   description: "Verified hotel and homestay bookings, standalone or as part of a TheTripi package.",
 };
 

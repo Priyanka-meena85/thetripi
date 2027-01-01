@@ -94,7 +94,7 @@ export function EnquiryForm({
       <Button
         type="submit"
         disabled={submitting}
-        className="mt-1 h-11 w-full bg-brand-orange text-white hover:bg-brand-orange-dark disabled:opacity-60"
+        className="mt-1 h-11 w-full bg-brand-orange-ink text-white hover:bg-brand-orange-dark disabled:opacity-60"
       >
         {submitting ? "Sending…" : "Request a callback"}
       </Button>

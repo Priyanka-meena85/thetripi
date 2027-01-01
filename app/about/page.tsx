@@ -8,7 +8,7 @@ import { WhyChooseUs } from "@/components/home/why-choose-us";
 import { SITE, TRUST_STATS } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: "About Us | TheTripi",
+  title: "About Us",
   description: "TheTripi plans handpicked group trips, honeymoons and custom itineraries across India and abroad.",
 };
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PageBanner } from "@/components/shared/page-banner";
 
-export const metadata: Metadata = { title: "Cancellation & Refund Policy | TheTripi" };
+export const metadata: Metadata = { title: "Cancellation & Refund Policy" };
 
 const SLABS = [
   { window: "30+ days before departure", refund: "Full refund minus ₹1,000 processing fee" },

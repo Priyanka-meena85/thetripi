@@ -261,7 +261,7 @@ export function TripsyWizard({ open, onOpenChange }: { open: boolean; onOpenChan
                     disabled={i > stepIndex}
                     onClick={() => setStepIndex(i)}
                     className={cn(
-                      "flex size-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold transition-colors",
+                      "flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-colors",
                       i < stepIndex && "bg-emerald-500 text-white",
                       i === stepIndex && "bg-emerald-500 text-white ring-4 ring-emerald-500/20",
                       i > stepIndex && "bg-muted text-muted-foreground"
@@ -303,7 +303,7 @@ export function TripsyWizard({ open, onOpenChange }: { open: boolean; onOpenChan
                 {answeredChips.map((chip) => (
                   <span
                     key={chip}
-                    className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-medium whitespace-nowrap text-emerald-700"
+                    className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium whitespace-nowrap text-emerald-700"
                   >
                     {chip}
                   </span>
@@ -315,7 +315,7 @@ export function TripsyWizard({ open, onOpenChange }: { open: boolean; onOpenChan
 
         {/* Body */}
         <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-          <div className="flex-1 overflow-y-auto p-5 sm:p-6">
+          <div data-lenis-prevent className="flex-1 overflow-y-auto p-5 sm:p-6">
             <AnimatePresence mode="wait">
               {showResults ? (
                 <motion.div
@@ -355,7 +355,7 @@ export function TripsyWizard({ open, onOpenChange }: { open: boolean; onOpenChan
                         </Button>
                       </a>
                       <Link href={packagesHref} onClick={() => handleClose(false)}>
-                        <Button size="sm" className="bg-brand-orange text-white hover:bg-brand-orange-dark">
+                        <Button size="sm" className="bg-brand-orange-ink text-white hover:bg-brand-orange-dark">
                           View all matching trips
                         </Button>
                       </Link>
@@ -487,7 +487,7 @@ function SummaryRow({
     >
       <Icon className={cn("size-4 shrink-0", value ? "text-emerald-600" : "text-muted-foreground")} />
       <span className="min-w-0 flex-1">
-        <span className="block text-[10px] font-semibold tracking-wide text-muted-foreground uppercase">{label}</span>
+        <span className="block text-xs font-semibold tracking-wide text-muted-foreground uppercase">{label}</span>
         <span className={cn("block truncate text-xs font-medium", value ? "text-navy" : "text-muted-foreground")}>
           {value ?? "—"}
         </span>

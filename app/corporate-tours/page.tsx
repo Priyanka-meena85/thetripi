@@ -6,7 +6,7 @@ import { FeatureCard } from "@/components/shared/feature-card";
 import { QuotePanel } from "@/components/shared/quote-panel";
 
 export const metadata: Metadata = {
-  title: "Corporate Tours & Offsites | TheTripi",
+  title: "Corporate Tours & Offsites",
   description: "Team offsites, incentive trips and corporate retreats planned end to end.",
 };
 

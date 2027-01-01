@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PageBanner } from "@/components/shared/page-banner";
 
-export const metadata: Metadata = { title: "Terms & Conditions | TheTripi" };
+export const metadata: Metadata = { title: "Terms & Conditions" };
 
 export default function TermsPage() {
   return (

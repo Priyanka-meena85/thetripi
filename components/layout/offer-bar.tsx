@@ -31,7 +31,7 @@ export function OfferBar() {
       </Link>
       <button
         aria-label="Dismiss offer"
-        className="absolute top-1/2 right-3 -translate-y-1/2 rounded-full p-1 hover:bg-white/10"
+        className="absolute top-1/2 right-2 -translate-y-1/2 rounded-full p-2 hover:bg-white/10"
         onClick={() => {
           sessionStorage.setItem(STORAGE_KEY, "1");
           setForceDismissed(true);

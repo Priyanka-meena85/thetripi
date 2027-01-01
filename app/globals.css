@@ -17,6 +17,7 @@
   --color-brand-blue-dark: var(--brand-blue-dark);
   --color-brand-orange: var(--brand-orange);
   --color-brand-orange-dark: var(--brand-orange-dark);
+  --color-brand-orange-ink: var(--brand-orange-ink);
   --color-cream: var(--cream);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -71,9 +72,10 @@
   --navy: #10294a;
   --navy-light: #1c3f6e;
   --brand-blue: #7eb8e8;
-  --brand-blue-dark: #4a93d1;
+  --brand-blue-dark: #2f72b0; /* was #4a93d1 (3.3:1 on white); AA for text */
   --brand-orange: #f4732e;
-  --brand-orange-dark: #d85c1a;
+  --brand-orange-dark: #a3400f; /* hover for orange-ink */
+  --brand-orange-ink: #bf4d14; /* solid CTA fill: 4.9:1 with white text */
   --cream: #f8fafc;
 
   --background: var(--cream);
@@ -154,4 +156,36 @@
   html {
     @apply font-sans;
   }
+}
+/* Footer clouds: soft, layered radial puffs; the strip is twice the viewport wide and drifts half its width. */
+.footer-clouds {
+  background-image:
+    radial-gradient(closest-side, rgb(255 255 255 / 0.9), transparent),
+    radial-gradient(closest-side, rgb(255 255 255 / 0.75), transparent),
+    radial-gradient(closest-side, rgb(255 255 255 / 0.85), transparent),
+    radial-gradient(closest-side, rgb(255 255 255 / 0.7), transparent);
+  background-size: 22% 100%, 14% 70%, 18% 85%, 11% 60%;
+  background-position: 6% 40%, 31% 70%, 58% 30%, 83% 65%;
+  background-repeat: repeat-x;
+  filter: blur(6px);
+}
+.footer-clouds--thin {
+  background-size: 16% 60%, 10% 45%, 13% 55%, 9% 40%;
+  background-position: 18% 50%, 44% 80%, 70% 40%, 95% 70%;
+}
+@keyframes cloud-drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer-clouds { animation: none !important; }
+}
+
+/* Homepage rhythm: alternate band grounds so neighbouring sections read as separate stops.
+   :where() keeps specificity at zero, so a section's own background class still wins. */
+.home-bands > :where(section:nth-of-type(even)) {
+  background-color: #ffffff;
+  /* Full-bleed band even when the section itself is width-constrained. */
+  box-shadow: 0 0 0 100vmax #ffffff;
+  clip-path: inset(0 -100vmax);
 }
