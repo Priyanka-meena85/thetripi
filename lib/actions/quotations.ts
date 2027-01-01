@@ -92,6 +92,7 @@ export async function sendQuotation(id: string) {
       to: quotation.customer.email,
       subject: `Your quotation ${quotation.quotationNumber} from TheTripi`,
       html: `<p>Hi ${quotation.customer.name}, please find your quotation for ${quotation.title} — total ₹${quotation.total.toLocaleString("en-IN")}.</p>`,
+      customerId: quotation.customerId,
     });
   }
   if (quotation.customer?.phone) {
@@ -99,6 +100,7 @@ export async function sendQuotation(id: string) {
       to: quotation.customer.phone,
       template: "quotation_sent",
       vars: { name: quotation.customer.name, quotationNumber: quotation.quotationNumber },
+      customerId: quotation.customerId,
     });
   }
 

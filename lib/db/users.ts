@@ -23,15 +23,27 @@ export async function createUser({
   email,
   password,
   role,
+  phone,
+  department,
 }: {
   name: string;
   email: string;
   password: string;
   role: Role;
+  phone?: string | null;
+  department?: string | null;
 }) {
   const passwordHash = await bcrypt.hash(password, 10);
   return prisma.user.create({
-    data: { name, email: email.trim().toLowerCase(), passwordHash, role },
+    data: {
+      name,
+      email: email.trim().toLowerCase(),
+      passwordHash,
+      role,
+      phone: phone ?? null,
+      department: department ?? null,
+      joinedAt: new Date(),
+    },
   });
 }
 

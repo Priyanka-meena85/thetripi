@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Poppins } from "next/font/google";
 import "./globals.css";
 import { SiteChrome } from "@/components/layout/site-chrome";
+import { SiteFooter } from "@/components/layout/site-footer";
 import { SITE } from "@/lib/constants";
 
 const fontSans = Inter({
@@ -28,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${fontSans.variable} ${fontHeading.variable} h-full scroll-smooth antialiased`}
     >
       <body className="flex min-h-full flex-col bg-background pb-16 text-foreground sm:pb-0">
-        <SiteChrome>{children}</SiteChrome>
+        <SiteChrome footer={<SiteFooter />}>{children}</SiteChrome>
       </body>
     </html>
   );

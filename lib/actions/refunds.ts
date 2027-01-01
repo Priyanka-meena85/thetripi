@@ -46,6 +46,7 @@ export async function requestRefund(bookingId: string, formData: FormData) {
       to: owner.email,
       subject: `Refund requested for ${booking.bookingNumber}`,
       html: `<p>${session?.name ?? "A teammate"} requested a refund of ₹${amount.toLocaleString("en-IN")} for ${reason}.</p>`,
+      customerId: booking.customerId,
     });
   }
 

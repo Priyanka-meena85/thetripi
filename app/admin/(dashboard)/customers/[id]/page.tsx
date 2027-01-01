@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Phone, Mail, MapPin, Archive, ArchiveRestore } from "lucide-react";
+import { Phone, Mail, MapPin, Archive, ArchiveRestore, MessageSquare } from "lucide-react";
 import { getCustomerById } from "@/lib/db/customers";
 import { getAllUsers } from "@/lib/db/users";
 import { archiveCustomer, restoreCustomer, addCustomerNote, assignCustomer } from "@/lib/actions/customers";
@@ -98,6 +98,30 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
                     {BOOKING_STATUS_META[b.status as BookingStatus].label}
                   </span>
                 </Link>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-border bg-white p-5 shadow-sm">
+            <h2 className="font-heading text-base font-semibold text-navy">Communications</h2>
+            <div className="mt-3 flex flex-col gap-2">
+              {customer.communicationLogs.length === 0 && (
+                <p className="text-sm text-muted-foreground">No emails or WhatsApp messages sent yet.</p>
+              )}
+              {customer.communicationLogs.map((log) => (
+                <div key={log.id} className="flex items-start gap-2 rounded-lg border border-border p-3 text-sm">
+                  <MessageSquare className="mt-0.5 size-4 shrink-0 text-brand-blue-dark" />
+                  <div>
+                    <p className="font-medium text-foreground">
+                      {log.channel === "EMAIL" ? "Email" : "WhatsApp"}
+                      {log.subject ? ` · ${log.subject}` : ""}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      To {log.to} · {formatDate(log.createdAt.toISOString())} ·{" "}
+                      {log.status === "SENT" ? "Sent" : "Failed"}
+                    </p>
+                  </div>
+                </div>
               ))}
             </div>
           </div>

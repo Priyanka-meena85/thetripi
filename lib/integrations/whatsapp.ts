@@ -5,6 +5,8 @@
  *    and WHATSAPP_PHONE_NUMBER_ID in .env.
  * 2. Uncomment the fetch() call below and remove the console.log stub.
  */
+import { prisma } from "@/lib/db";
+
 const WHATSAPP_TOKEN = process.env.WHATSAPP_TOKEN ?? "";
 const WHATSAPP_PHONE_NUMBER_ID = process.env.WHATSAPP_PHONE_NUMBER_ID ?? "";
 
@@ -12,27 +14,42 @@ export async function sendWhatsAppMessage({
   to,
   template,
   vars,
+  customerId,
 }: {
   to: string;
   template: string;
   vars: Record<string, string>;
+  customerId?: string | null;
 }) {
+  // eslint-disable-next-line prefer-const -- reassigned once the real fetch() call below is uncommented
+  let ok = true;
+
   if (!WHATSAPP_TOKEN || !WHATSAPP_PHONE_NUMBER_ID) {
     console.log(`[whatsapp stub] to=${to} template="${template}" vars=${JSON.stringify(vars)}`);
-    return { ok: true };
+  } else {
+    // const res = await fetch(`https://graph.facebook.com/v21.0/${WHATSAPP_PHONE_NUMBER_ID}/messages`, {
+    //   method: "POST",
+    //   headers: { Authorization: `Bearer ${WHATSAPP_TOKEN}`, "Content-Type": "application/json" },
+    //   body: JSON.stringify({
+    //     messaging_product: "whatsapp",
+    //     to,
+    //     type: "template",
+    //     template: { name: template, language: { code: "en" }, components: [] },
+    //   }),
+    // });
+    // ok = res.ok;
   }
 
-  // const res = await fetch(`https://graph.facebook.com/v21.0/${WHATSAPP_PHONE_NUMBER_ID}/messages`, {
-  //   method: "POST",
-  //   headers: { Authorization: `Bearer ${WHATSAPP_TOKEN}`, "Content-Type": "application/json" },
-  //   body: JSON.stringify({
-  //     messaging_product: "whatsapp",
-  //     to,
-  //     type: "template",
-  //     template: { name: template, language: { code: "en" }, components: [] },
-  //   }),
-  // });
-  // return { ok: res.ok };
+  await prisma.communicationLog.create({
+    data: {
+      customerId: customerId ?? null,
+      channel: "WHATSAPP",
+      to,
+      subject: template,
+      body: JSON.stringify(vars),
+      status: ok ? "SENT" : "FAILED",
+    },
+  });
 
-  return { ok: true };
+  return { ok };
 }

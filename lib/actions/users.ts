@@ -15,6 +15,8 @@ export async function inviteStaff(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   const role = (String(formData.get("role") ?? "STAFF").trim() as Role) || "STAFF";
+  const phone = String(formData.get("phone") ?? "").trim() || null;
+  const department = String(formData.get("department") ?? "").trim() || null;
 
   if (!name || !email || password.length < 4) {
     throw new Error("Name, email and a password (4+ characters) are required.");
@@ -23,7 +25,7 @@ export async function inviteStaff(formData: FormData) {
   const existing = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
   if (existing) throw new Error("A user with that email already exists.");
 
-  const user = await createUser({ name, email, password, role });
+  const user = await createUser({ name, email, password, role, phone, department });
   await logActivity({
     userId: owner.userId,
     action: "staff.invited",

@@ -17,6 +17,8 @@ import {
   Truck,
   Star,
   Images,
+  LifeBuoy,
+  Settings,
   LogOut,
   ExternalLink,
 } from "lucide-react";
@@ -37,6 +39,7 @@ const NAV = [
   { href: "/admin/packages", label: "Packages", icon: Package, exact: false },
   { href: "/admin/reviews", label: "Reviews", icon: Star, exact: false },
   { href: "/admin/gallery", label: "Gallery", icon: Images, exact: true },
+  { href: "/admin/tickets", label: "Support tickets", icon: LifeBuoy, exact: false },
 ] as const;
 
 export function AdminSidebar({ name, role }: { name: string; role: string }) {
@@ -80,6 +83,20 @@ export function AdminSidebar({ name, role }: { name: string; role: string }) {
           >
             <UserCog className="size-4" />
             Staff
+          </Link>
+        )}
+        {role === "OWNER" && (
+          <Link
+            href="/admin/settings"
+            className={cn(
+              "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+              pathname.startsWith("/admin/settings")
+                ? "bg-brand-blue/10 text-navy"
+                : "text-foreground/70 hover:bg-muted hover:text-navy"
+            )}
+          >
+            <Settings className="size-4" />
+            Settings
           </Link>
         )}
       </nav>

@@ -7,6 +7,7 @@ import { RoleSelect } from "@/components/admin/role-select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { formatDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +39,14 @@ export default async function StaffPage() {
               <Input id="password" name="password" type="text" minLength={4} required />
             </div>
             <div className="flex flex-col gap-1.5">
+              <Label htmlFor="phone">Phone (optional)</Label>
+              <Input id="phone" name="phone" />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="department">Department (optional)</Label>
+              <Input id="department" name="department" placeholder="e.g. Sales, Operations" />
+            </div>
+            <div className="flex flex-col gap-1.5">
               <Label htmlFor="role">Role</Label>
               <select
                 id="role"
@@ -61,6 +70,8 @@ export default async function StaffPage() {
               <tr>
                 <th className="px-4 py-3 font-medium">Name</th>
                 <th className="px-4 py-3 font-medium">Email</th>
+                <th className="px-4 py-3 font-medium">Department</th>
+                <th className="px-4 py-3 font-medium">Joined</th>
                 <th className="px-4 py-3 font-medium">Role</th>
                 <th className="px-4 py-3 font-medium text-right">Actions</th>
               </tr>
@@ -75,8 +86,13 @@ export default async function StaffPage() {
                         You
                       </span>
                     )}
+                    {u.phone && <p className="text-xs font-normal text-muted-foreground">{u.phone}</p>}
                   </td>
                   <td className="px-4 py-3 text-muted-foreground">{u.email}</td>
+                  <td className="px-4 py-3 text-muted-foreground">{u.department ?? "—"}</td>
+                  <td className="px-4 py-3 text-muted-foreground">
+                    {u.joinedAt ? formatDate(u.joinedAt.toISOString()) : "—"}
+                  </td>
                   <td className="px-4 py-3">
                     <RoleSelect userId={u.id} role={u.role} disabled={u.id === owner.userId} />
                   </td>

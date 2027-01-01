@@ -124,12 +124,14 @@ export async function changeBookingStatus(id: string, status: BookingStatus) {
         to: booking.customer.email,
         subject: `Your booking ${booking.bookingNumber} is confirmed`,
         html: `<p>Hi ${booking.customer.name}, your booking for ${booking.packageTitle} is confirmed.</p>`,
+        customerId: booking.customerId,
       });
     }
     await sendWhatsAppMessage({
       to: booking.customer.phone,
       template: "booking_confirmed",
       vars: { name: booking.customer.name, bookingNumber: booking.bookingNumber, trip: booking.packageTitle },
+      customerId: booking.customerId,
     });
   }
 

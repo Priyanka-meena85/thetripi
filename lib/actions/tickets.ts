@@ -1,0 +1,79 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { prisma } from "@/lib/db";
+import { logActivity } from "@/lib/db/activity";
+import { getSession } from "@/lib/session";
+import { formatSequence, yearPrefix } from "@/lib/numbering";
+import type { TicketStatus, TicketPriority } from "@/lib/tickets";
+
+function revalidateTicketPaths(id?: string) {
+  revalidatePath("/admin");
+  revalidatePath("/admin/tickets");
+  if (id) revalidatePath(`/admin/tickets/${id}`);
+}
+
+export async function createTicket(formData: FormData) {
+  const session = await getSession();
+  const subject = String(formData.get("subject") ?? "").trim();
+  const description = String(formData.get("description") ?? "").trim();
+  const customerId = String(formData.get("customerId") ?? "").trim() || null;
+  const priority = (String(formData.get("priority") ?? "NORMAL") as TicketPriority) || "NORMAL";
+
+  if (!subject || !description) {
+    throw new Error("Subject and description are required.");
+  }
+
+  const count = await prisma.supportTicket.count({ where: { ticketNumber: { startsWith: yearPrefix("TKT") } } });
+  const ticketNumber = formatSequence("TKT", count + 1);
+
+  const ticket = await prisma.supportTicket.create({
+    data: { ticketNumber, subject, description, customerId, priority },
+  });
+
+  await logActivity({
+    userId: session?.userId,
+    action: "ticket.created",
+    detail: `${session?.name ?? "Someone"} opened ticket ${ticket.ticketNumber}: ${subject}`,
+  });
+
+  revalidateTicketPaths();
+  redirect(`/admin/tickets/${ticket.id}`);
+}
+
+export async function changeTicketStatus(id: string, status: TicketStatus) {
+  const session = await getSession();
+  const ticket = await prisma.supportTicket.update({ where: { id }, data: { status } });
+
+  await logActivity({
+    userId: session?.userId,
+    action: "ticket.status_changed",
+    detail: `${session?.name ?? "Someone"} marked ${ticket.ticketNumber} as ${status.toLowerCase().replace("_", " ")}`,
+  });
+
+  revalidateTicketPaths(id);
+}
+
+export async function assignTicket(id: string, assignedToId: string | null) {
+  const session = await getSession();
+  const ticket = await prisma.supportTicket.update({ where: { id }, data: { assignedToId } });
+
+  let detail = `${session?.name ?? "Someone"} unassigned ${ticket.ticketNumber}`;
+  if (assignedToId) {
+    const assignee = await prisma.user.findUnique({ where: { id: assignedToId } });
+    detail = `${session?.name ?? "Someone"} assigned ${ticket.ticketNumber} to ${assignee?.name ?? "a teammate"}`;
+  }
+
+  await logActivity({ userId: session?.userId, action: "ticket.assigned", detail });
+  revalidateTicketPaths(id);
+}
+
+export async function addTicketReply(id: string, formData: FormData) {
+  const session = await getSession();
+  const text = String(formData.get("text") ?? "").trim();
+  if (!text) return;
+
+  await prisma.ticketReply.create({ data: { ticketId: id, text, authorId: session?.userId ?? null } });
+  revalidateTicketPaths(id);
+}

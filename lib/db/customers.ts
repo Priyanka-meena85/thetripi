@@ -27,6 +27,7 @@ export async function getCustomerById(id: string) {
       notes: { orderBy: { createdAt: "desc" }, include: { author: { select: { name: true } } } },
       bookings: { orderBy: { createdAt: "desc" } },
       quotations: { orderBy: { createdAt: "desc" } },
+      communicationLogs: { orderBy: { createdAt: "desc" }, take: 20 },
     },
   });
 }
