@@ -9,7 +9,7 @@ import { getAllBlogs } from "@/lib/db/blogs";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Travel Guides & Blogs | TheTripi",
+  title: "Travel Guides & Blogs",
   description: "Destination guides, packing lists and trip-planning advice from the TheTripi team.",
 };
 

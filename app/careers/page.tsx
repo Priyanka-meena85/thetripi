@@ -5,7 +5,7 @@ import { EnquiryForm } from "@/components/shared/enquiry-form";
 import { QuotePanel } from "@/components/shared/quote-panel";
 
 export const metadata: Metadata = {
-  title: "Careers & Partners | TheTripi",
+  title: "Careers & Partners",
   description: "Open roles, trip captain applications, and agent/influencer partnerships at TheTripi.",
 };
 

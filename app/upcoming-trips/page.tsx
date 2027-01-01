@@ -10,7 +10,7 @@ import { getAllPackages } from "@/lib/db/packages";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Upcoming Group Trips & Departure Calendar | TheTripi",
+  title: "Upcoming Group Trips & Departure Calendar",
   description: "Browse every scheduled group departure on a calendar or as a list, and book your seat before it fills up.",
 };
 
@@ -35,6 +35,7 @@ export default async function UpcomingTripsPage() {
         <SectionHeading
           eyebrow="Plan ahead"
           title="Upcoming Group Trips"
+          as="h1"
           description="Pick a highlighted date on the calendar to see what's departing, or scroll the full list below."
           className="mb-8"
         />

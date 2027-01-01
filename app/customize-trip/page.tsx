@@ -102,6 +102,7 @@ export default function CustomizeTripPage() {
           </span>
           <SectionHeading
             title="Customise Your Trip"
+            as="h1"
             description="Three quick steps — we'll build a private itinerary and quote it within a day."
             align="center"
             className="mt-3"

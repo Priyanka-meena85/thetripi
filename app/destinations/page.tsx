@@ -7,7 +7,7 @@ import { getPackageCountsByDestination } from "@/lib/db/packages";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Destinations | TheTripi",
+  title: "Destinations",
   description: "Browse every destination TheTripi runs trips to, across India and abroad.",
 };
 

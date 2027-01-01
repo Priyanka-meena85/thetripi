@@ -7,7 +7,7 @@ import { FeatureCard } from "@/components/shared/feature-card";
 import { SITE } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: "Contact Us | TheTripi",
+  title: "Contact Us",
   description: "Get in touch with TheTripi for trip planning, existing bookings or general questions.",
 };
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PageBanner } from "@/components/shared/page-banner";
 
-export const metadata: Metadata = { title: "Disclaimer | TheTripi" };
+export const metadata: Metadata = { title: "Disclaimer" };
 
 export default function DisclaimerPage() {
   return (

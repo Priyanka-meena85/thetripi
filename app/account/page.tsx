@@ -11,7 +11,7 @@ import { formatPrice, formatDate } from "@/lib/utils";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "My Account | TheTripi",
+  title: "My Account",
   description: "Manage your profile, bookings, payments, saved packages and support requests.",
 };
 

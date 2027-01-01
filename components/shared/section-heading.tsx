@@ -11,6 +11,7 @@ export function SectionHeading({
   viewAllHref,
   viewAllLabel = "View All",
   className,
+  as: Heading = "h2",
 }: {
   eyebrow?: string;
   title: string;
@@ -19,6 +20,8 @@ export function SectionHeading({
   viewAllHref?: string;
   viewAllLabel?: string;
   className?: string;
+  /** Use "h1" when the section heading is the page's main heading. */
+  as?: "h1" | "h2";
 }) {
   return (
     <div
@@ -34,9 +37,9 @@ export function SectionHeading({
             {eyebrow}
           </p>
         )}
-        <h2 className="font-heading text-[1.75rem] leading-tight font-bold tracking-tight text-balance text-navy sm:text-4xl">
+        <Heading className="font-heading text-[1.75rem] leading-tight font-bold tracking-tight text-balance text-navy sm:text-4xl">
           <RevealText text={title} />
-        </h2>
+        </Heading>
         {description && (
           <p className="mt-3 max-w-xl text-base text-pretty text-muted-foreground">
             {description}

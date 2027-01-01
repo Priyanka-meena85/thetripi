@@ -18,9 +18,9 @@ export async function generateMetadata({
 }: PageProps<"/destinations/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const destination = await getDestinationBySlug(slug);
-  if (!destination) return { title: "Destination | TheTripi" };
+  if (!destination) return { title: "Destination" };
   return {
-    title: `${destination.name} Packages & Travel Guide | TheTripi`,
+    title: `${destination.name} Packages & Travel Guide`,
     description: destination.tagline,
   };
 }

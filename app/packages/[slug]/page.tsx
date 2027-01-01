@@ -26,9 +26,9 @@ export async function generateMetadata({
 }: PageProps<"/packages/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const pkg = await getPackageBySlug(slug);
-  if (!pkg) return { title: "Package | TheTripi" };
+  if (!pkg) return { title: "Package" };
   return {
-    title: `${pkg.title} — ${pkg.nights}N/${pkg.days}D | TheTripi`,
+    title: `${pkg.title} — ${pkg.nights}N/${pkg.days}D`,
     description: pkg.overview,
     openGraph: { title: pkg.title, description: pkg.overview, images: [pkg.image] },
     twitter: { card: "summary_large_image", title: pkg.title, description: pkg.overview, images: [pkg.image] },

@@ -6,7 +6,7 @@ import { getAllPackages } from "@/lib/db/packages";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "All Travel Packages | TheTripi",
+  title: "All Travel Packages",
   description: "Filter group trips and custom packages by destination, trip type and budget.",
 };
 

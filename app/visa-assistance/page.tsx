@@ -10,7 +10,7 @@ import { TiltCard } from "@/components/shared/tilt-card";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 
 export const metadata: Metadata = {
-  title: "Visa Assistance | TheTripi",
+  title: "Visa Assistance",
   description: "Document checklists, application review and status tracking for every international package.",
 };
 

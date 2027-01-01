@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PageBanner } from "@/components/shared/page-banner";
 import { SITE } from "@/lib/constants";
 
-export const metadata: Metadata = { title: "Privacy Policy | TheTripi" };
+export const metadata: Metadata = { title: "Privacy Policy" };
 
 export default function PrivacyPolicyPage() {
   return (

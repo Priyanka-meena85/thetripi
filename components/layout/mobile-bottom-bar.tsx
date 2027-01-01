@@ -23,14 +23,14 @@ export function MobileBottomBar() {
           href={`https://wa.me/${SITE.whatsapp}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex flex-col items-center justify-center gap-0.5 border-x border-border py-2.5 text-[#1fae54]"
+          className="flex flex-col items-center justify-center gap-0.5 border-x border-border py-2.5 text-[#15803d]"
         >
           <MessageCircle className="size-5" />
           <span className="text-xs font-medium">WhatsApp</span>
         </a>
         <button
           onClick={() => setOpen(true)}
-          className="flex flex-col items-center justify-center gap-0.5 py-2.5 text-brand-orange"
+          className="flex flex-col items-center justify-center gap-0.5 py-2.5 text-brand-orange-ink"
         >
           <Send className="size-5" />
           <span className="text-xs font-medium">Enquire</span>

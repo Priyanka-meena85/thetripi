@@ -10,7 +10,7 @@ import { ScrollReveal } from "@/components/shared/scroll-reveal";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 
 export const metadata: Metadata = {
-  title: "Travel Insurance | TheTripi",
+  title: "Travel Insurance",
   description: "Optional travel insurance covering medical emergencies, trip cancellation and baggage loss.",
 };
 
