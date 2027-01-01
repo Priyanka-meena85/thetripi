@@ -1,4 +1,5 @@
 export const SITE = {
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://thetripi.com",
   name: "TheTripi",
   tagline: "Making travel goated",
   description:

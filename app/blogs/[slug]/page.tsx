@@ -13,7 +13,12 @@ export async function generateMetadata({
   const { slug } = await params;
   const blog = await getBlogBySlug(slug);
   if (!blog) return { title: "Blog | TheTripi" };
-  return { title: `${blog.title} | TheTripi`, description: blog.excerpt };
+  return {
+    title: `${blog.title} | TheTripi`,
+    description: blog.excerpt,
+    openGraph: { type: "article", title: blog.title, description: blog.excerpt, images: [blog.image] },
+    twitter: { card: "summary_large_image", title: blog.title, description: blog.excerpt, images: [blog.image] },
+  };
 }
 
 export default async function BlogDetailPage({
@@ -23,8 +28,22 @@ export default async function BlogDetailPage({
   const blog = await getBlogBySlug(slug);
   if (!blog) notFound();
 
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: blog.title,
+    description: blog.excerpt,
+    image: blog.image,
+    datePublished: blog.date,
+    author: { "@type": "Person", name: blog.author },
+  };
+
   return (
     <article className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+      />
       <Link href="/blogs" className="text-sm font-medium text-brand-blue-dark hover:underline">
         ← All blogs
       </Link>

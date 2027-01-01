@@ -30,6 +30,8 @@ export async function generateMetadata({
   return {
     title: `${pkg.title} — ${pkg.nights}N/${pkg.days}D | TheTripi`,
     description: pkg.overview,
+    openGraph: { title: pkg.title, description: pkg.overview, images: [pkg.image] },
+    twitter: { card: "summary_large_image", title: pkg.title, description: pkg.overview, images: [pkg.image] },
   };
 }
 
@@ -48,8 +50,30 @@ export default async function PackageDetailPage({
 
   const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(pkg.mapQuery ?? pkg.destinationName)}&t=&z=10&ie=UTF8&iwloc=&output=embed`;
 
+  const productJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: pkg.title,
+    description: pkg.overview,
+    image: pkg.image,
+    aggregateRating:
+      pkg.reviewCount > 0
+        ? { "@type": "AggregateRating", ratingValue: pkg.rating, reviewCount: pkg.reviewCount }
+        : undefined,
+    offers: {
+      "@type": "Offer",
+      price: pkg.price,
+      priceCurrency: "INR",
+      availability: "https://schema.org/InStock",
+    },
+  };
+
   return (
     <div className="pb-20 sm:pb-0">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+      />
       <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
         <div className="grid grid-cols-4 gap-2 overflow-hidden rounded-2xl sm:grid-cols-4 sm:grid-rows-2">
           <div className="relative col-span-4 aspect-[16/9] sm:col-span-2 sm:row-span-2 sm:aspect-auto">
