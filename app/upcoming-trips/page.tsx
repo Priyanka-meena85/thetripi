@@ -4,16 +4,19 @@ import { TripCalendar } from "@/components/calendar/trip-calendar";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { ScrollReveal } from "@/components/shared/scroll-reveal";
 import { DepartureCard } from "@/components/shared/departure-card";
-import { upcomingDepartures } from "@/lib/data/trips";
+import { buildDepartures, type UpcomingDeparture } from "@/lib/data/trips";
+import { getAllPackages } from "@/lib/db/packages";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Upcoming Group Trips & Departure Calendar | TheTripi",
   description: "Browse every scheduled group departure on a calendar or as a list, and book your seat before it fills up.",
 };
 
-function groupByMonth() {
-  const map = new Map<string, typeof upcomingDepartures>();
-  for (const dep of upcomingDepartures) {
+function groupByMonth(departures: UpcomingDeparture[]) {
+  const map = new Map<string, UpcomingDeparture[]>();
+  for (const dep of departures) {
     const key = format(parseISO(dep.date), "MMMM yyyy");
     if (!map.has(key)) map.set(key, []);
     map.get(key)!.push(dep);
@@ -21,8 +24,10 @@ function groupByMonth() {
   return map;
 }
 
-export default function UpcomingTripsPage() {
-  const monthMap = groupByMonth();
+export default async function UpcomingTripsPage() {
+  const packages = await getAllPackages();
+  const departures = buildDepartures(packages);
+  const monthMap = groupByMonth(departures);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -34,7 +39,7 @@ export default function UpcomingTripsPage() {
           className="mb-8"
         />
 
-        <TripCalendar />
+        <TripCalendar departures={departures} />
       </ScrollReveal>
 
       <div className="mt-14 flex flex-col gap-10">

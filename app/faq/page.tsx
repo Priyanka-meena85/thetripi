@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 import { PageBanner } from "@/components/shared/page-banner";
 import { FaqBrowser } from "@/components/shared/faq-browser";
-import { faqs } from "@/lib/data/faqs";
+import { getAllFaqs } from "@/lib/db/faqs";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "FAQ | TheTripi",
   description: "Answers to common questions about booking, payment, visas and on-trip support.",
 };
 
-export default function FaqPage() {
+export default async function FaqPage() {
+  const faqs = await getAllFaqs();
   return (
     <div>
       <PageBanner

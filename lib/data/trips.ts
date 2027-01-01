@@ -1,5 +1,5 @@
 import { addDays, format, parseISO } from "date-fns";
-import { packages } from "./packages";
+import type { TravelPackage } from "./packages";
 
 export type UpcomingDeparture = {
   id: string;
@@ -15,7 +15,7 @@ export type UpcomingDeparture = {
   image: string;
 };
 
-function buildDepartures(): UpcomingDeparture[] {
+export function buildDepartures(packages: TravelPackage[]): UpcomingDeparture[] {
   const departures: UpcomingDeparture[] = [];
   for (const pkg of packages) {
     pkg.startDates.forEach((date, i) => {
@@ -37,12 +37,10 @@ function buildDepartures(): UpcomingDeparture[] {
   return departures.sort((a, b) => a.date.localeCompare(b.date));
 }
 
-export const upcomingDepartures = buildDepartures();
-
-export function getDeparturesOnDate(isoDate: string) {
-  return upcomingDepartures.filter((d) => d.date === isoDate);
+export function getDeparturesOnDate(departures: UpcomingDeparture[], isoDate: string) {
+  return departures.filter((d) => d.date === isoDate);
 }
 
-export function getNextDeparture(fromIso: string) {
-  return upcomingDepartures.find((d) => d.date >= fromIso);
+export function getNextDeparture(departures: UpcomingDeparture[], fromIso: string) {
+  return departures.find((d) => d.date >= fromIso);
 }

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { CalendarRange } from "lucide-react";
 import { getDestinationBySlug } from "@/lib/data/destinations";
 import { getPackagesByDestination } from "@/lib/db/packages";
-import { faqs } from "@/lib/data/faqs";
+import { getAllFaqs } from "@/lib/db/faqs";
 import { TripCard } from "@/components/shared/trip-card";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { ScrollReveal } from "@/components/shared/scroll-reveal";
@@ -30,6 +30,7 @@ export default async function DestinationPage({
 }: PageProps<"/destinations/[slug]">) {
   const { slug } = await params;
   const destination = getDestinationBySlug(slug);
+  const faqs = await getAllFaqs();
 
   if (!destination) {
     return (

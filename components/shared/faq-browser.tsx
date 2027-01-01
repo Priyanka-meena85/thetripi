@@ -7,7 +7,8 @@ import { HelpCircle, MessageCircle, Phone } from "lucide-react";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { useReducedMotion } from "@/components/shared/use-reduced-motion";
 import { SITE } from "@/lib/constants";
-import type { Faq } from "@/lib/data/faqs";
+
+type Faq = { question: string; answer: string; category: string | null };
 
 export function FaqBrowser({
   faqs,

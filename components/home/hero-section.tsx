@@ -13,13 +13,13 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { HERO_CHIPS, TRUST_STATS, DEPARTURE_CITIES } from "@/lib/constants";
 import { CATEGORY_LABELS, type TripCategory } from "@/lib/data/packages";
-import { getNextDeparture } from "@/lib/data/trips";
+import { getNextDeparture, type UpcomingDeparture } from "@/lib/data/trips";
 import { formatDate } from "@/lib/utils";
 
 const TODAY_ISO = "2027-01-01";
 const TRAVEL_TYPES = Object.keys(CATEGORY_LABELS) as TripCategory[];
 
-export function HeroSection() {
+export function HeroSection({ departures }: { departures: UpcomingDeparture[] }) {
   const router = useRouter();
   const prefersReducedMotion = useReducedMotion();
   const [query, setQuery] = useState("");
@@ -31,7 +31,7 @@ export function HeroSection() {
   const [budgetMax, setBudgetMax] = useState("");
   const [travelType, setTravelType] = useState("any");
   const [showMoreFilters, setShowMoreFilters] = useState(false);
-  const nextDeparture = getNextDeparture(TODAY_ISO);
+  const nextDeparture = getNextDeparture(departures, TODAY_ISO);
 
   function handleSearch(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();

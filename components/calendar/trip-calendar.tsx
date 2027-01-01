@@ -9,20 +9,20 @@ import { CalendarDays, MapPin, Users } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 import { Button } from "@/components/ui/button";
 import {
-  upcomingDepartures,
   getDeparturesOnDate,
   getNextDeparture,
+  type UpcomingDeparture,
 } from "@/lib/data/trips";
 import { formatPrice } from "@/lib/utils";
 
 const TODAY_ISO = "2027-01-01";
 
-export function TripCalendar() {
+export function TripCalendar({ departures }: { departures: UpcomingDeparture[] }) {
   const departureDates = useMemo(
-    () => upcomingDepartures.map((d) => parseISO(d.date)),
-    []
+    () => departures.map((d) => parseISO(d.date)),
+    [departures]
   );
-  const nextDeparture = useMemo(() => getNextDeparture(TODAY_ISO), []);
+  const nextDeparture = useMemo(() => getNextDeparture(departures, TODAY_ISO), [departures]);
   const [selected, setSelected] = useState<Date | undefined>(
     nextDeparture ? parseISO(nextDeparture.date) : undefined
   );
@@ -31,7 +31,7 @@ export function TripCalendar() {
   );
 
   const selectedIso = selected ? format(selected, "yyyy-MM-dd") : undefined;
-  const tripsOnDay = selectedIso ? getDeparturesOnDate(selectedIso) : [];
+  const tripsOnDay = selectedIso ? getDeparturesOnDate(departures, selectedIso) : [];
 
   return (
     <div className="grid gap-6 rounded-2xl bg-white p-4 ring-1 ring-foreground/10 sm:p-6 lg:grid-cols-[auto_1fr]">

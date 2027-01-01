@@ -7,11 +7,11 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { DepartureCard } from "@/components/shared/departure-card";
 import { ScrollReveal } from "@/components/shared/scroll-reveal";
-import { upcomingDepartures } from "@/lib/data/trips";
+import type { UpcomingDeparture } from "@/lib/data/trips";
 
-function groupByMonth() {
-  const map = new Map<string, typeof upcomingDepartures>();
-  for (const dep of upcomingDepartures) {
+function groupByMonth(departures: UpcomingDeparture[]) {
+  const map = new Map<string, UpcomingDeparture[]>();
+  for (const dep of departures) {
     const key = format(parseISO(dep.date), "MMMM yyyy");
     if (!map.has(key)) map.set(key, []);
     map.get(key)!.push(dep);
@@ -19,8 +19,8 @@ function groupByMonth() {
   return map;
 }
 
-export function UpcomingTripsSection() {
-  const monthMap = groupByMonth();
+export function UpcomingTripsSection({ departures }: { departures: UpcomingDeparture[] }) {
+  const monthMap = groupByMonth(departures);
   const months = Array.from(monthMap.keys());
 
   return (

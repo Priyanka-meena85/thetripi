@@ -354,6 +354,15 @@ model Settings {
   updatedAt   DateTime @updatedAt
 }
 
+model Faq {
+  id        String   @id @default(cuid())
+  question  String
+  answer    String
+  category  String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
 model Package {
   id              String   @id @default(cuid())
   slug            String   @unique

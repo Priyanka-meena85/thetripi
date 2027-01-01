@@ -1,9 +1,11 @@
 import { SectionHeading } from "@/components/shared/section-heading";
 import { ScrollReveal } from "@/components/shared/scroll-reveal";
 import { FaqBrowser } from "@/components/shared/faq-browser";
-import { faqs } from "@/lib/data/faqs";
+import { getAllFaqs } from "@/lib/db/faqs";
 
-export function FaqSection() {
+export async function FaqSection() {
+  const faqs = await getAllFaqs();
+
   return (
     <section className="bg-white py-10">
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">

@@ -16,15 +16,20 @@ import { GalleryMedia } from "@/components/home/gallery-media";
 import { FaqSection } from "@/components/home/faq-section";
 import { BlogsSection } from "@/components/home/blogs-section";
 import { FinalCta } from "@/components/home/final-cta";
+import { buildDepartures } from "@/lib/data/trips";
+import { getAllPackages } from "@/lib/db/packages";
 
 export const dynamic = "force-dynamic";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const packages = await getAllPackages();
+  const departures = buildDepartures(packages);
+
   return (
     <>
-      <HeroSection />
+      <HeroSection departures={departures} />
       <TripCategories />
-      <UpcomingTripsSection />
+      <UpcomingTripsSection departures={departures} />
       <BestSellers />
       <IndiaDestinations />
       <InternationalDestinations />
