@@ -55,10 +55,24 @@ model Lead {
   followUpDate DateTime?
   customerId   String?
   customer     Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  campaignId   String?
+  campaign     Campaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
   notes        LeadNote[]
   quotations   Quotation[]
+}
+
+model Campaign {
+  id        String    @id @default(cuid())
+  name      String
+  channel   String // e.g. Instagram, Google Ads, Referral, Email
+  startDate DateTime?
+  endDate   DateTime?
+  notes     String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  leads     Lead[]
 }
 
 model Customer {

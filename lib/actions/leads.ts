@@ -108,6 +108,20 @@ export async function setFollowUpDate(id: string, formData: FormData) {
   revalidateLeadPaths(id);
 }
 
+export async function setLeadCampaign(id: string, campaignId: string | null) {
+  const session = await getSession();
+  await prisma.lead.update({ where: { id }, data: { campaignId } });
+
+  await logActivity({
+    userId: session?.userId,
+    action: "lead.campaign_set",
+    detail: `${session?.name ?? "Someone"} ${campaignId ? "tagged" : "untagged"} a lead's campaign`,
+  });
+
+  revalidateLeadPaths(id);
+  revalidatePath("/admin/campaigns");
+}
+
 export async function addLeadNote(id: string, formData: FormData) {
   const session = await getSession();
   const text = String(formData.get("text") ?? "").trim();

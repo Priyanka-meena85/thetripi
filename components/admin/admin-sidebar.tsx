@@ -19,6 +19,8 @@ import {
   Images,
   LifeBuoy,
   Settings,
+  Megaphone,
+  BarChart3,
   LogOut,
   ExternalLink,
 } from "lucide-react";
@@ -40,6 +42,8 @@ const NAV = [
   { href: "/admin/reviews", label: "Reviews", icon: Star, exact: false },
   { href: "/admin/gallery", label: "Gallery", icon: Images, exact: true },
   { href: "/admin/tickets", label: "Support tickets", icon: LifeBuoy, exact: false },
+  { href: "/admin/campaigns", label: "Campaigns", icon: Megaphone, exact: false },
+  { href: "/admin/reports", label: "Reports", icon: BarChart3, exact: false },
 ] as const;
 
 export function AdminSidebar({ name, role }: { name: string; role: string }) {

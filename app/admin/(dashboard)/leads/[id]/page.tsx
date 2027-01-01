@@ -3,10 +3,12 @@ import Link from "next/link";
 import { Phone, Mail, Tag, CalendarClock } from "lucide-react";
 import { getLeadById } from "@/lib/db/leads";
 import { getAllUsers } from "@/lib/db/users";
-import { deleteLead, addLeadNote, setFollowUpDate } from "@/lib/actions/leads";
+import { getAllCampaigns } from "@/lib/db/campaigns";
+import { deleteLead, addLeadNote, setFollowUpDate, setLeadCampaign } from "@/lib/actions/leads";
 import { convertLeadToCustomer } from "@/lib/actions/customers";
 import { LeadStatusSelect } from "@/components/admin/lead-status-select";
 import { LeadAssignSelect } from "@/components/admin/lead-assign-select";
+import { AssignSelect } from "@/components/admin/assign-select";
 import { DeleteButton } from "@/components/admin/delete-button";
 import { ActionButton } from "@/components/admin/action-button";
 import { UserPlus } from "lucide-react";
@@ -21,7 +23,7 @@ export const dynamic = "force-dynamic";
 
 export default async function LeadDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [lead, users] = await Promise.all([getLeadById(id), getAllUsers()]);
+  const [lead, users, campaigns] = await Promise.all([getLeadById(id), getAllUsers(), getAllCampaigns()]);
 
   if (!lead) notFound();
 
@@ -111,6 +113,18 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
             </Label>
             <div className="mt-2">
               <LeadAssignSelect leadId={id} assignedToId={lead.assignedToId} staff={users} />
+            </div>
+
+            <Label className="mt-4 block text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+              Campaign
+            </Label>
+            <div className="mt-2">
+              <AssignSelect
+                id={id}
+                assignedToId={lead.campaignId}
+                staff={campaigns.map((c) => ({ id: c.id, name: c.name }))}
+                action={setLeadCampaign}
+              />
             </div>
 
             <Label htmlFor="followUpDate" className="mt-4 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
