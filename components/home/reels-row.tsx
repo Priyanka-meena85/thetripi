@@ -2,19 +2,39 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { Volume2, VolumeX } from "lucide-react";
+import { ChevronLeft, ChevronRight, Volume2, VolumeX } from "lucide-react";
+import { RailButton } from "@/components/shared/rail-button";
 import { InstagramIcon } from "@/components/shared/social-icons";
 import { useReducedMotion } from "@/components/shared/use-reduced-motion";
 import type { Reel } from "@/lib/data/reels";
 
 /** A row of 9:16 reels. Each clip plays muted only while it is on screen; one tap unmutes it. */
 export function ReelsRow({ reels }: { reels: Reel[] }) {
+  const rail = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+  // Mouse users can't scroll a row sideways with a wheel, so give them buttons.
+  const scrollBy = (dir: 1 | -1) =>
+    rail.current?.scrollBy({ left: dir * rail.current.clientWidth * 0.8, behavior: reduced ? "auto" : "smooth" });
+
   return (
-    <div className="flex snap-x snap-mandatory scroll-pl-[max(1rem,calc((100%_-_80rem)/2_+_2rem))] gap-4 overflow-x-auto pr-4 pb-4 pl-[max(1rem,calc((100%_-_80rem)/2_+_2rem))] [scrollbar-width:none] sm:gap-5">
-      {reels.map((reel) => (
-        <ReelCard key={reel.id} reel={reel} />
-      ))}
-    </div>
+    <>
+      <div
+        ref={rail}
+        className="rail-fade flex snap-x snap-mandatory scroll-pl-[max(1rem,calc((100%_-_80rem)/2_+_2rem))] gap-4 overflow-x-auto pr-4 pb-4 pl-[max(1rem,calc((100%_-_80rem)/2_+_2rem))] [scrollbar-width:none] sm:gap-5 lg:pr-24"
+      >
+        {reels.map((reel) => (
+          <ReelCard key={reel.id} reel={reel} />
+        ))}
+      </div>
+      <div className="mx-auto mt-3 flex max-w-7xl justify-end gap-2 px-4 sm:px-6 lg:px-8">
+        <RailButton label="Previous reels" onClick={() => scrollBy(-1)}>
+          <ChevronLeft className="size-5" />
+        </RailButton>
+        <RailButton label="Next reels" onClick={() => scrollBy(1)}>
+          <ChevronRight className="size-5" />
+        </RailButton>
+      </div>
+    </>
   );
 }
 

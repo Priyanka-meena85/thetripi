@@ -11,6 +11,7 @@ import { ScrollReveal, EASE_OUT_SOFT } from "@/components/shared/scroll-reveal";
 import { useReducedMotion } from "@/components/shared/use-reduced-motion";
 import type { UpcomingDeparture } from "@/lib/data/trips";
 import { formatPrice } from "@/lib/utils";
+import { RailButton } from "@/components/shared/rail-button";
 
 type TripCard = {
   slug: string;
@@ -124,7 +125,7 @@ export function UpcomingTripsSection({
       {/* Rail: aligned to the container on the left, bleeding off the right edge so the next card peeks. */}
       <div
         ref={rail}
-        className="mt-8 flex snap-x snap-mandatory scroll-pl-[max(1rem,calc((100%_-_80rem)/2_+_2rem))] gap-4 overflow-x-auto pr-4 pb-4 pl-[max(1rem,calc((100%_-_80rem)/2_+_2rem))] [scrollbar-width:none] sm:gap-5"
+        className="mt-8 flex snap-x snap-mandatory scroll-pl-[max(1rem,calc((100%_-_80rem)/2_+_2rem))] gap-4 overflow-x-auto pr-4 pb-4 pl-[max(1rem,calc((100%_-_80rem)/2_+_2rem))] [scrollbar-width:none] sm:gap-5 rail-fade lg:pr-24"
       >
         <AnimatePresence mode="popLayout" initial={false}>
           {shown.map((trip, i) => (
@@ -147,27 +148,6 @@ export function UpcomingTripsSection({
         </AnimatePresence>
       </div>
     </section>
-  );
-}
-
-function RailButton({
-  label,
-  onClick,
-  children,
-}: {
-  label: string;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      onClick={onClick}
-      className="hidden size-11 items-center justify-center rounded-full border border-border bg-white text-navy transition-colors hover:border-navy hover:bg-navy hover:text-white focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:outline-none sm:flex"
-    >
-      {children}
-    </button>
   );
 }
 
@@ -199,8 +179,9 @@ function TripPhotoCard({ trip }: { trip: TripCard }) {
       </div>
 
       <div className="absolute inset-x-0 bottom-0 p-4">
-        <div className="mb-2 flex flex-wrap gap-1.5">
-          {trip.dates.slice(0, 3).map((d) => (
+        {/* One row of dates and a fixed two-line title box keep every card's text on the same lines. */}
+        <div className="mb-2 flex gap-1.5 overflow-hidden whitespace-nowrap">
+          {trip.dates.slice(0, 2).map((d) => (
             <span
               key={d.date}
               className="inline-flex items-center gap-1 rounded-md bg-white/15 px-2 py-1 text-xs font-medium text-white backdrop-blur-sm"
@@ -209,14 +190,14 @@ function TripPhotoCard({ trip }: { trip: TripCard }) {
               {format(parseISO(d.date), "d MMM")}
             </span>
           ))}
-          {trip.dates.length > 3 && (
+          {trip.dates.length > 2 && (
             <span className="rounded-md bg-white/15 px-2 py-1 text-xs font-medium text-white backdrop-blur-sm">
-              +{trip.dates.length - 3} more
+              +{trip.dates.length - 2} more
             </span>
           )}
         </div>
-        <h3 className="font-heading text-lg leading-snug font-semibold text-white">
-          {trip.title}
+        <h3 className="flex min-h-[2lh] items-end font-heading text-lg leading-snug font-semibold text-white">
+          <span className="line-clamp-2">{trip.title}</span>
         </h3>
 
         <div className="mt-3 flex items-end justify-between gap-3 rounded-2xl bg-white/12 p-3 ring-1 ring-white/15 backdrop-blur-md">
