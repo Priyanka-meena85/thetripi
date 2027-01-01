@@ -158,11 +158,3 @@ export const destinations: Destination[] = [
     bestTimeToVisit: "October to December, March to May.",
   },
 ];
-
-export function getDestinationBySlug(slug: string) {
-  return destinations.find((d) => d.slug === slug);
-}
-
-export function getDestinationsByRegion(region: Region) {
-  return destinations.filter((d) => d.region === region);
-}

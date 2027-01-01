@@ -13,54 +13,54 @@ model Category {
 }
 
 model User {
-  id           String    @id @default(cuid())
-  name         String
-  email        String    @unique
-  passwordHash String
-  role         String    @default("STAFF") // "OWNER" | "STAFF"
-  phone        String?
-  department   String?
-  joinedAt     DateTime?
+  id               String    @id @default(cuid())
+  name             String
+  email            String    @unique
+  passwordHash     String
+  role             String    @default("STAFF") // "OWNER" | "STAFF"
+  phone            String?
+  department       String?
+  joinedAt         DateTime?
   failedLoginCount Int       @default(0)
   lockedUntil      DateTime?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 
   assignedLeads Lead[]        @relation("AssignedLeads")
   leadNotes     LeadNote[]
   activity      ActivityLog[]
 
-  assignedCustomers Customer[]    @relation("AssignedCustomers")
+  assignedCustomers Customer[]      @relation("AssignedCustomers")
   customerNotes     CustomerNote[]
-  assignedBookings  Booking[]     @relation("AssignedBookings")
+  assignedBookings  Booking[]       @relation("AssignedBookings")
   quotationsCreated Quotation[]
   paymentsRecorded  Payment[]
   invoicesCancelled Invoice[]
-  refundsRequested  Refund[]      @relation("RefundRequestedBy")
-  refundsApproved   Refund[]      @relation("RefundApprovedBy")
+  refundsRequested  Refund[]        @relation("RefundRequestedBy")
+  refundsApproved   Refund[]        @relation("RefundApprovedBy")
   vendorPayments    VendorPayment[]
   assignedTickets   SupportTicket[] @relation("AssignedTickets")
   ticketReplies     TicketReply[]
 }
 
 model Lead {
-  id           String    @id @default(cuid())
+  id           String      @id @default(cuid())
   name         String
   phone        String
   email        String?
   message      String?
   source       String // e.g. "package-spiti-valley-circuit", "contact-page", "customize-trip"
   packageSlug  String?
-  status       String    @default("NEW") // NEW | CONTACTED | CONVERTED | LOST
+  status       String      @default("NEW") // NEW | CONTACTED | CONVERTED | LOST
   assignedToId String?
-  assignedTo   User?     @relation("AssignedLeads", fields: [assignedToId], references: [id], onDelete: SetNull)
+  assignedTo   User?       @relation("AssignedLeads", fields: [assignedToId], references: [id], onDelete: SetNull)
   followUpDate DateTime?
   customerId   String?
-  customer     Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  customer     Customer?   @relation(fields: [customerId], references: [id], onDelete: SetNull)
   campaignId   String?
-  campaign     Campaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  campaign     Campaign?   @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
   notes        LeadNote[]
   quotations   Quotation[]
 }
@@ -78,24 +78,24 @@ model Campaign {
 }
 
 model Customer {
-  id           String    @id @default(cuid())
+  id           String   @id @default(cuid())
   name         String
-  phone        String    @unique
+  phone        String   @unique
   email        String?
   address      String?
-  tags         String    @default("[]") // JSON-encoded string[]
-  isArchived   Boolean   @default(false)
+  tags         String   @default("[]") // JSON-encoded string[]
+  isArchived   Boolean  @default(false)
   assignedToId String?
-  assignedTo   User?     @relation("AssignedCustomers", fields: [assignedToId], references: [id], onDelete: SetNull)
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  assignedTo   User?    @relation("AssignedCustomers", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
-  leads      Lead[]
-  notes      CustomerNote[]
-  quotations Quotation[]
-  bookings   Booking[]
+  leads             Lead[]
+  notes             CustomerNote[]
+  quotations        Quotation[]
+  bookings          Booking[]
   communicationLogs CommunicationLog[]
-  tickets    SupportTicket[]
+  tickets           SupportTicket[]
 }
 
 model CommunicationLog {
@@ -121,55 +121,55 @@ model CustomerNote {
 }
 
 model Quotation {
-  id                String    @id @default(cuid())
-  quotationNumber   String    @unique
-  leadId            String?
-  lead              Lead?     @relation(fields: [leadId], references: [id])
-  customerId        String?
-  customer          Customer? @relation(fields: [customerId], references: [id])
-  packageSlug       String?
-  title             String
-  items             String // JSON-encoded {description, quantity, unitPrice, amount}[]
-  subtotal          Int
-  taxPercent        Int       @default(0)
-  taxAmount         Int       @default(0)
-  total             Int
-  validUntil        DateTime?
-  status            String    @default("DRAFT") // DRAFT | SENT | ACCEPTED | REJECTED | EXPIRED
-  type              String    @default("PACKAGE") // PACKAGE | FLIGHT | HOTEL | VISA | GROUP_TRIP | CUSTOM_HOLIDAY
-  notes             String?
-  createdById       String?
-  createdBy         User?     @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  id                 String    @id @default(cuid())
+  quotationNumber    String    @unique
+  leadId             String?
+  lead               Lead?     @relation(fields: [leadId], references: [id])
+  customerId         String?
+  customer           Customer? @relation(fields: [customerId], references: [id])
+  packageSlug        String?
+  title              String
+  items              String // JSON-encoded {description, quantity, unitPrice, amount}[]
+  subtotal           Int
+  taxPercent         Int       @default(0)
+  taxAmount          Int       @default(0)
+  total              Int
+  validUntil         DateTime?
+  status             String    @default("DRAFT") // DRAFT | SENT | ACCEPTED | REJECTED | EXPIRED
+  type               String    @default("PACKAGE") // PACKAGE | FLIGHT | HOTEL | VISA | GROUP_TRIP | CUSTOM_HOLIDAY
+  notes              String?
+  createdById        String?
+  createdBy          User?     @relation(fields: [createdById], references: [id], onDelete: SetNull)
   convertedBookingId String?
-  createdAt         DateTime  @default(now())
-  updatedAt         DateTime  @updatedAt
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 
   bookings Booking[]
 }
 
 model Booking {
-  id             String    @id @default(cuid())
-  bookingNumber  String    @unique
-  customerId     String
-  customer       Customer  @relation(fields: [customerId], references: [id])
-  leadId         String?
-  quotationId    String?
-  quotation      Quotation? @relation(fields: [quotationId], references: [id])
-  packageSlug    String?
-  packageTitle   String
-  type           String    @default("PACKAGE") // PACKAGE | FLIGHT | HOTEL | VISA | GROUP_TRIP | CUSTOM_HOLIDAY
+  id              String     @id @default(cuid())
+  bookingNumber   String     @unique
+  customerId      String
+  customer        Customer   @relation(fields: [customerId], references: [id])
+  leadId          String?
+  quotationId     String?
+  quotation       Quotation? @relation(fields: [quotationId], references: [id])
+  packageSlug     String?
+  packageTitle    String
+  type            String     @default("PACKAGE") // PACKAGE | FLIGHT | HOTEL | VISA | GROUP_TRIP | CUSTOM_HOLIDAY
   referenceNumber String?
-  travelers      Int       @default(1)
-  departureDate  DateTime?
-  serviceEndDate DateTime?
-  totalAmount    Int
-  amountPaid     Int       @default(0)
-  status         String    @default("PENDING") // PENDING | CONFIRMED | CANCELLED | COMPLETED
-  assignedToId   String?
-  assignedTo     User?     @relation("AssignedBookings", fields: [assignedToId], references: [id], onDelete: SetNull)
-  notes          String?
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
+  travelers       Int        @default(1)
+  departureDate   DateTime?
+  serviceEndDate  DateTime?
+  totalAmount     Int
+  amountPaid      Int        @default(0)
+  status          String     @default("PENDING") // PENDING | CONFIRMED | CANCELLED | COMPLETED
+  assignedToId    String?
+  assignedTo      User?      @relation("AssignedBookings", fields: [assignedToId], references: [id], onDelete: SetNull)
+  notes           String?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
 
   payments Payment[]
   invoices Invoice[]
@@ -193,20 +193,20 @@ model Payment {
 }
 
 model Invoice {
-  id             String    @id @default(cuid())
-  invoiceNumber  String    @unique
-  bookingId      String
-  booking        Booking   @relation(fields: [bookingId], references: [id], onDelete: Cascade)
-  items          String // JSON snapshot at issue time
-  subtotal       Int
-  taxPercent     Int       @default(0)
-  taxAmount      Int       @default(0)
-  total          Int
-  status         String    @default("ISSUED") // ISSUED | CANCELLED
-  issuedAt       DateTime  @default(now())
-  cancelledAt    DateTime?
-  cancelledById  String?
-  cancelledBy    User?     @relation(fields: [cancelledById], references: [id], onDelete: SetNull)
+  id            String    @id @default(cuid())
+  invoiceNumber String    @unique
+  bookingId     String
+  booking       Booking   @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  items         String // JSON snapshot at issue time
+  subtotal      Int
+  taxPercent    Int       @default(0)
+  taxAmount     Int       @default(0)
+  total         Int
+  status        String    @default("ISSUED") // ISSUED | CANCELLED
+  issuedAt      DateTime  @default(now())
+  cancelledAt   DateTime?
+  cancelledById String?
+  cancelledBy   User?     @relation(fields: [cancelledById], references: [id], onDelete: SetNull)
 }
 
 model Refund {
@@ -316,18 +316,18 @@ model GalleryImage {
 }
 
 model SupportTicket {
-  id           String    @id @default(cuid())
-  ticketNumber String    @unique
+  id           String        @id @default(cuid())
+  ticketNumber String        @unique
   customerId   String?
-  customer     Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  customer     Customer?     @relation(fields: [customerId], references: [id], onDelete: SetNull)
   subject      String
   description  String
-  status       String    @default("OPEN") // OPEN | IN_PROGRESS | RESOLVED | CLOSED
-  priority     String    @default("NORMAL") // LOW | NORMAL | HIGH
+  status       String        @default("OPEN") // OPEN | IN_PROGRESS | RESOLVED | CLOSED
+  priority     String        @default("NORMAL") // LOW | NORMAL | HIGH
   assignedToId String?
-  assignedTo   User?     @relation("AssignedTickets", fields: [assignedToId], references: [id], onDelete: SetNull)
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  assignedTo   User?         @relation("AssignedTickets", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
   replies      TicketReply[]
 }
 
@@ -352,6 +352,21 @@ model Settings {
   facebook    String   @default("")
   mapEmbedUrl String   @default("")
   updatedAt   DateTime @updatedAt
+}
+
+model Destination {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  name            String
+  region          String // "india" | "international"
+  country         String
+  image           String
+  startingPrice   Int
+  tagline         String
+  overview        String
+  bestTimeToVisit String
+  sortOrder       Int      @default(0)
+  createdAt       DateTime @default(now())
 }
 
 model Faq {

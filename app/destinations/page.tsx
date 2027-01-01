@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PageBanner } from "@/components/shared/page-banner";
 import { DestinationGrid } from "@/components/shared/destination-grid";
-import { getDestinationsByRegion } from "@/lib/data/destinations";
+import { getDestinationsByRegion } from "@/lib/db/destinations";
 import { getPackageCountsByDestination } from "@/lib/db/packages";
 
 export const dynamic = "force-dynamic";
@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 };
 
 export default async function DestinationsPage() {
-  const india = getDestinationsByRegion("india");
-  const international = getDestinationsByRegion("international");
+  const india = await getDestinationsByRegion("india");
+  const international = await getDestinationsByRegion("international");
   const packageCounts = await getPackageCountsByDestination();
 
   return (

@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { SITE } from "@/lib/constants";
 import { getAllPackages } from "@/lib/db/packages";
 import { getAllBlogs } from "@/lib/db/blogs";
-import { destinations } from "@/lib/data/destinations";
+import { getAllDestinations } from "@/lib/db/destinations";
 
 const STATIC_ROUTES = [
   "",
@@ -28,7 +28,11 @@ const STATIC_ROUTES = [
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [packages, blogs] = await Promise.all([getAllPackages(), getAllBlogs()]);
+  const [packages, blogs, destinations] = await Promise.all([
+    getAllPackages(),
+    getAllBlogs(),
+    getAllDestinations(),
+  ]);
 
   const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.map((path) => ({
     url: `${SITE.url}${path}`,

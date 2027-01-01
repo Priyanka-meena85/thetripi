@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/carousel";
 import { DestinationCard } from "@/components/shared/destination-card";
 import { SectionHeading } from "@/components/shared/section-heading";
-import type { Destination } from "@/lib/data/destinations";
+import type { Destination } from "@prisma/client";
 
 export function DestinationCarousel({
   eyebrow,

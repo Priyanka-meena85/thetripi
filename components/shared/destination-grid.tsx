@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import { DestinationCard } from "@/components/shared/destination-card";
 import { useReducedMotion } from "@/components/shared/use-reduced-motion";
-import type { Destination } from "@/lib/data/destinations";
+import type { Destination } from "@prisma/client";
 
 export function DestinationGrid({
   destinations,

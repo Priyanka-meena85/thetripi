@@ -1,10 +1,10 @@
 import { DestinationCarousel } from "@/components/shared/destination-carousel";
 import { ScrollReveal } from "@/components/shared/scroll-reveal";
-import { getDestinationsByRegion } from "@/lib/data/destinations";
+import { getDestinationsByRegion } from "@/lib/db/destinations";
 import { getPackageCountsByDestination } from "@/lib/db/packages";
 
 export async function InternationalDestinations() {
-  const items = getDestinationsByRegion("international");
+  const items = await getDestinationsByRegion("international");
   const packageCounts = await getPackageCountsByDestination();
   return (
     <section className="bg-white py-10">

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { CalendarRange } from "lucide-react";
-import { getDestinationBySlug } from "@/lib/data/destinations";
+import { getDestinationBySlug } from "@/lib/db/destinations";
 import { getPackagesByDestination } from "@/lib/db/packages";
 import { getAllFaqs } from "@/lib/db/faqs";
 import { TripCard } from "@/components/shared/trip-card";
@@ -17,7 +17,7 @@ export async function generateMetadata({
   params,
 }: PageProps<"/destinations/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const destination = getDestinationBySlug(slug);
+  const destination = await getDestinationBySlug(slug);
   if (!destination) return { title: "Destination | TheTripi" };
   return {
     title: `${destination.name} Packages & Travel Guide | TheTripi`,
@@ -29,7 +29,7 @@ export default async function DestinationPage({
   params,
 }: PageProps<"/destinations/[slug]">) {
   const { slug } = await params;
-  const destination = getDestinationBySlug(slug);
+  const destination = await getDestinationBySlug(slug);
   const faqs = await getAllFaqs();
 
   if (!destination) {
