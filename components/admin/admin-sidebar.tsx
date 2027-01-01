@@ -25,6 +25,7 @@ import {
   BarChart3,
   HelpCircle,
   Globe2,
+  Mail,
   LogOut,
   ExternalLink,
   Menu,
@@ -51,6 +52,7 @@ const NAV = [
   { href: "/admin/faqs", label: "FAQs", icon: HelpCircle, exact: true },
   { href: "/admin/tickets", label: "Support tickets", icon: LifeBuoy, exact: false },
   { href: "/admin/campaigns", label: "Campaigns", icon: Megaphone, exact: false },
+  { href: "/admin/newsletter", label: "Newsletter", icon: Mail, exact: true },
   { href: "/admin/reports", label: "Reports", icon: BarChart3, exact: false },
 ] as const;
 

@@ -4,14 +4,28 @@ import { useState, type FormEvent } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2 } from "lucide-react";
+import { subscribeToNewsletter } from "@/lib/actions/newsletter";
 
 export function NewsletterSignup() {
   const [submitted, setSubmitted] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    // TODO: wire to a real newsletter provider (Mailchimp / Apps Script) once available.
-    setSubmitted(true);
+    const email = new FormData(e.currentTarget).get("email");
+    if (typeof email !== "string") return;
+
+    setPending(true);
+    setError(null);
+    try {
+      await subscribeToNewsletter({ email });
+      setSubmitted(true);
+    } catch {
+      setError("Enter a valid email address.");
+    } finally {
+      setPending(false);
+    }
   }
 
   if (submitted) {
@@ -24,16 +38,24 @@ export function NewsletterSignup() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex max-w-sm gap-2">
-      <Input
-        type="email"
-        required
-        placeholder="Your email address"
-        className="h-10 border-white/20 bg-white/10 text-white placeholder:text-white/50"
-      />
-      <Button type="submit" className="h-10 shrink-0 bg-brand-orange text-white hover:bg-brand-orange-dark">
-        Subscribe
-      </Button>
-    </form>
+    <div>
+      <form onSubmit={handleSubmit} className="flex max-w-sm gap-2">
+        <Input
+          name="email"
+          type="email"
+          required
+          placeholder="Your email address"
+          className="h-10 border-white/20 bg-white/10 text-white placeholder:text-white/50"
+        />
+        <Button
+          type="submit"
+          disabled={pending}
+          className="h-10 shrink-0 bg-brand-orange text-white hover:bg-brand-orange-dark"
+        >
+          {pending ? "Subscribing…" : "Subscribe"}
+        </Button>
+      </form>
+      {error && <p className="mt-1.5 text-xs text-red-300">{error}</p>}
+    </div>
   );
 }
