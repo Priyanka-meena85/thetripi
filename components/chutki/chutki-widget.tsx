@@ -5,12 +5,14 @@ import { AnimatePresence, motion } from "framer-motion";
 import { TripsyAvatar } from "@/components/chutki/chutki-avatar";
 import { TripsyWizard } from "@/components/chutki/chutki-wizard";
 import { useReducedMotion } from "@/components/shared/use-reduced-motion";
+import { useFooterVisible } from "@/components/shared/use-footer-visible";
 
 export function TripsyWidget() {
   const [wizardOpen, setWizardOpen] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [waving, setWaving] = useState(false);
   const prefersReducedMotion = useReducedMotion();
+  const footerVisible = useFooterVisible();
 
   useEffect(() => {
     if (prefersReducedMotion) return;
@@ -28,7 +30,9 @@ export function TripsyWidget() {
   return (
     <>
       <div
-        className="fixed bottom-24 left-3 z-40 flex flex-col items-start gap-2 sm:bottom-6 sm:left-6"
+        className={`fixed bottom-24 left-3 z-40 flex flex-col items-start gap-2 transition-opacity duration-300 sm:bottom-6 sm:left-6 ${
+          footerVisible ? "pointer-events-none opacity-0" : "opacity-100"
+        }`}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
       >
