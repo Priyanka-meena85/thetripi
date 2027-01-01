@@ -2,6 +2,22 @@
 
 Newest entry first. Legend: ✅ done · 🟡 minor/planned · 🔴 open/blocking
 
+## 2027-01-01 (production check after PR #4, 0e89926)
+
+Headless Chrome against https://thetripi.vercel.app at 1920, 1440 and 390 px on 8 pages
+(home, packages, package detail, destinations, upcoming trips, blogs, customise trip, admin login).
+
+- ✅ All 200; no horizontal overflow; 0 broken images, 0 rate-limited images, 0 missing alt text,
+  0 console errors.
+- ✅ Trip cards aligned (same title offset on every card); rail edge fade on lg+; reels arrows
+  scroll; rating shows 4.9★; mountain footer renders.
+- ✅ Security headers present (CSP, X-Frame-Options, nosniff, HSTS, Referrer-Policy);
+  /admin redirects to login.
+- ✅ Fixed here: /customize-trip used the site's default title (client page, so metadata moved
+  to a layout). /admin/login had no h1.
+- ℹ️ Remaining contrast "fails" are all text over photos (none remain after excluding them).
+- 🟡 Tripsy floating button overlaps the first reel caption on phones (Priyanka's widget).
+
 ## 2027-01-01 (later): rails on wide screens, after merge to main (2860af3)
 
 Checked production at 1920×1080, as in the owner's screenshots, then the fix branch at 1440, 1920 and 390.
