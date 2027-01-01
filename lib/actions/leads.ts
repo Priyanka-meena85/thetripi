@@ -1,11 +1,30 @@
 "use server";
 
+import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { logActivity } from "@/lib/db/activity";
 import { getSession } from "@/lib/session";
 import type { LeadStatus } from "@/lib/leads";
+import { parseForm, parseInput, requiredText, optionalText, phoneField, optionalEmailField } from "@/lib/validation";
+
+const leadPublicSchema = z.object({
+  name: requiredText("Name"),
+  phone: phoneField(),
+  email: optionalEmailField(),
+  message: optionalText(),
+  source: requiredText("Source"),
+  packageSlug: optionalText(),
+});
+
+const leadManualSchema = z.object({
+  name: requiredText("Name"),
+  phone: phoneField(),
+  email: optionalEmailField(),
+  message: optionalText(),
+  packageSlug: optionalText(),
+});
 
 function revalidateLeadPaths(id?: string) {
   revalidatePath("/admin");
@@ -21,21 +40,16 @@ export async function createLeadPublic(input: {
   source: string;
   packageSlug?: string;
 }) {
-  const name = input.name.trim();
-  const phone = input.phone.trim();
-
-  if (!name || !phone) {
-    throw new Error("Name and phone are required.");
-  }
+  const data = parseInput(leadPublicSchema, input);
 
   await prisma.lead.create({
     data: {
-      name,
-      phone,
-      email: input.email?.trim() || null,
-      message: input.message?.trim() || null,
-      source: input.source,
-      packageSlug: input.packageSlug ?? null,
+      name: data.name,
+      phone: data.phone,
+      email: data.email ?? null,
+      message: data.message ?? null,
+      source: data.source,
+      packageSlug: data.packageSlug ?? null,
     },
   });
 
@@ -44,21 +58,16 @@ export async function createLeadPublic(input: {
 
 export async function createLeadManual(formData: FormData) {
   const session = await getSession();
-  const name = String(formData.get("name") ?? "").trim();
-  const phone = String(formData.get("phone") ?? "").trim();
-
-  if (!name || !phone) {
-    throw new Error("Name and phone are required.");
-  }
+  const data = parseForm(leadManualSchema, formData);
 
   const lead = await prisma.lead.create({
     data: {
-      name,
-      phone,
-      email: String(formData.get("email") ?? "").trim() || null,
-      message: String(formData.get("message") ?? "").trim() || null,
+      name: data.name,
+      phone: data.phone,
+      email: data.email ?? null,
+      message: data.message ?? null,
       source: "manual-entry",
-      packageSlug: String(formData.get("packageSlug") ?? "").trim() || null,
+      packageSlug: data.packageSlug ?? null,
     },
   });
 

@@ -1,10 +1,12 @@
 "use server";
 
+import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { logActivity } from "@/lib/db/activity";
 import { getSession, requireOwner } from "@/lib/session";
 import { sendEmail } from "@/lib/integrations/email";
+import { parseForm, requiredText, optionalText, positiveNumber } from "@/lib/validation";
 
 function revalidateRefundPaths(bookingId?: string) {
   revalidatePath("/admin");
@@ -12,14 +14,15 @@ function revalidateRefundPaths(bookingId?: string) {
   if (bookingId) revalidatePath(`/admin/bookings/${bookingId}`);
 }
 
+const requestRefundSchema = z.object({
+  amount: positiveNumber("Amount"),
+  reason: requiredText("Reason"),
+  paymentId: optionalText(),
+});
+
 export async function requestRefund(bookingId: string, formData: FormData) {
   const session = await getSession();
-  const amount = Number(formData.get("amount") ?? 0);
-  const reason = String(formData.get("reason") ?? "").trim();
-  const paymentId = String(formData.get("paymentId") ?? "").trim();
-
-  if (!amount || amount <= 0) throw new Error("Enter a valid refund amount.");
-  if (!reason) throw new Error("A reason is required.");
+  const { amount, reason, paymentId } = parseForm(requestRefundSchema, formData);
 
   const booking = await prisma.booking.findUnique({ where: { id: bookingId } });
   if (!booking) throw new Error("Booking not found.");

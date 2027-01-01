@@ -1,10 +1,12 @@
 "use server";
 
+import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { logActivity } from "@/lib/db/activity";
 import { getSession } from "@/lib/session";
+import { parseForm, requiredText, optionalText } from "@/lib/validation";
 
 function revalidateCampaignPaths(id?: string) {
   revalidatePath("/admin");
@@ -12,24 +14,25 @@ function revalidateCampaignPaths(id?: string) {
   if (id) revalidatePath(`/admin/campaigns/${id}`);
 }
 
+const createCampaignSchema = z.object({
+  name: requiredText("Name"),
+  channel: requiredText("Channel"),
+  startDate: optionalText(),
+  endDate: optionalText(),
+  notes: optionalText(),
+});
+
 export async function createCampaign(formData: FormData) {
   const session = await getSession();
-  const name = String(formData.get("name") ?? "").trim();
-  const channel = String(formData.get("channel") ?? "").trim();
-  const startDateRaw = String(formData.get("startDate") ?? "").trim();
-  const endDateRaw = String(formData.get("endDate") ?? "").trim();
-
-  if (!name || !channel) {
-    throw new Error("Name and channel are required.");
-  }
+  const data = parseForm(createCampaignSchema, formData);
 
   const campaign = await prisma.campaign.create({
     data: {
-      name,
-      channel,
-      startDate: startDateRaw ? new Date(startDateRaw) : null,
-      endDate: endDateRaw ? new Date(endDateRaw) : null,
-      notes: String(formData.get("notes") ?? "").trim() || null,
+      name: data.name,
+      channel: data.channel,
+      startDate: data.startDate ? new Date(data.startDate) : null,
+      endDate: data.endDate ? new Date(data.endDate) : null,
+      notes: data.notes ?? null,
     },
   });
 

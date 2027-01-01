@@ -1,10 +1,12 @@
 "use server";
 
+import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { logActivity } from "@/lib/db/activity";
 import { getSession } from "@/lib/session";
+import { parseForm, requiredText, optionalText, optionalPhoneField, optionalEmailField, positiveNumber } from "@/lib/validation";
 
 function revalidateVendorPaths(id?: string) {
   revalidatePath("/admin");
@@ -12,23 +14,27 @@ function revalidateVendorPaths(id?: string) {
   if (id) revalidatePath(`/admin/vendors/${id}`);
 }
 
+const createVendorSchema = z.object({
+  name: requiredText("Name"),
+  category: requiredText("Category"),
+  phone: optionalPhoneField(),
+  email: optionalEmailField(),
+  address: optionalText(),
+  notes: optionalText(),
+});
+
 export async function createVendor(formData: FormData) {
   const session = await getSession();
-  const name = String(formData.get("name") ?? "").trim();
-  const category = String(formData.get("category") ?? "").trim();
-
-  if (!name || !category) {
-    throw new Error("Name and category are required.");
-  }
+  const data = parseForm(createVendorSchema, formData);
 
   const vendor = await prisma.vendor.create({
     data: {
-      name,
-      category,
-      phone: String(formData.get("phone") ?? "").trim() || null,
-      email: String(formData.get("email") ?? "").trim() || null,
-      address: String(formData.get("address") ?? "").trim() || null,
-      notes: String(formData.get("notes") ?? "").trim() || null,
+      name: data.name,
+      category: data.category,
+      phone: data.phone ?? null,
+      email: data.email ?? null,
+      address: data.address ?? null,
+      notes: data.notes ?? null,
     },
   });
 
@@ -68,10 +74,11 @@ export async function restoreVendor(id: string) {
   revalidateVendorPaths(id);
 }
 
+const recordVendorPaymentSchema = z.object({ amount: positiveNumber("Amount") });
+
 export async function recordVendorPayment(vendorId: string, formData: FormData) {
   const session = await getSession();
-  const amount = Number(formData.get("amount"));
-  if (!amount || amount <= 0) throw new Error("Amount must be greater than zero.");
+  const { amount } = parseForm(recordVendorPaymentSchema, formData);
 
   const dueDateRaw = String(formData.get("dueDate") ?? "").trim();
   const bookingId = String(formData.get("bookingId") ?? "").trim() || null;

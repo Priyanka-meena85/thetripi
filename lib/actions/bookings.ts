@@ -1,5 +1,6 @@
 "use server";
 
+import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
@@ -10,6 +11,7 @@ import { sendEmail } from "@/lib/integrations/email";
 import { sendWhatsAppMessage } from "@/lib/integrations/whatsapp";
 import { createPaymentLink } from "@/lib/integrations/payments-gateway";
 import type { BookingStatus, BookingType, PaymentMethod } from "@/lib/sales";
+import { parseForm, requiredText, optionalText, positiveNumber } from "@/lib/validation";
 
 function revalidateBookingPaths(id?: string) {
   revalidatePath("/admin");
@@ -69,34 +71,34 @@ export async function createBookingRecord(input: {
   return booking;
 }
 
+const createBookingSchema = z.object({
+  customerId: requiredText("Customer"),
+  packageTitle: requiredText("Package/trip title"),
+  totalAmount: positiveNumber("Total amount"),
+  travelers: z.coerce.number().int().positive("Travelers must be at least 1").default(1),
+  departureDate: optionalText(),
+  serviceEndDate: optionalText(),
+  packageSlug: optionalText(),
+  type: optionalText(),
+  referenceNumber: optionalText(),
+  notes: optionalText(),
+});
+
 export async function createBooking(formData: FormData) {
   const session = await getSession();
-  const customerId = String(formData.get("customerId") ?? "").trim();
-  const packageTitle = String(formData.get("packageTitle") ?? "").trim();
-  const totalAmount = Number(formData.get("totalAmount") ?? 0);
-  const travelers = Number(formData.get("travelers") ?? 1) || 1;
-  const departureDate = String(formData.get("departureDate") ?? "").trim();
-  const serviceEndDate = String(formData.get("serviceEndDate") ?? "").trim();
-  const packageSlug = String(formData.get("packageSlug") ?? "").trim();
-  const type = (String(formData.get("type") ?? "PACKAGE").trim() as BookingType) || "PACKAGE";
-  const referenceNumber = String(formData.get("referenceNumber") ?? "").trim();
-  const notes = String(formData.get("notes") ?? "").trim();
-
-  if (!customerId || !packageTitle || !totalAmount) {
-    throw new Error("Customer, package/trip title and total amount are required.");
-  }
+  const data = parseForm(createBookingSchema, formData);
 
   const booking = await createBookingRecord({
-    customerId,
-    packageSlug: packageSlug || null,
-    packageTitle,
-    type,
-    referenceNumber: referenceNumber || null,
-    travelers,
-    departureDate: departureDate ? new Date(departureDate) : null,
-    serviceEndDate: serviceEndDate ? new Date(serviceEndDate) : null,
-    totalAmount,
-    notes: notes || null,
+    customerId: data.customerId,
+    packageSlug: data.packageSlug ?? null,
+    packageTitle: data.packageTitle,
+    type: (data.type as BookingType) || "PACKAGE",
+    referenceNumber: data.referenceNumber ?? null,
+    travelers: data.travelers,
+    departureDate: data.departureDate ? new Date(data.departureDate) : null,
+    serviceEndDate: data.serviceEndDate ? new Date(data.serviceEndDate) : null,
+    totalAmount: data.totalAmount,
+    notes: data.notes ?? null,
     createdByName: session?.name,
     createdByUserId: session?.userId,
   });
@@ -152,14 +154,14 @@ export async function assignBooking(id: string, assignedToId: string | null) {
   revalidateBookingPaths(id);
 }
 
+const recordPaymentSchema = z.object({ amount: positiveNumber("Amount") });
+
 export async function recordPayment(id: string, formData: FormData) {
   const session = await getSession();
-  const amount = Number(formData.get("amount") ?? 0);
+  const { amount } = parseForm(recordPaymentSchema, formData);
   const method = String(formData.get("method") ?? "CASH") as PaymentMethod;
   const reference = String(formData.get("reference") ?? "").trim();
   const note = String(formData.get("note") ?? "").trim();
-
-  if (!amount || amount <= 0) throw new Error("Enter a valid payment amount.");
 
   const booking = await prisma.booking.findUnique({ where: { id } });
   if (!booking) throw new Error("Booking not found.");

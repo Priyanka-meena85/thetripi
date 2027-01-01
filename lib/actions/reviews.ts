@@ -1,10 +1,12 @@
 "use server";
 
+import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { logActivity } from "@/lib/db/activity";
 import { getSession } from "@/lib/session";
+import { parseForm, requiredText } from "@/lib/validation";
 
 function revalidateReviewPaths(id?: string) {
   revalidatePath("/admin/reviews");
@@ -13,29 +15,29 @@ function revalidateReviewPaths(id?: string) {
   revalidatePath("/");
 }
 
+const reviewSchema = z.object({
+  name: requiredText("Name"),
+  text: requiredText("Review text"),
+  destination: requiredText("Destination"),
+  tripDate: requiredText("Trip date"),
+  rating: z.coerce.number().min(1).max(5).default(5),
+});
+
 export async function createReview(formData: FormData) {
   const session = await getSession();
-  const name = String(formData.get("name") ?? "").trim();
-  const text = String(formData.get("text") ?? "").trim();
-  const destination = String(formData.get("destination") ?? "").trim();
-  const tripDate = String(formData.get("tripDate") ?? "").trim();
-  const rating = Number(formData.get("rating") ?? 5);
-
-  if (!name || !text || !destination || !tripDate) {
-    throw new Error("Name, text, destination and trip date are required.");
-  }
+  const data = parseForm(reviewSchema, formData);
 
   const review = await prisma.review.create({
     data: {
-      name,
-      text,
-      destination,
-      tripDate,
-      rating: Math.min(5, Math.max(1, rating)),
+      name: data.name,
+      text: data.text,
+      destination: data.destination,
+      tripDate: data.tripDate,
+      rating: data.rating,
       verified: formData.get("verified") === "on",
       isVideo: formData.get("isVideo") === "on",
       isPublished: formData.get("isPublished") !== "off",
-      avatarSeed: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+      avatarSeed: data.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
     },
   });
 
@@ -51,14 +53,15 @@ export async function createReview(formData: FormData) {
 
 export async function updateReview(id: string, formData: FormData) {
   const session = await getSession();
+  const data = parseForm(reviewSchema, formData);
   const review = await prisma.review.update({
     where: { id },
     data: {
-      name: String(formData.get("name") ?? "").trim(),
-      text: String(formData.get("text") ?? "").trim(),
-      destination: String(formData.get("destination") ?? "").trim(),
-      tripDate: String(formData.get("tripDate") ?? "").trim(),
-      rating: Math.min(5, Math.max(1, Number(formData.get("rating") ?? 5))),
+      name: data.name,
+      text: data.text,
+      destination: data.destination,
+      tripDate: data.tripDate,
+      rating: data.rating,
       verified: formData.get("verified") === "on",
       isVideo: formData.get("isVideo") === "on",
       isPublished: formData.get("isPublished") === "on",

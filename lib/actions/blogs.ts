@@ -1,9 +1,17 @@
 "use server";
 
+import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { saveUploadedImage } from "@/lib/uploads";
+import { parseInput, requiredText } from "@/lib/validation";
+
+const blogDataSchema = z.object({
+  slug: requiredText("Slug").regex(/^[a-z0-9-]+$/, "Slug can only contain lowercase letters, numbers and hyphens"),
+  title: requiredText("Title"),
+  image: requiredText("Cover image"),
+});
 
 async function parseBlogForm(formData: FormData) {
   const tags = String(formData.get("tags") ?? "")
@@ -43,10 +51,7 @@ function revalidateBlogPaths(slug?: string) {
 
 export async function createBlog(formData: FormData) {
   const data = await parseBlogForm(formData);
-
-  if (!data.slug || !data.title || !data.image) {
-    throw new Error("Slug, title and a cover image are required.");
-  }
+  parseInput(blogDataSchema, data);
 
   await prisma.blog.create({ data });
   revalidateBlogPaths(data.slug);
@@ -55,10 +60,7 @@ export async function createBlog(formData: FormData) {
 
 export async function updateBlog(id: string, formData: FormData) {
   const data = await parseBlogForm(formData);
-
-  if (!data.slug || !data.title || !data.image) {
-    throw new Error("Slug, title and a cover image are required.");
-  }
+  parseInput(blogDataSchema, data);
 
   await prisma.blog.update({ where: { id }, data });
   revalidateBlogPaths(data.slug);

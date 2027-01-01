@@ -1,8 +1,18 @@
 "use server";
 
+import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
+import { parseInput, requiredText } from "@/lib/validation";
+
+const packageDataSchema = z.object({
+  slug: requiredText("Slug").regex(/^[a-z0-9-]+$/, "Slug can only contain lowercase letters, numbers and hyphens"),
+  title: requiredText("Title"),
+  price: z.number().positive("Price must be greater than zero"),
+  nights: z.number().int().min(0, "Nights cannot be negative"),
+  days: z.number().int().min(1, "Days must be at least 1"),
+});
 
 function lines(value: FormDataEntryValue | null) {
   return String(value ?? "")
@@ -66,10 +76,7 @@ function revalidatePackagePaths(slug?: string) {
 
 export async function createPackage(formData: FormData) {
   const data = parsePackageForm(formData);
-
-  if (!data.slug || !data.title) {
-    throw new Error("Slug and title are required.");
-  }
+  parseInput(packageDataSchema, data);
 
   await prisma.package.create({ data });
   revalidatePackagePaths(data.slug);
@@ -78,10 +85,7 @@ export async function createPackage(formData: FormData) {
 
 export async function updatePackage(id: string, formData: FormData) {
   const data = parsePackageForm(formData);
-
-  if (!data.slug || !data.title) {
-    throw new Error("Slug and title are required.");
-  }
+  parseInput(packageDataSchema, data);
 
   await prisma.package.update({ where: { id }, data });
   revalidatePackagePaths(data.slug);

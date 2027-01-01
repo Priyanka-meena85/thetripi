@@ -1,5 +1,6 @@
 "use server";
 
+import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
@@ -10,6 +11,7 @@ import { sendEmail } from "@/lib/integrations/email";
 import { sendWhatsAppMessage } from "@/lib/integrations/whatsapp";
 import { computeTotals, type QuotationItem, type BookingType } from "@/lib/sales";
 import { createBookingRecord } from "@/lib/actions/bookings";
+import { parseForm, requiredText, optionalText, nonNegativeNumber } from "@/lib/validation";
 
 function revalidateQuotationPaths(id?: string) {
   revalidatePath("/admin");
@@ -17,19 +19,30 @@ function revalidateQuotationPaths(id?: string) {
   if (id) revalidatePath(`/admin/quotations/${id}`);
 }
 
+const createQuotationSchema = z.object({
+  customerId: requiredText("Customer"),
+  leadId: optionalText(),
+  packageSlug: optionalText(),
+  title: requiredText("Title"),
+  type: optionalText(),
+  taxPercent: nonNegativeNumber("Tax percent").default(0),
+  validUntil: optionalText(),
+  notes: optionalText(),
+  itemsJson: optionalText(),
+});
+
 export async function createQuotation(formData: FormData) {
   const session = await getSession();
-  const customerId = String(formData.get("customerId") ?? "").trim();
-  const leadId = String(formData.get("leadId") ?? "").trim();
-  const packageSlug = String(formData.get("packageSlug") ?? "").trim();
-  const title = String(formData.get("title") ?? "").trim();
-  const type = (String(formData.get("type") ?? "PACKAGE").trim() as BookingType) || "PACKAGE";
-  const taxPercent = Number(formData.get("taxPercent") ?? 0) || 0;
-  const validUntil = String(formData.get("validUntil") ?? "").trim();
-  const notes = String(formData.get("notes") ?? "").trim();
-  const itemsRaw = String(formData.get("itemsJson") ?? "[]");
-
-  if (!customerId || !title) throw new Error("Customer and title are required.");
+  const data = parseForm(createQuotationSchema, formData);
+  const customerId = data.customerId;
+  const leadId = data.leadId ?? "";
+  const packageSlug = data.packageSlug ?? "";
+  const title = data.title;
+  const type = (data.type as BookingType) || "PACKAGE";
+  const taxPercent = data.taxPercent;
+  const validUntil = data.validUntil ?? "";
+  const notes = data.notes ?? "";
+  const itemsRaw = data.itemsJson ?? "[]";
 
   let items: QuotationItem[];
   try {

@@ -1,5 +1,6 @@
 "use server";
 
+import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
@@ -7,6 +8,7 @@ import { logActivity } from "@/lib/db/activity";
 import { getSession } from "@/lib/session";
 import { formatSequence, yearPrefix } from "@/lib/numbering";
 import type { TicketStatus, TicketPriority } from "@/lib/tickets";
+import { parseForm, requiredText, optionalText } from "@/lib/validation";
 
 function revalidateTicketPaths(id?: string) {
   revalidatePath("/admin");
@@ -14,16 +16,20 @@ function revalidateTicketPaths(id?: string) {
   if (id) revalidatePath(`/admin/tickets/${id}`);
 }
 
+const createTicketSchema = z.object({
+  subject: requiredText("Subject"),
+  description: requiredText("Description"),
+  customerId: optionalText(),
+  priority: optionalText(),
+});
+
 export async function createTicket(formData: FormData) {
   const session = await getSession();
-  const subject = String(formData.get("subject") ?? "").trim();
-  const description = String(formData.get("description") ?? "").trim();
-  const customerId = String(formData.get("customerId") ?? "").trim() || null;
-  const priority = (String(formData.get("priority") ?? "NORMAL") as TicketPriority) || "NORMAL";
-
-  if (!subject || !description) {
-    throw new Error("Subject and description are required.");
-  }
+  const data = parseForm(createTicketSchema, formData);
+  const subject = data.subject;
+  const description = data.description;
+  const customerId = data.customerId ?? null;
+  const priority = (data.priority as TicketPriority) || "NORMAL";
 
   const count = await prisma.supportTicket.count({ where: { ticketNumber: { startsWith: yearPrefix("TKT") } } });
   const ticketNumber = formatSequence("TKT", count + 1);

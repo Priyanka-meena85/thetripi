@@ -1,37 +1,43 @@
 "use server";
 
+import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { logActivity } from "@/lib/db/activity";
 import { requireOwner } from "@/lib/session";
+import { parseForm, optionalText, optionalEmailField, optionalPhoneField } from "@/lib/validation";
+
+const settingsSchema = z.object({
+  siteName: optionalText(),
+  phone: optionalPhoneField(),
+  whatsapp: optionalPhoneField("WhatsApp number"),
+  email: optionalEmailField(),
+  address: optionalText(),
+  instagram: optionalText(),
+  facebook: optionalText(),
+  mapEmbedUrl: optionalText(),
+});
 
 export async function updateSettings(formData: FormData) {
   const session = await requireOwner();
   if (!session) throw new Error("Only the owner can change business settings.");
 
+  const data = parseForm(settingsSchema, formData);
+  const values = {
+    siteName: data.siteName ?? "",
+    phone: data.phone ?? "",
+    whatsapp: data.whatsapp ?? "",
+    email: data.email ?? "",
+    address: data.address ?? "",
+    instagram: data.instagram ?? "",
+    facebook: data.facebook ?? "",
+    mapEmbedUrl: data.mapEmbedUrl ?? "",
+  };
+
   await prisma.settings.upsert({
     where: { id: 1 },
-    update: {
-      siteName: String(formData.get("siteName") ?? "").trim(),
-      phone: String(formData.get("phone") ?? "").trim(),
-      whatsapp: String(formData.get("whatsapp") ?? "").trim(),
-      email: String(formData.get("email") ?? "").trim(),
-      address: String(formData.get("address") ?? "").trim(),
-      instagram: String(formData.get("instagram") ?? "").trim(),
-      facebook: String(formData.get("facebook") ?? "").trim(),
-      mapEmbedUrl: String(formData.get("mapEmbedUrl") ?? "").trim(),
-    },
-    create: {
-      id: 1,
-      siteName: String(formData.get("siteName") ?? "").trim(),
-      phone: String(formData.get("phone") ?? "").trim(),
-      whatsapp: String(formData.get("whatsapp") ?? "").trim(),
-      email: String(formData.get("email") ?? "").trim(),
-      address: String(formData.get("address") ?? "").trim(),
-      instagram: String(formData.get("instagram") ?? "").trim(),
-      facebook: String(formData.get("facebook") ?? "").trim(),
-      mapEmbedUrl: String(formData.get("mapEmbedUrl") ?? "").trim(),
-    },
+    update: values,
+    create: { id: 1, ...values },
   });
 
   await logActivity({

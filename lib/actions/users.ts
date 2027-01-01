@@ -1,26 +1,34 @@
 "use server";
 
+import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { createUser, countOwners } from "@/lib/db/users";
 import { logActivity } from "@/lib/db/activity";
 import { requireOwner } from "@/lib/session";
 import type { Role } from "@/lib/auth";
+import { parseForm, requiredText, optionalText, optionalPhoneField, emailField } from "@/lib/validation";
+
+const inviteStaffSchema = z.object({
+  name: requiredText("Name"),
+  email: emailField(),
+  password: z.string().min(8, "Password must be at least 8 characters"),
+  role: optionalText(),
+  phone: optionalPhoneField(),
+  department: optionalText(),
+});
 
 export async function inviteStaff(formData: FormData) {
   const owner = await requireOwner();
   if (!owner) throw new Error("Only the owner can manage staff accounts.");
 
-  const name = String(formData.get("name") ?? "").trim();
-  const email = String(formData.get("email") ?? "").trim();
-  const password = String(formData.get("password") ?? "");
-  const role = (String(formData.get("role") ?? "STAFF").trim() as Role) || "STAFF";
-  const phone = String(formData.get("phone") ?? "").trim() || null;
-  const department = String(formData.get("department") ?? "").trim() || null;
-
-  if (!name || !email || password.length < 4) {
-    throw new Error("Name, email and a password (4+ characters) are required.");
-  }
+  const data = parseForm(inviteStaffSchema, formData);
+  const name = data.name;
+  const email = data.email;
+  const password = data.password;
+  const role = (data.role as Role) || "STAFF";
+  const phone = data.phone ?? null;
+  const department = data.department ?? null;
 
   const existing = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
   if (existing) throw new Error("A user with that email already exists.");

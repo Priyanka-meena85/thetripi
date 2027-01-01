@@ -1,10 +1,12 @@
 "use server";
 
+import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { logActivity } from "@/lib/db/activity";
 import { getSession } from "@/lib/session";
+import { parseForm, requiredText, optionalText, phoneField, optionalEmailField } from "@/lib/validation";
 
 function revalidateCustomerPaths(id?: string) {
   revalidatePath("/admin");
@@ -12,26 +14,29 @@ function revalidateCustomerPaths(id?: string) {
   if (id) revalidatePath(`/admin/customers/${id}`);
 }
 
+const createCustomerSchema = z.object({
+  name: requiredText("Name"),
+  phone: phoneField(),
+  email: optionalEmailField(),
+  address: optionalText(),
+  tags: optionalText(),
+});
+
 export async function createCustomer(formData: FormData) {
   const session = await getSession();
-  const name = String(formData.get("name") ?? "").trim();
-  const phone = String(formData.get("phone") ?? "").trim();
+  const data = parseForm(createCustomerSchema, formData);
 
-  if (!name || !phone) {
-    throw new Error("Name and phone are required.");
-  }
-
-  const existing = await prisma.customer.findUnique({ where: { phone } });
+  const existing = await prisma.customer.findUnique({ where: { phone: data.phone } });
   if (existing) throw new Error("A customer with that phone number already exists.");
 
   const customer = await prisma.customer.create({
     data: {
-      name,
-      phone,
-      email: String(formData.get("email") ?? "").trim() || null,
-      address: String(formData.get("address") ?? "").trim() || null,
+      name: data.name,
+      phone: data.phone,
+      email: data.email ?? null,
+      address: data.address ?? null,
       tags: JSON.stringify(
-        String(formData.get("tags") ?? "")
+        (data.tags ?? "")
           .split(",")
           .map((t) => t.trim())
           .filter(Boolean)

@@ -1,12 +1,15 @@
 "use server";
 
+import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
+import { parseForm, requiredText } from "@/lib/validation";
+
+const categorySchema = z.object({ name: requiredText("Category name") });
 
 export async function createCategory(formData: FormData) {
-  const name = String(formData.get("name") ?? "").trim();
-  if (!name) throw new Error("Category name is required.");
+  const { name } = parseForm(categorySchema, formData);
 
   await prisma.category.create({ data: { name } });
   revalidatePath("/admin/categories");
@@ -14,8 +17,7 @@ export async function createCategory(formData: FormData) {
 }
 
 export async function renameCategory(id: string, formData: FormData) {
-  const name = String(formData.get("name") ?? "").trim();
-  if (!name) throw new Error("Category name is required.");
+  const { name } = parseForm(categorySchema, formData);
 
   const existing = await prisma.category.findUnique({ where: { id } });
   if (!existing) throw new Error("Category not found.");
