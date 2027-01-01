@@ -2,6 +2,24 @@
 
 Newest entry first. Legend: ✅ done · 🟡 minor/planned · 🔴 open/blocking
 
+## 2027-01-01 (deep critique of the production homepage, after PR #5)
+
+Full-page headless captures at 1920 and 390 px, reviewed section by section. Reported by the
+owner in two browsers, so not a test-browser artefact.
+
+- ✅ Upcoming Group Trips and Vibe with Us rails ran past the 80rem container to the window edge
+  on wide screens; the edge fade then washed out the cut-off card (ghostly "4N·5D" chip and
+  "14 left" pill). From lg the rails now sit inside the container and show whole cards only
+  (trips 3 across at lg, 4 at xl; reels 4 at lg, 5 at xl), with no fade. Prev/next scroll
+  lands on whole cards. Below lg the swipe rail with a peeking next card is unchanged.
+- ✅ Best-Selling, International and Trips Under ₹25,000 carousels: arrows were 28 px and
+  stayed greyed out when every card already fitted. Now 44 px, and hidden at widths where
+  there is nothing to scroll.
+- 🟡 Tripsy floating button covers part of the hero stats and the first reel caption on phones.
+- 🟡 Final "Not sure where to go?" card is narrower than the other sections (max-w-5xl).
+- 🟡 "Limited Seats" red badge sits on a red raft photo in Trips Under ₹25,000.
+- 🔴 Photos, reels and trip data are still placeholders until the client's catalogue arrives.
+
 ## 2027-01-01 (production check after PR #4, 0e89926)
 
 Headless Chrome against https://thetripi.vercel.app at 1920, 1440 and 390 px on 8 pages

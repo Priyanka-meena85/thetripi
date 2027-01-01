@@ -20,7 +20,7 @@ export function ReelsRow({ reels }: { reels: Reel[] }) {
     <>
       <div
         ref={rail}
-        className="rail-fade flex snap-x snap-mandatory scroll-pl-[max(1rem,calc((100%_-_80rem)/2_+_2rem))] gap-4 overflow-x-auto pr-4 pb-4 pl-[max(1rem,calc((100%_-_80rem)/2_+_2rem))] [scrollbar-width:none] sm:gap-5 lg:pr-24"
+        className="flex snap-x snap-mandatory scroll-pl-[max(1rem,calc((100%_-_80rem)/2_+_2rem))] gap-4 overflow-x-auto pr-4 pb-4 pl-[max(1rem,calc((100%_-_80rem)/2_+_2rem))] [scrollbar-width:none] sm:gap-5 lg:mx-auto lg:max-w-[calc(80rem_-_4rem)] lg:scroll-pl-0 lg:px-0 lg:[width:calc(100%_-_4rem)]"
       >
         {reels.map((reel) => (
           <ReelCard key={reel.id} reel={reel} />
@@ -58,7 +58,7 @@ function ReelCard({ reel }: { reel: Reel }) {
   }, [reduced]);
 
   return (
-    <figure className="group relative aspect-[9/16] w-[62vw] max-w-[280px] shrink-0 snap-start overflow-hidden rounded-3xl bg-navy sm:w-[260px]">
+    <figure className="group relative aspect-[9/16] w-[62vw] max-w-[280px] shrink-0 snap-start overflow-hidden rounded-3xl bg-navy sm:w-[260px] lg:w-[calc((100%_-_3.75rem)/4)] xl:w-[calc((100%_-_5rem)/5)]">
       {reel.video ? (
         <video
           ref={video}

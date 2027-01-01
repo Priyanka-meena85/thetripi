@@ -190,10 +190,3 @@
   clip-path: inset(0 -100vmax);
 }
 
-/* Horizontal card rails bleed off the right edge on wide screens: fade the edge so the
-   cut-off card reads as "more this way" instead of a layout bug. */
-@media (min-width: 1024px) {
-  .rail-fade {
-    mask-image: linear-gradient(to right, #000 calc(100% - 96px), transparent);
-  }
-}
