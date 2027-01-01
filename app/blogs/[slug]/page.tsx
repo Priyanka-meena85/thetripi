@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { getBlogBySlug } from "@/lib/db/blogs";
 import { formatDate } from "@/lib/utils";
 import { sanitizeBlogHtml } from "@/lib/sanitize";
+import { jsonLd } from "@/lib/json-ld";
 
 export const dynamic = "force-dynamic";
 
@@ -43,7 +44,7 @@ export default async function BlogDetailPage({
     <article className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(articleJsonLd) }}
       />
       <Link href="/blogs" className="text-sm font-medium text-brand-blue-dark hover:underline">
         ← All blogs

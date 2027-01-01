@@ -4,6 +4,7 @@ import "./globals.css";
 import { SiteChrome } from "@/components/layout/site-chrome";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SITE } from "@/lib/constants";
+import { jsonLd } from "@/lib/json-ld";
 
 const fontSans = Inter({
   variable: "--font-sans",
@@ -59,7 +60,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col bg-background pb-16 text-foreground sm:pb-0">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(travelAgencyJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: jsonLd(travelAgencyJsonLd) }}
         />
         <SiteChrome footer={<SiteFooter />}>{children}</SiteChrome>
       </body>

@@ -12,6 +12,8 @@ import { sendWhatsAppMessage } from "@/lib/integrations/whatsapp";
 import { computeTotals, type QuotationItem, type BookingType } from "@/lib/sales";
 import { createBookingRecord } from "@/lib/actions/bookings";
 import { parseForm, requiredText, optionalText, nonNegativeNumber } from "@/lib/validation";
+import { BOOKING_TYPES } from "@/lib/sales";
+import { oneOf } from "@/lib/validation";
 
 function revalidateQuotationPaths(id?: string) {
   revalidatePath("/admin");
@@ -39,7 +41,7 @@ export async function createQuotation(formData: FormData) {
   const leadId = data.leadId ?? "";
   const packageSlug = data.packageSlug ?? "";
   const title = data.title;
-  const type = (data.type as BookingType) || "PACKAGE";
+  const type = oneOf(BOOKING_TYPES, data.type, "Type", "PACKAGE");
   const taxPercent = data.taxPercent;
   const validUntil = data.validUntil ?? "";
   const notes = data.notes ?? "";

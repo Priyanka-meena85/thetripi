@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { ADMIN_SESSION_COOKIE, verifySessionToken } from "@/lib/auth";
+import { ADMIN_SESSION_COOKIE } from "@/lib/auth";
+import { sessionFromToken } from "@/lib/session";
 
 export async function proxy(request: NextRequest) {
   if (request.nextUrl.pathname === "/admin/login") {
@@ -8,7 +9,7 @@ export async function proxy(request: NextRequest) {
   }
 
   const token = request.cookies.get(ADMIN_SESSION_COOKIE)?.value;
-  const session = await verifySessionToken(token);
+  const session = await sessionFromToken(token); // DB-backed: removed users are out immediately
 
   if (!session) {
     const loginUrl = new URL("/admin/login", request.url);

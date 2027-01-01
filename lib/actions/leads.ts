@@ -1,5 +1,7 @@
 "use server";
 
+import { oneOf } from "@/lib/validation";
+
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -8,6 +10,7 @@ import { logActivity } from "@/lib/db/activity";
 import { getSession, requireStaff } from "@/lib/session";
 import { assertWithinRateLimit } from "@/lib/rate-limit";
 import type { LeadStatus } from "@/lib/leads";
+import { LEAD_STATUSES } from "@/lib/leads";
 import { parseForm, parseInput, requiredText, optionalText, phoneField, optionalEmailField } from "@/lib/validation";
 
 // Public form: cap every field so anonymous visitors can't store unbounded text.
@@ -95,6 +98,7 @@ export async function createLeadManual(formData: FormData) {
 
 export async function changeLeadStatus(id: string, status: LeadStatus) {
   await requireStaff();
+  status = oneOf(LEAD_STATUSES, status, "Status");
   const session = await getSession();
   const lead = await prisma.lead.update({ where: { id }, data: { status } });
 

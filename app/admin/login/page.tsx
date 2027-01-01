@@ -27,6 +27,11 @@ export default async function AdminLoginPage({
             Too many failed attempts. Try again in {retry ?? "15"} minute{retry === "1" ? "" : "s"}.
           </p>
         )}
+        {error === "throttled" && (
+          <p className="mt-4 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            Too many sign-in attempts from this network. Wait 15 minutes and try again.
+          </p>
+        )}
         {error === "1" && (
           <p className="mt-4 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
             Invalid email or password.
