@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { loginAction } from "@/lib/actions/auth";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -18,8 +19,8 @@ export default async function AdminLoginPage({
   return (
     <div className="flex min-h-screen items-center justify-center bg-navy px-4">
       <div className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-xl">
-        <h1 className="font-heading text-xl font-bold text-navy">TheTripi CRM</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Sign in to manage leads and content.</p>
+        <Image src="/logo.png" alt="TheTripi" width={140} height={55} className="h-9 w-auto" priority />
+        <p className="mt-3 text-sm text-muted-foreground">Sign in to manage leads and content.</p>
 
         {error === "locked" && (
           <p className="mt-4 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -24,7 +25,6 @@ import {
   BarChart3,
   LogOut,
   ExternalLink,
-  Send,
   Menu,
   X,
 } from "lucide-react";
@@ -125,13 +125,7 @@ export function AdminSidebar({ name, role }: { name: string; role: string }) {
         />
 
         <div className="relative flex h-14 shrink-0 items-center gap-2.5 border-b border-white/10 px-5">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-blue to-brand-blue-dark shadow-sm">
-            <Send className="size-4 -translate-y-px rotate-45 text-white" />
-          </span>
-          <span className="font-heading text-lg leading-none font-bold">
-            <span className="text-white">the</span>
-            <span className="text-brand-blue">tripi</span>
-          </span>
+          <Image src="/logo.png" alt="TheTripi" width={140} height={55} className="h-7 w-auto brightness-0 invert" />
           <span className="ml-auto rounded-full bg-brand-orange/15 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-brand-orange uppercase">
             Admin
           </span>
