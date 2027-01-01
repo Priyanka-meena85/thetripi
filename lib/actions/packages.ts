@@ -1,5 +1,6 @@
 "use server";
 
+import { requireStaff } from "@/lib/session";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -75,6 +76,7 @@ function revalidatePackagePaths(slug?: string) {
 }
 
 export async function createPackage(formData: FormData) {
+  await requireStaff();
   const data = parsePackageForm(formData);
   parseInput(packageDataSchema, data);
 
@@ -84,6 +86,7 @@ export async function createPackage(formData: FormData) {
 }
 
 export async function updatePackage(id: string, formData: FormData) {
+  await requireStaff();
   const data = parsePackageForm(formData);
   parseInput(packageDataSchema, data);
 
@@ -93,6 +96,7 @@ export async function updatePackage(id: string, formData: FormData) {
 }
 
 export async function deletePackage(id: string) {
+  await requireStaff();
   const pkg = await prisma.package.delete({ where: { id } });
   revalidatePackagePaths(pkg.slug);
 }

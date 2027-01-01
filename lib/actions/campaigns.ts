@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { logActivity } from "@/lib/db/activity";
-import { getSession } from "@/lib/session";
+import { getSession, requireStaff } from "@/lib/session";
 import { parseForm, requiredText, optionalText } from "@/lib/validation";
 
 function revalidateCampaignPaths(id?: string) {
@@ -23,6 +23,7 @@ const createCampaignSchema = z.object({
 });
 
 export async function createCampaign(formData: FormData) {
+  await requireStaff();
   const session = await getSession();
   const data = parseForm(createCampaignSchema, formData);
 
@@ -47,6 +48,7 @@ export async function createCampaign(formData: FormData) {
 }
 
 export async function deleteCampaign(id: string) {
+  await requireStaff();
   const session = await getSession();
   const campaign = await prisma.campaign.delete({ where: { id } });
 

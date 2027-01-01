@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { logActivity } from "@/lib/db/activity";
-import { getSession } from "@/lib/session";
+import { getSession, requireStaff } from "@/lib/session";
 import { saveUploadedImage } from "@/lib/uploads";
 
 function revalidateGalleryPaths() {
@@ -12,6 +12,7 @@ function revalidateGalleryPaths() {
 }
 
 export async function uploadGalleryImage(formData: FormData) {
+  await requireStaff();
   const session = await getSession();
   const file = formData.get("image");
   if (!(file instanceof File) || file.size === 0) {
@@ -34,6 +35,7 @@ export async function uploadGalleryImage(formData: FormData) {
 }
 
 export async function updateGallerySortOrder(id: string, formData: FormData) {
+  await requireStaff();
   const session = await getSession();
   const sortOrder = Number(formData.get("sortOrder") ?? 0);
   await prisma.galleryImage.update({ where: { id }, data: { sortOrder } });
@@ -48,6 +50,7 @@ export async function updateGallerySortOrder(id: string, formData: FormData) {
 }
 
 export async function deleteGalleryImage(id: string) {
+  await requireStaff();
   const session = await getSession();
   await prisma.galleryImage.delete({ where: { id } });
 

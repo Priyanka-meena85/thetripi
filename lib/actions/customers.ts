@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { logActivity } from "@/lib/db/activity";
-import { getSession } from "@/lib/session";
+import { getSession, requireStaff } from "@/lib/session";
 import { parseForm, requiredText, optionalText, phoneField, optionalEmailField } from "@/lib/validation";
 
 function revalidateCustomerPaths(id?: string) {
@@ -23,6 +23,7 @@ const createCustomerSchema = z.object({
 });
 
 export async function createCustomer(formData: FormData) {
+  await requireStaff();
   const session = await getSession();
   const data = parseForm(createCustomerSchema, formData);
 
@@ -55,6 +56,7 @@ export async function createCustomer(formData: FormData) {
 }
 
 export async function convertLeadToCustomer(leadId: string) {
+  await requireStaff();
   const session = await getSession();
   const lead = await prisma.lead.findUnique({ where: { id: leadId } });
   if (!lead) throw new Error("Lead not found.");
@@ -81,6 +83,7 @@ export async function convertLeadToCustomer(leadId: string) {
 }
 
 export async function archiveCustomer(id: string) {
+  await requireStaff();
   const session = await getSession();
   const customer = await prisma.customer.update({ where: { id }, data: { isArchived: true } });
 
@@ -94,6 +97,7 @@ export async function archiveCustomer(id: string) {
 }
 
 export async function restoreCustomer(id: string) {
+  await requireStaff();
   const session = await getSession();
   const customer = await prisma.customer.update({ where: { id }, data: { isArchived: false } });
 
@@ -107,6 +111,7 @@ export async function restoreCustomer(id: string) {
 }
 
 export async function assignCustomer(id: string, assignedToId: string | null) {
+  await requireStaff();
   const session = await getSession();
   const customer = await prisma.customer.update({ where: { id }, data: { assignedToId } });
 
@@ -127,6 +132,7 @@ const preferencesSchema = z.object({
 });
 
 export async function updateCustomerPreferences(id: string, formData: FormData) {
+  await requireStaff();
   const session = await getSession();
   const data = parseForm(preferencesSchema, formData);
 
@@ -149,6 +155,7 @@ export async function updateCustomerPreferences(id: string, formData: FormData) 
 }
 
 export async function addCustomerNote(id: string, formData: FormData) {
+  await requireStaff();
   const session = await getSession();
   const text = String(formData.get("text") ?? "").trim();
   if (!text) return;

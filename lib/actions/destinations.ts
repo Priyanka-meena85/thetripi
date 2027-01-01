@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { logActivity } from "@/lib/db/activity";
-import { getSession } from "@/lib/session";
+import { getSession, requireStaff } from "@/lib/session";
 import { parseForm, requiredText, positiveNumber } from "@/lib/validation";
 
 function revalidateDestinationPaths(slug?: string) {
@@ -32,6 +32,7 @@ const destinationSchema = z.object({
 });
 
 export async function createDestination(formData: FormData) {
+  await requireStaff();
   const session = await getSession();
   const data = parseForm(destinationSchema, formData);
   const count = await prisma.destination.count();
@@ -54,6 +55,7 @@ export async function createDestination(formData: FormData) {
 }
 
 export async function updateDestination(id: string, formData: FormData) {
+  await requireStaff();
   const session = await getSession();
   const data = parseForm(destinationSchema, formData);
 
@@ -78,6 +80,7 @@ export async function updateDestination(id: string, formData: FormData) {
 }
 
 export async function deleteDestination(id: string) {
+  await requireStaff();
   const session = await getSession();
   const destination = await prisma.destination.delete({ where: { id } });
 

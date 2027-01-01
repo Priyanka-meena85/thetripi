@@ -4,6 +4,7 @@ import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { blogs } from "../lib/data/blogs";
 import { packages } from "../lib/data/packages";
 import { reviews } from "../lib/data/reviews";
+import { destinations } from "../lib/data/destinations";
 
 try {
   process.loadEnvFile(".env");
@@ -79,21 +80,42 @@ const DEMO_LEADS = [
 async function main() {
   const ownerName = process.env.OWNER_NAME ?? "Admin Owner";
   const ownerEmail = (process.env.OWNER_EMAIL ?? "owner@thetripi.com").trim().toLowerCase();
-  const ownerPassword = process.env.OWNER_PASSWORD ?? "owner123";
+  // No default passwords: anything hardcoded here ends up in a public repo.
+  const ownerPassword = process.env.OWNER_PASSWORD ?? "";
+  if (ownerPassword && ownerPassword.length < 12) {
+    throw new Error("OWNER_PASSWORD must be at least 12 characters.");
+  }
 
-  const ownerPasswordHash = await bcrypt.hash(ownerPassword, 10);
-  const owner = await prisma.user.upsert({
-    where: { email: ownerEmail },
-    update: {},
-    create: { name: ownerName, email: ownerEmail, passwordHash: ownerPasswordHash, role: "OWNER" },
-  });
+  // Without OWNER_PASSWORD no login is created at all (e.g. a read-only Vercel preview).
+  const owner = ownerPassword
+    ? await prisma.user.upsert({
+        where: { email: ownerEmail },
+        update: {},
+        create: {
+          name: ownerName,
+          email: ownerEmail,
+          passwordHash: await bcrypt.hash(ownerPassword, 10),
+          role: "OWNER",
+        },
+      })
+    : null;
+  if (!owner) console.warn("OWNER_PASSWORD not set: no admin login created.");
 
-  const staffPasswordHash = await bcrypt.hash("staff123", 10);
-  const staff = await prisma.user.upsert({
-    where: { email: "staff@thetripi.com" },
-    update: {},
-    create: { name: "Priya Nair", email: "staff@thetripi.com", passwordHash: staffPasswordHash, role: "STAFF" },
-  });
+  // Demo staff login only when explicitly asked for (local development).
+  const staffPassword = process.env.DEMO_STAFF_PASSWORD ?? "";
+  const staff =
+    staffPassword.length >= 12
+      ? await prisma.user.upsert({
+          where: { email: "staff@thetripi.com" },
+          update: {},
+          create: {
+            name: "Priya Nair",
+            email: "staff@thetripi.com",
+            passwordHash: await bcrypt.hash(staffPassword, 10),
+            role: "STAFF",
+          },
+        })
+      : null;
 
   for (const [i, lead] of DEMO_LEADS.entries()) {
     const existing = await prisma.lead.findFirst({ where: { phone: lead.phone } });
@@ -107,7 +129,7 @@ async function main() {
         source: lead.source,
         packageSlug: lead.packageSlug,
         status: lead.status,
-        assignedToId: i % 2 === 0 ? staff.id : null,
+        assignedToId: staff && i % 2 === 0 ? staff.id : null,
       },
     });
   }
@@ -194,8 +216,24 @@ async function main() {
     await prisma.galleryImage.create({ data: { imageUrl: moment.url, sortOrder: i } });
   }
 
+  // Destinations became DB-backed (5bba83d) but were never seeded; without this the destination pages are empty.
+  for (const [i, d] of destinations.entries()) {
+    const data = {
+      name: d.name,
+      region: d.region,
+      country: d.country,
+      image: d.image,
+      startingPrice: d.startingPrice,
+      tagline: d.tagline,
+      overview: d.overview,
+      bestTimeToVisit: d.bestTimeToVisit,
+      sortOrder: i,
+    };
+    await prisma.destination.upsert({ where: { slug: d.slug }, create: { slug: d.slug, ...data }, update: {} });
+  }
+
   console.log(
-    `Seeded ${blogs.length} blogs, ${packages.length} packages, ${reviews.length} reviews, ${GALLERY_MOMENTS.length} gallery images, owner "${owner.email}", staff "${staff.email}", and demo leads.`
+    `Seeded ${blogs.length} blogs, ${packages.length} packages, ${reviews.length} reviews, ${GALLERY_MOMENTS.length} gallery images, owner "${owner?.email ?? "(none: set OWNER_PASSWORD)"}", staff "${staff?.email ?? "(none: set DEMO_STAFF_PASSWORD)"}", and demo leads.`
   );
 }
 

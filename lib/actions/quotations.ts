@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { logActivity } from "@/lib/db/activity";
-import { getSession } from "@/lib/session";
+import { getSession, requireStaff } from "@/lib/session";
 import { formatSequence, yearPrefix } from "@/lib/numbering";
 import { sendEmail } from "@/lib/integrations/email";
 import { sendWhatsAppMessage } from "@/lib/integrations/whatsapp";
@@ -32,6 +32,7 @@ const createQuotationSchema = z.object({
 });
 
 export async function createQuotation(formData: FormData) {
+  await requireStaff();
   const session = await getSession();
   const data = parseForm(createQuotationSchema, formData);
   const customerId = data.customerId;
@@ -87,6 +88,7 @@ export async function createQuotation(formData: FormData) {
 }
 
 export async function sendQuotation(id: string) {
+  await requireStaff();
   const session = await getSession();
   const quotation = await prisma.quotation.update({
     where: { id },
@@ -121,6 +123,7 @@ export async function sendQuotation(id: string) {
 }
 
 export async function acceptQuotation(id: string) {
+  await requireStaff();
   const session = await getSession();
   const quotation = await prisma.quotation.update({ where: { id }, data: { status: "ACCEPTED" } });
 
@@ -134,6 +137,7 @@ export async function acceptQuotation(id: string) {
 }
 
 export async function rejectQuotation(id: string) {
+  await requireStaff();
   const session = await getSession();
   const quotation = await prisma.quotation.update({ where: { id }, data: { status: "REJECTED" } });
 
@@ -147,6 +151,7 @@ export async function rejectQuotation(id: string) {
 }
 
 export async function deleteQuotation(id: string) {
+  await requireStaff();
   const session = await getSession();
   const quotation = await prisma.quotation.findUnique({ where: { id } });
   if (!quotation) return;
@@ -167,6 +172,7 @@ export async function deleteQuotation(id: string) {
 }
 
 export async function createBookingFromQuotation(id: string) {
+  await requireStaff();
   const session = await getSession();
   const quotation = await prisma.quotation.findUnique({ where: { id }, include: { customer: true } });
   if (!quotation) throw new Error("Quotation not found.");

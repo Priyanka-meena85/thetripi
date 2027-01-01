@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { logActivity } from "@/lib/db/activity";
-import { getSession } from "@/lib/session";
+import { getSession, requireStaff } from "@/lib/session";
 import { parseForm, requiredText } from "@/lib/validation";
 
 function revalidateReviewPaths(id?: string) {
@@ -24,6 +24,7 @@ const reviewSchema = z.object({
 });
 
 export async function createReview(formData: FormData) {
+  await requireStaff();
   const session = await getSession();
   const data = parseForm(reviewSchema, formData);
 
@@ -52,6 +53,7 @@ export async function createReview(formData: FormData) {
 }
 
 export async function updateReview(id: string, formData: FormData) {
+  await requireStaff();
   const session = await getSession();
   const data = parseForm(reviewSchema, formData);
   const review = await prisma.review.update({
@@ -79,6 +81,7 @@ export async function updateReview(id: string, formData: FormData) {
 }
 
 export async function togglePublishReview(id: string, isPublished: boolean) {
+  await requireStaff();
   const session = await getSession();
   const review = await prisma.review.update({ where: { id }, data: { isPublished } });
 
@@ -92,6 +95,7 @@ export async function togglePublishReview(id: string, isPublished: boolean) {
 }
 
 export async function deleteReview(id: string) {
+  await requireStaff();
   const session = await getSession();
   const review = await prisma.review.delete({ where: { id } });
 

@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { logActivity } from "@/lib/db/activity";
-import { getSession } from "@/lib/session";
+import { getSession, requireStaff } from "@/lib/session";
 import { formatSequence, yearPrefix } from "@/lib/numbering";
 import type { TicketStatus, TicketPriority } from "@/lib/tickets";
 import { parseForm, requiredText, optionalText } from "@/lib/validation";
@@ -24,6 +24,7 @@ const createTicketSchema = z.object({
 });
 
 export async function createTicket(formData: FormData) {
+  await requireStaff();
   const session = await getSession();
   const data = parseForm(createTicketSchema, formData);
   const subject = data.subject;
@@ -49,6 +50,7 @@ export async function createTicket(formData: FormData) {
 }
 
 export async function changeTicketStatus(id: string, status: TicketStatus) {
+  await requireStaff();
   const session = await getSession();
   const ticket = await prisma.supportTicket.update({ where: { id }, data: { status } });
 
@@ -62,6 +64,7 @@ export async function changeTicketStatus(id: string, status: TicketStatus) {
 }
 
 export async function assignTicket(id: string, assignedToId: string | null) {
+  await requireStaff();
   const session = await getSession();
   const ticket = await prisma.supportTicket.update({ where: { id }, data: { assignedToId } });
 
@@ -76,6 +79,7 @@ export async function assignTicket(id: string, assignedToId: string | null) {
 }
 
 export async function addTicketReply(id: string, formData: FormData) {
+  await requireStaff();
   const session = await getSession();
   const text = String(formData.get("text") ?? "").trim();
   if (!text) return;
