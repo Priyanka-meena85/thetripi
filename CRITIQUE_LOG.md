@@ -2,6 +2,34 @@
 
 Newest entry first. Legend: ✅ done · 🟡 minor/planned · 🔴 open/blocking
 
+## 2027-01-01 (later): rails on wide screens, after merge to main (2860af3)
+
+Checked production at 1920×1080, as in the owner's screenshots, then the fix branch at 1440, 1920 and 390.
+
+**Fixed**
+- ✅ Upcoming Group Trips cards had dates and titles on different lines from card to card,
+  because one- and two-line titles and a wrapping "+N more" chip shifted them. Now there is one
+  date row (two dates plus "+N more") and a fixed two-line title box anchored at the bottom.
+  Measured: all 5 cards have the same title and chip offsets.
+- ✅ On wide screens, both rails ran into the scrollbar with the last card hard-cut, which read as
+  a layout bug. Rails now fade over their last 96px on lg+ and leave room to scroll the last card
+  fully into view.
+- ✅ Vibe with Us had no prev/next buttons, so mouse-only desktop users couldn't browse it.
+  It now has the same arrow buttons as the trips rail (shared `RailButton`), and they honour
+  reduced motion. Verified: "Next reels" scrolls the rail.
+
+**Not a bug**
+- A suspected light strip at the left edge: sampled pixels are identical (#f8fafc) across the edge.
+- Horizontal trackpad swipes on both rails work with smooth scrolling on (tested).
+- A "0★" reading at 390px: the measurement ran before the stat scrolled into view. A real
+  visitor sees 4.9★ once it does.
+
+**Open**
+- 🔴 Placeholder photos are hotlinked from Wikimedia, which rate-limits the image optimiser
+  (HTTP 429), so a cold server shows the odd broken card. Production caches images, but the real
+  fix is self-hosted client photos.
+- 🟡 Nav, footer and card-title links are still 20–22px tall (spacing exception applies).
+
 ## 2027-01-01: ui-enhance after rebase on main (7b8a403)
 
 Measured on local dev (the Vercel preview is behind login) at 1440×900 and 390×844 on
