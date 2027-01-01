@@ -35,10 +35,13 @@ export function DestinationCarousel({
           description={description}
           viewAllHref={viewAllHref}
         />
-        <div className="hidden shrink-0 items-center gap-2 sm:flex">
-          <CarouselPrevious className="static translate-x-0 translate-y-0" />
-          <CarouselNext className="static translate-x-0 translate-y-0" />
-        </div>
+        {/* Arrows only where there is something to scroll to: 3 cards fit from sm, 5 from lg. */}
+        {items.length > 3 && (
+          <div className={`hidden shrink-0 items-center gap-2 sm:flex ${items.length <= 5 ? "lg:hidden" : ""}`}>
+            <CarouselPrevious size="icon" className="static size-11 translate-x-0 translate-y-0" />
+            <CarouselNext size="icon" className="static size-11 translate-x-0 translate-y-0" />
+          </div>
+        )}
       </div>
       <CarouselContent>
         {items.map((destination) => (

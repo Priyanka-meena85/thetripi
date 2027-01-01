@@ -122,10 +122,10 @@ export function UpcomingTripsSection({
         </ScrollReveal>
       </div>
 
-      {/* Rail: aligned to the container on the left, bleeding off the right edge so the next card peeks. */}
+      {/* Rail: below lg it bleeds off the right edge so the next card peeks; from lg it sits inside the container and shows whole cards. */}
       <div
         ref={rail}
-        className="mt-8 flex snap-x snap-mandatory scroll-pl-[max(1rem,calc((100%_-_80rem)/2_+_2rem))] gap-4 overflow-x-auto pr-4 pb-4 pl-[max(1rem,calc((100%_-_80rem)/2_+_2rem))] [scrollbar-width:none] sm:gap-5 rail-fade lg:pr-24"
+        className="mt-8 flex snap-x snap-mandatory scroll-pl-[max(1rem,calc((100%_-_80rem)/2_+_2rem))] gap-4 overflow-x-auto pr-4 pb-4 pl-[max(1rem,calc((100%_-_80rem)/2_+_2rem))] [scrollbar-width:none] sm:gap-5 lg:mx-auto lg:max-w-[calc(80rem_-_4rem)] lg:scroll-pl-0 lg:px-0 lg:[width:calc(100%_-_4rem)]"
       >
         <AnimatePresence mode="popLayout" initial={false}>
           {shown.map((trip, i) => (
@@ -140,7 +140,7 @@ export function UpcomingTripsSection({
                 delay: Math.min(i * 0.05, 0.25),
                 ease: EASE_OUT_SOFT,
               }}
-              className="w-[78vw] max-w-[320px] shrink-0 snap-start sm:w-[300px]"
+              className="w-[78vw] max-w-[320px] shrink-0 snap-start sm:w-[300px] lg:w-[calc((100%_-_2.5rem)/3)] xl:w-[calc((100%_-_3.75rem)/4)]"
             >
               <TripPhotoCard trip={trip} />
             </motion.div>
