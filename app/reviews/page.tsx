@@ -2,14 +2,19 @@ import type { Metadata } from "next";
 import { Star } from "lucide-react";
 import { PageBanner } from "@/components/shared/page-banner";
 import { ReviewGrid } from "@/components/shared/review-grid";
-import { reviews, aggregateRating } from "@/lib/data/reviews";
+import { getPublishedReviews } from "@/lib/db/reviews";
+import { aggregateRating } from "@/lib/data/reviews";
 
 export const metadata: Metadata = {
   title: "Traveller Reviews | TheTripi",
   description: "Read what travellers say about their trips with TheTripi.",
 };
 
-export default function ReviewsPage() {
+export const dynamic = "force-dynamic";
+
+export default async function ReviewsPage() {
+  const reviews = await getPublishedReviews();
+
   return (
     <div>
       <PageBanner

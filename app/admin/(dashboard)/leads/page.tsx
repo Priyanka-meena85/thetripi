@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { getAllLeads, type LeadStatus } from "@/lib/db/leads";
-import { LEAD_STATUSES, LEAD_STATUS_META } from "@/lib/leads";
+import { LEAD_STATUSES, LEAD_STATUS_META, LEAD_CATEGORIES, LEAD_CATEGORY_META, deriveLeadCategory, type LeadCategory } from "@/lib/leads";
 import { LeadStatusSelect } from "@/components/admin/lead-status-select";
+import { ExportCsvButton } from "@/components/admin/export-csv-button";
 import { formatDate } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 
@@ -11,12 +12,16 @@ export const dynamic = "force-dynamic";
 export default async function AdminLeadsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; category?: string }>;
 }) {
-  const { status } = await searchParams;
+  const { status, category } = await searchParams;
   const activeStatus = LEAD_STATUSES.includes(status as LeadStatus) ? (status as LeadStatus) : undefined;
+  const activeCategory = LEAD_CATEGORIES.includes(category as LeadCategory) ? (category as LeadCategory) : undefined;
 
-  const leads = await getAllLeads(activeStatus ? { status: activeStatus } : undefined);
+  const allLeads = await getAllLeads(activeStatus ? { status: activeStatus } : undefined);
+  const leads = activeCategory
+    ? allLeads.filter((lead) => deriveLeadCategory(lead.source) === activeCategory)
+    : allLeads;
 
   return (
     <div>
@@ -25,18 +30,33 @@ export default async function AdminLeadsPage({
           <h1 className="font-heading text-2xl font-bold text-navy">Leads</h1>
           <p className="mt-1 text-sm text-muted-foreground">{leads.length} lead{leads.length === 1 ? "" : "s"}</p>
         </div>
-        <Link
-          href="/admin/leads/new"
-          className="flex items-center gap-1.5 rounded-lg bg-navy px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-navy-light"
-        >
-          <Plus className="size-4" />
-          Add lead
-        </Link>
+        <div className="flex items-center gap-2">
+          <ExportCsvButton
+            filename="leads.csv"
+            rows={leads.map((lead) => ({
+              Name: lead.name,
+              Phone: lead.phone,
+              Email: lead.email ?? "",
+              Source: lead.source,
+              Category: LEAD_CATEGORY_META[deriveLeadCategory(lead.source)].label,
+              Status: LEAD_STATUS_META[lead.status as LeadStatus].label,
+              "Assigned to": lead.assignedTo?.name ?? "",
+              Created: lead.createdAt.toISOString(),
+            }))}
+          />
+          <Link
+            href="/admin/leads/new"
+            className="flex items-center gap-1.5 rounded-lg bg-navy px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-navy-light"
+          >
+            <Plus className="size-4" />
+            Add lead
+          </Link>
+        </div>
       </div>
 
       <div className="mt-5 flex flex-wrap gap-2">
         <Link
-          href="/admin/leads"
+          href={activeCategory ? `/admin/leads?category=${activeCategory}` : "/admin/leads"}
           className={cn(
             "rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
             !activeStatus ? "bg-navy text-white" : "bg-muted text-foreground/70 hover:bg-muted/70"
@@ -47,13 +67,37 @@ export default async function AdminLeadsPage({
         {LEAD_STATUSES.map((s) => (
           <Link
             key={s}
-            href={`/admin/leads?status=${s}`}
+            href={`/admin/leads?status=${s}${activeCategory ? `&category=${activeCategory}` : ""}`}
             className={cn(
               "rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
               activeStatus === s ? "bg-navy text-white" : "bg-muted text-foreground/70 hover:bg-muted/70"
             )}
           >
             {LEAD_STATUS_META[s].label}
+          </Link>
+        ))}
+      </div>
+
+      <div className="mt-2 flex flex-wrap gap-2">
+        <Link
+          href={activeStatus ? `/admin/leads?status=${activeStatus}` : "/admin/leads"}
+          className={cn(
+            "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+            !activeCategory ? "border-navy bg-navy/5 text-navy" : "border-border text-foreground/60 hover:bg-muted/50"
+          )}
+        >
+          All categories
+        </Link>
+        {LEAD_CATEGORIES.map((c) => (
+          <Link
+            key={c}
+            href={`/admin/leads?category=${c}${activeStatus ? `&status=${activeStatus}` : ""}`}
+            className={cn(
+              "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+              activeCategory === c ? "border-navy bg-navy/5 text-navy" : "border-border text-foreground/60 hover:bg-muted/50"
+            )}
+          >
+            {LEAD_CATEGORY_META[c].label}
           </Link>
         ))}
       </div>
@@ -86,7 +130,12 @@ export default async function AdminLeadsPage({
                   </Link>
                 </td>
                 <td className="px-4 py-3 text-muted-foreground">{lead.phone}</td>
-                <td className="px-4 py-3 text-muted-foreground">{lead.packageSlug ?? lead.source}</td>
+                <td className="px-4 py-3 text-muted-foreground">
+                  {lead.packageSlug ?? lead.source}
+                  <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-foreground/60">
+                    {LEAD_CATEGORY_META[deriveLeadCategory(lead.source)].label}
+                  </span>
+                </td>
                 <td className="px-4 py-3 text-muted-foreground">{lead.assignedTo?.name ?? "—"}</td>
                 <td className="px-4 py-3 text-muted-foreground">{formatDate(lead.createdAt.toISOString())}</td>
                 <td className="px-4 py-3">

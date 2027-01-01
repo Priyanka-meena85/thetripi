@@ -3,6 +3,7 @@ import { PrismaClient } from "@prisma/client";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { blogs } from "../lib/data/blogs";
 import { packages } from "../lib/data/packages";
+import { reviews } from "../lib/data/reviews";
 
 try {
   process.loadEnvFile(".env");
@@ -11,6 +12,21 @@ try {
 }
 
 const prisma = new PrismaClient({ adapter: new PrismaBetterSqlite3({ url: "file:./dev.db" }) });
+
+const GALLERY_MOMENTS = [
+  { key: "rishikesh-rafting", url: "https://upload.wikimedia.org/wikipedia/commons/e/e9/Rafting_in_rishikesh.jpg" },
+  { key: "backpackers", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Lassen_backpackers.jpg/1920px-Lassen_backpackers.jpg" },
+  { key: "gulmarg-tourists", url: "https://upload.wikimedia.org/wikipedia/commons/8/82/Tourists_at_the_Gulmarg_Gondola_station_in_2013.jpg" },
+  { key: "everest-trekkers", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Everest_Base_Camp_Trek_Nepal.jpg/1920px-Everest_Base_Camp_Trek_Nepal.jpg" },
+  { key: "ganga-aarti", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/GANGA_AARTI_FF.jpg/1920px-GANGA_AARTI_FF.jpg" },
+  { key: "ubud-dance", url: "https://upload.wikimedia.org/wikipedia/commons/8/86/Legong_Dance%2C_Ubud%2C_Bali_02.JPG" },
+  { key: "cappadocia-balloon", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Cappadocia_Balloon_Inflating_Wikimedia_Commons.JPG/1920px-Cappadocia_Balloon_Inflating_Wikimedia_Commons.JPG" },
+  { key: "hanoi-street", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Old_Quarter_street_scene%2C_Hanoi_%281%29_%2838464672752%29.jpg/1920px-Old_Quarter_street_scene%2C_Hanoi_%281%29_%2838464672752%29.jpg" },
+  { key: "iceland-hike", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Hiking_trail_at_N%C3%A1mafjall_Mountain%2C_Iceland%2C_20240716_1140_1373.jpg/1920px-Hiking_trail_at_N%C3%A1mafjall_Mountain%2C_Iceland%2C_20240716_1140_1373.jpg" },
+  { key: "bangkok-temple", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Wat_Phra_Kaew_by_Ninara_TSP_edit_crop.jpg/1920px-Wat_Phra_Kaew_by_Ninara_TSP_edit_crop.jpg" },
+  { key: "meghalaya-bridge", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Living_root_bridge%2C_Maghalaya%2C_India1.jpg/1920px-Living_root_bridge%2C_Maghalaya%2C_India1.jpg" },
+  { key: "ladakh-trek-camp", url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/India_-_Ladakh_-_Trekking_-_041_-_Camp_Day_2_at_Nuruchan_Campsite_%283905765143%29.jpg/1920px-India_-_Ladakh_-_Trekking_-_041_-_Camp_Day_2_at_Nuruchan_Campsite_%283905765143%29.jpg" },
+];
 
 const DEMO_LEADS = [
   {
@@ -155,8 +171,31 @@ async function main() {
     });
   }
 
+  for (const r of reviews) {
+    const existing = await prisma.review.findFirst({ where: { name: r.name, destination: r.destination } });
+    if (existing) continue;
+    await prisma.review.create({
+      data: {
+        name: r.name,
+        rating: r.rating,
+        text: r.text,
+        destination: r.destination,
+        tripDate: r.tripDate,
+        verified: r.verified,
+        isVideo: r.isVideo ?? false,
+        avatarSeed: r.avatarSeed,
+      },
+    });
+  }
+
+  for (const [i, moment] of GALLERY_MOMENTS.entries()) {
+    const existing = await prisma.galleryImage.findFirst({ where: { imageUrl: moment.url } });
+    if (existing) continue;
+    await prisma.galleryImage.create({ data: { imageUrl: moment.url, sortOrder: i } });
+  }
+
   console.log(
-    `Seeded ${blogs.length} blogs, ${packages.length} packages, owner "${owner.email}", staff "${staff.email}", and demo leads.`
+    `Seeded ${blogs.length} blogs, ${packages.length} packages, ${reviews.length} reviews, ${GALLERY_MOMENTS.length} gallery images, owner "${owner.email}", staff "${staff.email}", and demo leads.`
   );
 }
 

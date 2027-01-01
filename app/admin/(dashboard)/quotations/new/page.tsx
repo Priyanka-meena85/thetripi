@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createQuotation } from "@/lib/actions/quotations";
 import { getAllCustomers } from "@/lib/db/customers";
 import { QuotationItemsEditor } from "@/components/admin/quotation-items-editor";
+import { BOOKING_TYPES, BOOKING_TYPE_META } from "@/lib/sales";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -43,9 +44,25 @@ export default async function NewQuotationPage({
             </select>
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="packageSlug">Package slug (optional)</Label>
-            <Input id="packageSlug" name="packageSlug" placeholder="e.g. spiti-valley-circuit" />
+            <Label htmlFor="type">Type</Label>
+            <select
+              id="type"
+              name="type"
+              defaultValue="PACKAGE"
+              className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            >
+              {BOOKING_TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {BOOKING_TYPE_META[t].label}
+                </option>
+              ))}
+            </select>
           </div>
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="packageSlug">Package slug (optional)</Label>
+          <Input id="packageSlug" name="packageSlug" placeholder="e.g. spiti-valley-circuit" />
         </div>
 
         <div className="flex flex-col gap-1.5">

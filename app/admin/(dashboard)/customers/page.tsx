@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { getAllCustomers } from "@/lib/db/customers";
+import { ExportCsvButton } from "@/components/admin/export-csv-button";
 import { formatDate } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 
@@ -24,13 +25,27 @@ export default async function CustomersPage({
             {customers.length} customer{customers.length === 1 ? "" : "s"}
           </p>
         </div>
-        <Link
-          href="/admin/customers/new"
-          className="flex items-center gap-1.5 rounded-lg bg-navy px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-navy-light"
-        >
-          <Plus className="size-4" />
-          Add customer
-        </Link>
+        <div className="flex items-center gap-2">
+          <ExportCsvButton
+            filename="customers.csv"
+            rows={customers.map((customer) => ({
+              Name: customer.name,
+              Phone: customer.phone,
+              Email: customer.email ?? "",
+              Tags: (JSON.parse(customer.tags) as string[]).join("; "),
+              Bookings: customer._count.bookings,
+              "Assigned to": customer.assignedTo?.name ?? "",
+              Joined: customer.createdAt.toISOString(),
+            }))}
+          />
+          <Link
+            href="/admin/customers/new"
+            className="flex items-center gap-1.5 rounded-lg bg-navy px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-navy-light"
+          >
+            <Plus className="size-4" />
+            Add customer
+          </Link>
+        </div>
       </div>
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">

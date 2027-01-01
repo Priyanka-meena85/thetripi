@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { BOOKING_TYPES, BOOKING_TYPE_META } from "@/lib/sales";
 
 export default async function NewBookingPage({
   searchParams,
@@ -41,6 +42,22 @@ export default async function NewBookingPage({
         </div>
 
         <div className="flex flex-col gap-1.5">
+          <Label htmlFor="type">Booking type</Label>
+          <select
+            id="type"
+            name="type"
+            defaultValue="PACKAGE"
+            className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          >
+            {BOOKING_TYPES.map((t) => (
+              <option key={t} value={t}>
+                {BOOKING_TYPE_META[t].label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex flex-col gap-1.5">
           <Label htmlFor="packageTitle">Package / trip title</Label>
           <Input id="packageTitle" name="packageTitle" placeholder="e.g. Spiti Valley Circuit" required />
         </div>
@@ -50,16 +67,28 @@ export default async function NewBookingPage({
           <Input id="packageSlug" name="packageSlug" placeholder="e.g. spiti-valley-circuit" />
         </div>
 
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="referenceNumber">Reference / PNR / confirmation number (optional)</Label>
+          <Input id="referenceNumber" name="referenceNumber" placeholder="e.g. airline PNR, hotel confirmation #, visa application ref" />
+        </div>
+
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="travelers">Travellers</Label>
             <Input id="travelers" name="travelers" type="number" min={1} defaultValue={1} required />
           </div>
-          <div className="flex flex-col gap-1.5 sm:col-span-2">
-            <Label htmlFor="departureDate">Departure date (optional)</Label>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="departureDate">Start date (optional)</Label>
             <Input id="departureDate" name="departureDate" type="date" />
           </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="serviceEndDate">End date (optional)</Label>
+            <Input id="serviceEndDate" name="serviceEndDate" type="date" />
+          </div>
         </div>
+        <p className="-mt-2 text-xs text-muted-foreground">
+          For a hotel: check-in / check-out. For a flight: departure / return. For a visa: travel date / validity end.
+        </p>
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="totalAmount">Total amount (₹)</Label>

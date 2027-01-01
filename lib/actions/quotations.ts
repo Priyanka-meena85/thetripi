@@ -8,7 +8,7 @@ import { getSession } from "@/lib/session";
 import { formatSequence, yearPrefix } from "@/lib/numbering";
 import { sendEmail } from "@/lib/integrations/email";
 import { sendWhatsAppMessage } from "@/lib/integrations/whatsapp";
-import { computeTotals, type QuotationItem } from "@/lib/sales";
+import { computeTotals, type QuotationItem, type BookingType } from "@/lib/sales";
 import { createBookingRecord } from "@/lib/actions/bookings";
 
 function revalidateQuotationPaths(id?: string) {
@@ -23,6 +23,7 @@ export async function createQuotation(formData: FormData) {
   const leadId = String(formData.get("leadId") ?? "").trim();
   const packageSlug = String(formData.get("packageSlug") ?? "").trim();
   const title = String(formData.get("title") ?? "").trim();
+  const type = (String(formData.get("type") ?? "PACKAGE").trim() as BookingType) || "PACKAGE";
   const taxPercent = Number(formData.get("taxPercent") ?? 0) || 0;
   const validUntil = String(formData.get("validUntil") ?? "").trim();
   const notes = String(formData.get("notes") ?? "").trim();
@@ -50,6 +51,7 @@ export async function createQuotation(formData: FormData) {
       leadId: leadId || null,
       packageSlug: packageSlug || null,
       title,
+      type,
       items: JSON.stringify(items),
       subtotal,
       taxPercent,
@@ -162,6 +164,7 @@ export async function createBookingFromQuotation(id: string) {
     quotationId: quotation.id,
     packageSlug: quotation.packageSlug,
     packageTitle: quotation.title,
+    type: quotation.type as BookingType,
     travelers: 1,
     totalAmount: quotation.total,
     createdByName: session?.name,

@@ -1,9 +1,12 @@
 import { Star, PlayCircle, BadgeCheck } from "lucide-react";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { ScrollReveal } from "@/components/shared/scroll-reveal";
-import { reviews, aggregateRating } from "@/lib/data/reviews";
+import { getPublishedReviews } from "@/lib/db/reviews";
+import { aggregateRating } from "@/lib/data/reviews";
 
-export function ReviewsSection() {
+export async function ReviewsSection() {
+  const reviews = await getPublishedReviews();
+
   return (
     <section className="bg-white py-10">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

@@ -14,6 +14,9 @@ import {
   CalendarCheck,
   Wallet,
   Undo2,
+  Truck,
+  Star,
+  Images,
   LogOut,
   ExternalLink,
 } from "lucide-react";
@@ -28,9 +31,12 @@ const NAV = [
   { href: "/admin/bookings", label: "Bookings", icon: CalendarCheck, exact: false },
   { href: "/admin/payments", label: "Payments", icon: Wallet, exact: false },
   { href: "/admin/refunds", label: "Refunds", icon: Undo2, exact: false },
+  { href: "/admin/vendors", label: "Vendors", icon: Truck, exact: false },
   { href: "/admin/blogs", label: "Blogs", icon: Newspaper, exact: false },
   { href: "/admin/categories", label: "Categories", icon: Tag, exact: false },
   { href: "/admin/packages", label: "Packages", icon: Package, exact: false },
+  { href: "/admin/reviews", label: "Reviews", icon: Star, exact: false },
+  { href: "/admin/gallery", label: "Gallery", icon: Images, exact: true },
 ] as const;
 
 export function AdminSidebar({ name, role }: { name: string; role: string }) {

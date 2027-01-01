@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { Star, PlayCircle, BadgeCheck } from "lucide-react";
 import { TiltCard } from "@/components/shared/tilt-card";
 import { useReducedMotion } from "@/components/shared/use-reduced-motion";
-import type { Review } from "@/lib/data/reviews";
+import type { Review } from "@prisma/client";
 
 export function ReviewGrid({ reviews }: { reviews: Review[] }) {
   const prefersReducedMotion = useReducedMotion();

@@ -9,7 +9,7 @@ import { formatSequence, yearPrefix } from "@/lib/numbering";
 import { sendEmail } from "@/lib/integrations/email";
 import { sendWhatsAppMessage } from "@/lib/integrations/whatsapp";
 import { createPaymentLink } from "@/lib/integrations/payments-gateway";
-import type { BookingStatus, PaymentMethod } from "@/lib/sales";
+import type { BookingStatus, BookingType, PaymentMethod } from "@/lib/sales";
 
 function revalidateBookingPaths(id?: string) {
   revalidatePath("/admin");
@@ -29,8 +29,11 @@ export async function createBookingRecord(input: {
   quotationId?: string | null;
   packageSlug?: string | null;
   packageTitle: string;
+  type?: BookingType;
+  referenceNumber?: string | null;
   travelers: number;
   departureDate?: Date | null;
+  serviceEndDate?: Date | null;
   totalAmount: number;
   notes?: string | null;
   createdByName?: string;
@@ -46,8 +49,11 @@ export async function createBookingRecord(input: {
       quotationId: input.quotationId ?? null,
       packageSlug: input.packageSlug ?? null,
       packageTitle: input.packageTitle,
+      type: input.type ?? "PACKAGE",
+      referenceNumber: input.referenceNumber ?? null,
       travelers: input.travelers,
       departureDate: input.departureDate ?? null,
+      serviceEndDate: input.serviceEndDate ?? null,
       totalAmount: input.totalAmount,
       notes: input.notes ?? null,
     },
@@ -70,7 +76,10 @@ export async function createBooking(formData: FormData) {
   const totalAmount = Number(formData.get("totalAmount") ?? 0);
   const travelers = Number(formData.get("travelers") ?? 1) || 1;
   const departureDate = String(formData.get("departureDate") ?? "").trim();
+  const serviceEndDate = String(formData.get("serviceEndDate") ?? "").trim();
   const packageSlug = String(formData.get("packageSlug") ?? "").trim();
+  const type = (String(formData.get("type") ?? "PACKAGE").trim() as BookingType) || "PACKAGE";
+  const referenceNumber = String(formData.get("referenceNumber") ?? "").trim();
   const notes = String(formData.get("notes") ?? "").trim();
 
   if (!customerId || !packageTitle || !totalAmount) {
@@ -81,8 +90,11 @@ export async function createBooking(formData: FormData) {
     customerId,
     packageSlug: packageSlug || null,
     packageTitle,
+    type,
+    referenceNumber: referenceNumber || null,
     travelers,
     departureDate: departureDate ? new Date(departureDate) : null,
+    serviceEndDate: serviceEndDate ? new Date(serviceEndDate) : null,
     totalAmount,
     notes: notes || null,
     createdByName: session?.name,

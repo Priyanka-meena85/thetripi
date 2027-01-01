@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { getAllBookings } from "@/lib/db/bookings";
-import { BOOKING_STATUSES, BOOKING_STATUS_META, type BookingStatus } from "@/lib/sales";
+import { BOOKING_STATUSES, BOOKING_STATUS_META, BOOKING_TYPE_META, type BookingStatus, type BookingType } from "@/lib/sales";
+import { ExportCsvButton } from "@/components/admin/export-csv-button";
 import { formatDate, formatPrice, cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -24,13 +25,28 @@ export default async function BookingsPage({
             {bookings.length} booking{bookings.length === 1 ? "" : "s"}
           </p>
         </div>
-        <Link
-          href="/admin/bookings/new"
-          className="flex items-center gap-1.5 rounded-lg bg-navy px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-navy-light"
-        >
-          <Plus className="size-4" />
-          New booking
-        </Link>
+        <div className="flex items-center gap-2">
+          <ExportCsvButton
+            filename="bookings.csv"
+            rows={bookings.map((b) => ({
+              "Booking #": b.bookingNumber,
+              Customer: b.customer.name,
+              Package: b.packageTitle,
+              Type: BOOKING_TYPE_META[b.type as BookingType]?.label ?? b.type,
+              Departure: b.departureDate ? b.departureDate.toISOString() : "",
+              Total: b.totalAmount,
+              Paid: b.amountPaid,
+              Status: BOOKING_STATUS_META[b.status as BookingStatus].label,
+            }))}
+          />
+          <Link
+            href="/admin/bookings/new"
+            className="flex items-center gap-1.5 rounded-lg bg-navy px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-navy-light"
+          >
+            <Plus className="size-4" />
+            New booking
+          </Link>
+        </div>
       </div>
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
@@ -76,6 +92,7 @@ export default async function BookingsPage({
               <th className="px-4 py-3 font-medium">Booking #</th>
               <th className="px-4 py-3 font-medium">Customer</th>
               <th className="px-4 py-3 font-medium">Package</th>
+              <th className="px-4 py-3 font-medium">Type</th>
               <th className="px-4 py-3 font-medium">Departure</th>
               <th className="px-4 py-3 font-medium">Total</th>
               <th className="px-4 py-3 font-medium">Paid</th>
@@ -85,7 +102,7 @@ export default async function BookingsPage({
           <tbody className="divide-y divide-border">
             {bookings.length === 0 && (
               <tr>
-                <td colSpan={7} className="px-4 py-8 text-center text-muted-foreground">
+                <td colSpan={8} className="px-4 py-8 text-center text-muted-foreground">
                   No bookings here yet.
                 </td>
               </tr>
@@ -99,6 +116,11 @@ export default async function BookingsPage({
                 </td>
                 <td className="px-4 py-3 text-muted-foreground">{b.customer.name}</td>
                 <td className="px-4 py-3 text-muted-foreground">{b.packageTitle}</td>
+                <td className="px-4 py-3">
+                  <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-foreground/70">
+                    {BOOKING_TYPE_META[b.type as BookingType]?.label ?? b.type}
+                  </span>
+                </td>
                 <td className="px-4 py-3 text-muted-foreground">
                   {b.departureDate ? formatDate(b.departureDate.toISOString()) : "—"}
                 </td>

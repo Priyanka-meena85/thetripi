@@ -19,6 +19,18 @@ export const BOOKING_STATUS_META: Record<BookingStatus, { label: string; badgeCl
   CANCELLED: { label: "Cancelled", badgeClass: "bg-rose-100 text-rose-700", dot: "#E11D48" },
 };
 
+export const BOOKING_TYPES = ["PACKAGE", "FLIGHT", "HOTEL", "VISA", "GROUP_TRIP", "CUSTOM_HOLIDAY"] as const;
+export type BookingType = (typeof BOOKING_TYPES)[number];
+
+export const BOOKING_TYPE_META: Record<BookingType, { label: string }> = {
+  PACKAGE: { label: "Package" },
+  FLIGHT: { label: "Flight" },
+  HOTEL: { label: "Hotel" },
+  VISA: { label: "Visa" },
+  GROUP_TRIP: { label: "Group Trip" },
+  CUSTOM_HOLIDAY: { label: "Custom Holiday" },
+};
+
 export const PAYMENT_METHODS = ["CASH", "BANK_TRANSFER", "UPI", "CARD", "RAZORPAY"] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
@@ -31,6 +43,9 @@ export const REFUND_STATUS_META: Record<RefundStatus, { label: string; badgeClas
   REJECTED: { label: "Rejected", badgeClass: "bg-rose-100 text-rose-700" },
   PROCESSED: { label: "Processed", badgeClass: "bg-emerald-100 text-emerald-700" },
 };
+
+export const VENDOR_PAYMENT_STATUSES = ["PENDING", "PAID"] as const;
+export type VendorPaymentStatus = (typeof VENDOR_PAYMENT_STATUSES)[number];
 
 export type QuotationItem = { description: string; quantity: number; unitPrice: number; amount: number };
 

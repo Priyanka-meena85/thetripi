@@ -19,7 +19,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { PAYMENT_METHODS, REFUND_STATUS_META, type BookingStatus, type RefundStatus } from "@/lib/sales";
+import { PAYMENT_METHODS, REFUND_STATUS_META, BOOKING_TYPE_META, type BookingStatus, type RefundStatus, type BookingType } from "@/lib/sales";
 import { formatDate, formatPrice } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -40,8 +40,11 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-heading text-2xl font-bold text-navy">{booking.bookingNumber}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             {booking.customer.name} · {booking.packageTitle}
+            <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-foreground/70">
+              {BOOKING_TYPE_META[booking.type as BookingType]?.label ?? booking.type}
+            </span>
           </p>
         </div>
         <BookingStatusSelect bookingId={id} status={booking.status as BookingStatus} />
@@ -57,9 +60,15 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
                 <p className="font-medium text-foreground">{booking.travelers}</p>
               </div>
               <div>
-                <p className="text-xs text-muted-foreground">Departure</p>
+                <p className="text-xs text-muted-foreground">Start date</p>
                 <p className="font-medium text-foreground">
                   {booking.departureDate ? formatDate(booking.departureDate.toISOString()) : "—"}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">End date</p>
+                <p className="font-medium text-foreground">
+                  {booking.serviceEndDate ? formatDate(booking.serviceEndDate.toISOString()) : "—"}
                 </p>
               </div>
               <div>
@@ -72,6 +81,12 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
                   {formatPrice(booking.amountPaid)} / {formatPrice(amountDue)}
                 </p>
               </div>
+              {booking.referenceNumber && (
+                <div>
+                  <p className="text-xs text-muted-foreground">Reference / PNR</p>
+                  <p className="font-medium text-foreground">{booking.referenceNumber}</p>
+                </div>
+              )}
             </div>
             {booking.notes && <p className="mt-3 rounded-lg bg-muted/50 p-3 text-sm text-foreground/80">{booking.notes}</p>}
           </div>

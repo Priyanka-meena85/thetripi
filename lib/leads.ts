@@ -10,3 +10,24 @@ export const LEAD_STATUS_META: Record<
   CONVERTED: { label: "Converted", badgeClass: "bg-emerald-100 text-emerald-700", dot: "#059669" },
   LOST: { label: "Lost", badgeClass: "bg-rose-100 text-rose-700", dot: "#E11D48" },
 };
+
+export const LEAD_CATEGORIES = ["FLIGHT", "HOTEL", "VISA", "CUSTOM_HOLIDAY", "PACKAGE", "GENERAL"] as const;
+export type LeadCategory = (typeof LEAD_CATEGORIES)[number];
+
+export const LEAD_CATEGORY_META: Record<LeadCategory, { label: string }> = {
+  FLIGHT: { label: "Flight" },
+  HOTEL: { label: "Hotel" },
+  VISA: { label: "Visa" },
+  CUSTOM_HOLIDAY: { label: "Custom Holiday" },
+  PACKAGE: { label: "Package enquiry" },
+  GENERAL: { label: "General" },
+};
+
+export function deriveLeadCategory(source: string): LeadCategory {
+  if (source === "flight-booking") return "FLIGHT";
+  if (source === "hotel-booking") return "HOTEL";
+  if (source === "visa-assistance") return "VISA";
+  if (source === "customize-trip") return "CUSTOM_HOLIDAY";
+  if (source.startsWith("package-") || source.startsWith("book-now-")) return "PACKAGE";
+  return "GENERAL";
+}
