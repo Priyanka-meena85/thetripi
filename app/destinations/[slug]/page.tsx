@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { CalendarRange } from "lucide-react";
-import { destinations, getDestinationBySlug } from "@/lib/data/destinations";
-import { getPackagesByDestination } from "@/lib/data/packages";
+import { getDestinationBySlug } from "@/lib/data/destinations";
+import { getPackagesByDestination } from "@/lib/db/packages";
 import { faqs } from "@/lib/data/faqs";
 import { TripCard } from "@/components/shared/trip-card";
 import { SectionHeading } from "@/components/shared/section-heading";
@@ -11,9 +11,7 @@ import { ScrollReveal } from "@/components/shared/scroll-reveal";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 
-export function generateStaticParams() {
-  return destinations.map((d) => ({ slug: d.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -53,7 +51,7 @@ export default async function DestinationPage({
     );
   }
 
-  const packages = getPackagesByDestination(destination.slug);
+  const packages = await getPackagesByDestination(destination.slug);
 
   return (
     <div>

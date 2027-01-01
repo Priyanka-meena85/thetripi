@@ -2,15 +2,19 @@ import type { Metadata } from "next";
 import { PageBanner } from "@/components/shared/page-banner";
 import { DestinationGrid } from "@/components/shared/destination-grid";
 import { getDestinationsByRegion } from "@/lib/data/destinations";
+import { getPackageCountsByDestination } from "@/lib/db/packages";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Destinations | TheTripi",
   description: "Browse every destination TheTripi runs trips to, across India and abroad.",
 };
 
-export default function DestinationsPage() {
+export default async function DestinationsPage() {
   const india = getDestinationsByRegion("india");
   const international = getDestinationsByRegion("international");
+  const packageCounts = await getPackageCountsByDestination();
 
   return (
     <div>
@@ -23,12 +27,12 @@ export default function DestinationsPage() {
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <section id="india" className="scroll-mt-24">
           <h2 className="mb-5 font-heading text-xl font-bold text-navy">India</h2>
-          <DestinationGrid destinations={india} />
+          <DestinationGrid destinations={india} packageCounts={packageCounts} />
         </section>
 
         <section id="international" className="mt-14 scroll-mt-24">
           <h2 className="mb-5 font-heading text-xl font-bold text-navy">International</h2>
-          <DestinationGrid destinations={international} />
+          <DestinationGrid destinations={international} packageCounts={packageCounts} />
         </section>
       </div>
     </div>

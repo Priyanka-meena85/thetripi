@@ -3,7 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CalendarDays, Check, Download, MapPin, Users, X } from "lucide-react";
-import { packages, getPackageBySlug } from "@/lib/data/packages";
+import type { TravelPackage } from "@/lib/data/packages";
+import { getAllPackages, getPackageBySlug } from "@/lib/db/packages";
 import { reviews } from "@/lib/data/reviews";
 import { formatDate, formatPrice } from "@/lib/utils";
 import { RatingBadge } from "@/components/shared/rating-badge";
@@ -18,15 +19,13 @@ import {
 } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 
-export function generateStaticParams() {
-  return packages.map((p) => ({ slug: p.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
 }: PageProps<"/packages/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const pkg = getPackageBySlug(slug);
+  const pkg = await getPackageBySlug(slug);
   if (!pkg) return { title: "Package | TheTripi" };
   return {
     title: `${pkg.title} — ${pkg.nights}N/${pkg.days}D | TheTripi`,
@@ -38,9 +37,10 @@ export default async function PackageDetailPage({
   params,
 }: PageProps<"/packages/[slug]">) {
   const { slug } = await params;
-  const pkg = getPackageBySlug(slug);
+  const pkg = await getPackageBySlug(slug);
   if (!pkg) notFound();
 
+  const packages = await getAllPackages();
   const similar = packages.filter((p) => p.destinationSlug === pkg.destinationSlug && p.slug !== pkg.slug);
   const similarFallback = packages.filter((p) => p.region === pkg.region && p.slug !== pkg.slug).slice(0, 4);
   const similarTrips = (similar.length ? similar : similarFallback).slice(0, 4);
@@ -169,7 +169,7 @@ export default async function PackageDetailPage({
   );
 }
 
-function PriceBox({ pkg }: { pkg: (typeof packages)[number]; mapSrc: string | null }) {
+function PriceBox({ pkg }: { pkg: TravelPackage; mapSrc: string | null }) {
   return (
     <>
       <div className="flex items-end justify-between">

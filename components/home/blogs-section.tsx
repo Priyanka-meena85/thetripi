@@ -2,10 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { ScrollReveal } from "@/components/shared/scroll-reveal";
-import { blogs } from "@/lib/data/blogs";
+import { getAllBlogs } from "@/lib/db/blogs";
 import { formatDate } from "@/lib/utils";
 
-export function BlogsSection() {
+export async function BlogsSection() {
+  const blogs = await getAllBlogs();
+
   return (
     <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <ScrollReveal>

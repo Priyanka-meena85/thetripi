@@ -2,18 +2,16 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { blogs, getBlogBySlug } from "@/lib/data/blogs";
+import { getBlogBySlug } from "@/lib/db/blogs";
 import { formatDate } from "@/lib/utils";
 
-export function generateStaticParams() {
-  return blogs.map((b) => ({ slug: b.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
 }: PageProps<"/blogs/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const blog = getBlogBySlug(slug);
+  const blog = await getBlogBySlug(slug);
   if (!blog) return { title: "Blog | TheTripi" };
   return { title: `${blog.title} | TheTripi`, description: blog.excerpt };
 }
@@ -22,7 +20,7 @@ export default async function BlogDetailPage({
   params,
 }: PageProps<"/blogs/[slug]">) {
   const { slug } = await params;
-  const blog = getBlogBySlug(slug);
+  const blog = await getBlogBySlug(slug);
   if (!blog) notFound();
 
   return (
@@ -30,18 +28,17 @@ export default async function BlogDetailPage({
       <Link href="/blogs" className="text-sm font-medium text-brand-blue-dark hover:underline">
         ← All blogs
       </Link>
-      <p className="mt-4 text-xs text-muted-foreground">{formatDate(blog.date)} · {blog.readTime}</p>
+      <p className="mt-4 text-xs text-muted-foreground">
+        {blog.category} · {formatDate(blog.date)} · {blog.readTime} · By {blog.author}
+      </p>
       <h1 className="mt-1 font-heading text-3xl font-bold text-navy">{blog.title}</h1>
       <div className="relative mt-6 aspect-[16/9] w-full overflow-hidden rounded-2xl">
         <Image src={blog.image} alt={blog.title} fill priority className="object-cover" />
       </div>
-      <div className="mt-8 flex flex-col gap-4">
-        {blog.content.map((paragraph, i) => (
-          <p key={i} className="text-sm leading-relaxed text-foreground/80 sm:text-base">
-            {paragraph}
-          </p>
-        ))}
-      </div>
+      <div
+        className="prose prose-sm sm:prose-base mt-8 max-w-none text-foreground/80 prose-headings:font-heading prose-headings:text-navy prose-a:text-brand-blue-dark"
+        dangerouslySetInnerHTML={{ __html: blog.content }}
+      />
     </article>
   );
 }

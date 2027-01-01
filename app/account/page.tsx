@@ -5,25 +5,15 @@ import { UserCircle2, PackageCheck, CreditCard, Heart, LifeBuoy } from "lucide-r
 import { PageBanner } from "@/components/shared/page-banner";
 import { ScrollReveal } from "@/components/shared/scroll-reveal";
 import { Button } from "@/components/ui/button";
-import { packages } from "@/lib/data/packages";
+import { getAllPackages } from "@/lib/db/packages";
 import { formatPrice, formatDate } from "@/lib/utils";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "My Account | TheTripi",
   description: "Manage your profile, bookings, payments, saved packages and support requests.",
 };
-
-const MOCK_BOOKINGS = [
-  { pkg: packages[0], status: "Upcoming", date: "2027-01-16" },
-  { pkg: packages[4], status: "Completed", date: "2026-11-02" },
-];
-
-const MOCK_PAYMENTS = [
-  { label: "Booking deposit — " + packages[0].title, amount: 5000, date: "2026-12-10", status: "Paid" },
-  { label: "Balance payment — " + packages[4].title, amount: 4999, date: "2026-10-20", status: "Paid" },
-];
-
-const SAVED_SLUGS = [packages[2].slug, packages[9].slug];
 
 function SectionCard({
   id,
@@ -53,7 +43,21 @@ function SectionCard({
   );
 }
 
-export default function AccountPage() {
+export default async function AccountPage() {
+  const packages = await getAllPackages();
+
+  const MOCK_BOOKINGS = [
+    packages[0] && { pkg: packages[0], status: "Upcoming", date: "2027-01-16" },
+    packages[4] && { pkg: packages[4], status: "Completed", date: "2026-11-02" },
+  ].filter(Boolean) as { pkg: (typeof packages)[number]; status: string; date: string }[];
+
+  const MOCK_PAYMENTS = [
+    packages[0] && { label: "Booking deposit — " + packages[0].title, amount: 5000, date: "2026-12-10", status: "Paid" },
+    packages[4] && { label: "Balance payment — " + packages[4].title, amount: 4999, date: "2026-10-20", status: "Paid" },
+  ].filter(Boolean) as { label: string; amount: number; date: string; status: string }[];
+
+  const SAVED_SLUGS = [packages[2]?.slug, packages[9]?.slug].filter(Boolean) as string[];
+
   return (
     <div>
       <PageBanner

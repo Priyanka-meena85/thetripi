@@ -4,14 +4,17 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { PageBanner } from "@/components/shared/page-banner";
 import { BlogGrid } from "@/components/shared/blog-grid";
-import { blogs } from "@/lib/data/blogs";
+import { getAllBlogs } from "@/lib/db/blogs";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Travel Guides & Blogs | TheTripi",
   description: "Destination guides, packing lists and trip-planning advice from the TheTripi team.",
 };
 
-export default function BlogsPage() {
+export default async function BlogsPage() {
+  const blogs = await getAllBlogs();
   const [featured, ...rest] = blogs;
 
   return (

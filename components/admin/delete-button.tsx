@@ -1,0 +1,30 @@
+"use client";
+
+import { Trash2 } from "lucide-react";
+
+export function DeleteButton({
+  action,
+  label = "item",
+}: {
+  action: () => Promise<void>;
+  label?: string;
+}) {
+  return (
+    <form
+      action={action}
+      onSubmit={(e) => {
+        if (!window.confirm(`Delete this ${label}? This cannot be undone.`)) {
+          e.preventDefault();
+        }
+      }}
+    >
+      <button
+        type="submit"
+        className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-destructive transition-colors hover:bg-destructive/10"
+      >
+        <Trash2 className="size-4" />
+        Delete
+      </button>
+    </form>
+  );
+}

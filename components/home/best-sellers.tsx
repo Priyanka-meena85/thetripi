@@ -1,9 +1,9 @@
 import { TripCarousel } from "@/components/shared/trip-carousel";
 import { ScrollReveal } from "@/components/shared/scroll-reveal";
-import { getBestSellers } from "@/lib/data/packages";
+import { getBestSellers } from "@/lib/db/packages";
 
-export function BestSellers() {
-  const items = getBestSellers();
+export async function BestSellers() {
+  const items = await getBestSellers();
   return (
     <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <ScrollReveal>

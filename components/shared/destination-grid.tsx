@@ -5,7 +5,13 @@ import { DestinationCard } from "@/components/shared/destination-card";
 import { useReducedMotion } from "@/components/shared/use-reduced-motion";
 import type { Destination } from "@/lib/data/destinations";
 
-export function DestinationGrid({ destinations }: { destinations: Destination[] }) {
+export function DestinationGrid({
+  destinations,
+  packageCounts,
+}: {
+  destinations: Destination[];
+  packageCounts?: Record<string, number>;
+}) {
   const prefersReducedMotion = useReducedMotion();
 
   return (
@@ -20,7 +26,7 @@ export function DestinationGrid({ destinations }: { destinations: Destination[] 
             prefersReducedMotion ? { duration: 0 } : { duration: 0.45, delay: (i % 8) * 0.06, ease: "easeOut" }
           }
         >
-          <DestinationCard destination={d} />
+          <DestinationCard destination={d} packageCount={packageCounts?.[d.slug]} />
         </motion.div>
       ))}
     </div>

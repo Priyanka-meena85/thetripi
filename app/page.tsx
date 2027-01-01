@@ -17,6 +17,8 @@ import { FaqSection } from "@/components/home/faq-section";
 import { BlogsSection } from "@/components/home/blogs-section";
 import { FinalCta } from "@/components/home/final-cta";
 
+export const dynamic = "force-dynamic";
+
 export default function HomePage() {
   return (
     <>

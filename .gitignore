@@ -42,3 +42,12 @@ next-env.d.ts
 
 # scratch verification scripts
 .tmp-review*/
+
+# local SQLite database
+/dev.db
+/prisma/dev.db
+*.db-journal
+
+# admin-uploaded images (stored locally for this MVP)
+/public/uploads/*
+!/public/uploads/.gitkeep

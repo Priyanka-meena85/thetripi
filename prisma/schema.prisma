@@ -1,0 +1,252 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Category {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  createdAt DateTime @default(now())
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String   @default("STAFF") // "OWNER" | "STAFF"
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  assignedLeads Lead[]        @relation("AssignedLeads")
+  leadNotes     LeadNote[]
+  activity      ActivityLog[]
+
+  assignedCustomers Customer[]    @relation("AssignedCustomers")
+  customerNotes     CustomerNote[]
+  assignedBookings  Booking[]     @relation("AssignedBookings")
+  quotationsCreated Quotation[]
+  paymentsRecorded  Payment[]
+  invoicesCancelled Invoice[]
+  refundsRequested  Refund[]      @relation("RefundRequestedBy")
+  refundsApproved   Refund[]      @relation("RefundApprovedBy")
+}
+
+model Lead {
+  id           String    @id @default(cuid())
+  name         String
+  phone        String
+  email        String?
+  message      String?
+  source       String // e.g. "package-spiti-valley-circuit", "contact-page", "customize-trip"
+  packageSlug  String?
+  status       String    @default("NEW") // NEW | CONTACTED | CONVERTED | LOST
+  assignedToId String?
+  assignedTo   User?     @relation("AssignedLeads", fields: [assignedToId], references: [id], onDelete: SetNull)
+  followUpDate DateTime?
+  customerId   String?
+  customer     Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  notes        LeadNote[]
+  quotations   Quotation[]
+}
+
+model Customer {
+  id           String    @id @default(cuid())
+  name         String
+  phone        String    @unique
+  email        String?
+  address      String?
+  tags         String    @default("[]") // JSON-encoded string[]
+  isArchived   Boolean   @default(false)
+  assignedToId String?
+  assignedTo   User?     @relation("AssignedCustomers", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  leads      Lead[]
+  notes      CustomerNote[]
+  quotations Quotation[]
+  bookings   Booking[]
+}
+
+model CustomerNote {
+  id         String   @id @default(cuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  authorId   String?
+  author     User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  text       String
+  createdAt  DateTime @default(now())
+}
+
+model Quotation {
+  id                String    @id @default(cuid())
+  quotationNumber   String    @unique
+  leadId            String?
+  lead              Lead?     @relation(fields: [leadId], references: [id])
+  customerId        String?
+  customer          Customer? @relation(fields: [customerId], references: [id])
+  packageSlug       String?
+  title             String
+  items             String // JSON-encoded {description, quantity, unitPrice, amount}[]
+  subtotal          Int
+  taxPercent        Int       @default(0)
+  taxAmount         Int       @default(0)
+  total             Int
+  validUntil        DateTime?
+  status            String    @default("DRAFT") // DRAFT | SENT | ACCEPTED | REJECTED | EXPIRED
+  notes             String?
+  createdById       String?
+  createdBy         User?     @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  convertedBookingId String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  bookings Booking[]
+}
+
+model Booking {
+  id             String    @id @default(cuid())
+  bookingNumber  String    @unique
+  customerId     String
+  customer       Customer  @relation(fields: [customerId], references: [id])
+  leadId         String?
+  quotationId    String?
+  quotation      Quotation? @relation(fields: [quotationId], references: [id])
+  packageSlug    String?
+  packageTitle   String
+  travelers      Int       @default(1)
+  departureDate  DateTime?
+  totalAmount    Int
+  amountPaid     Int       @default(0)
+  status         String    @default("PENDING") // PENDING | CONFIRMED | CANCELLED | COMPLETED
+  assignedToId   String?
+  assignedTo     User?     @relation("AssignedBookings", fields: [assignedToId], references: [id], onDelete: SetNull)
+  notes          String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  payments Payment[]
+  invoices Invoice[]
+  refunds  Refund[]
+}
+
+model Payment {
+  id           String   @id @default(cuid())
+  bookingId    String
+  booking      Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  amount       Int
+  method       String // CASH | BANK_TRANSFER | UPI | CARD | RAZORPAY
+  status       String   @default("SUCCESS") // PENDING | SUCCESS | FAILED
+  reference    String?
+  recordedById String?
+  recordedBy   User?    @relation(fields: [recordedById], references: [id], onDelete: SetNull)
+  note         String?
+  createdAt    DateTime @default(now())
+
+  refunds Refund[]
+}
+
+model Invoice {
+  id             String    @id @default(cuid())
+  invoiceNumber  String    @unique
+  bookingId      String
+  booking        Booking   @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  items          String // JSON snapshot at issue time
+  subtotal       Int
+  taxPercent     Int       @default(0)
+  taxAmount      Int       @default(0)
+  total          Int
+  status         String    @default("ISSUED") // ISSUED | CANCELLED
+  issuedAt       DateTime  @default(now())
+  cancelledAt    DateTime?
+  cancelledById  String?
+  cancelledBy    User?     @relation(fields: [cancelledById], references: [id], onDelete: SetNull)
+}
+
+model Refund {
+  id            String    @id @default(cuid())
+  bookingId     String
+  booking       Booking   @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  paymentId     String?
+  payment       Payment?  @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+  amount        Int
+  reason        String
+  status        String    @default("REQUESTED") // REQUESTED | APPROVED | REJECTED | PROCESSED
+  requestedById String?
+  requestedBy   User?     @relation("RefundRequestedBy", fields: [requestedById], references: [id], onDelete: SetNull)
+  approvedById  String?
+  approvedBy    User?     @relation("RefundApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+  processedAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model LeadNote {
+  id        String   @id @default(cuid())
+  leadId    String
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  authorId  String?
+  author    User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  text      String
+  createdAt DateTime @default(now())
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String // e.g. "lead.status_changed", "blog.created", "staff.invited"
+  detail    String // human-readable summary
+  createdAt DateTime @default(now())
+}
+
+model Blog {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  title     String
+  excerpt   String // meta description
+  category  String   @default("Blog")
+  author    String   @default("Admin")
+  image     String
+  date      String
+  readTime  String
+  tags      String // JSON-encoded string[] (meta keywords)
+  content   String // rich text HTML
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Package {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  title           String
+  destinationSlug String
+  destinationName String
+  mapQuery        String?
+  region          String // "india" | "international"
+  departureCity   String
+  nights          Int
+  days            Int
+  price           Int
+  oldPrice        Int?
+  rating          Float
+  reviewCount     Int
+  seatsLeft       Int?
+  categories      String // JSON-encoded TripCategory[]
+  badge           String?
+  image           String
+  gallery         String // JSON-encoded string[]
+  startDates      String // JSON-encoded string[] (ISO dates)
+  overview        String
+  itinerary       String // JSON-encoded ItineraryDay[]
+  inclusions      String // JSON-encoded string[]
+  exclusions      String // JSON-encoded string[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}

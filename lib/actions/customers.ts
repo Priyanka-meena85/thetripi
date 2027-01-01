@@ -1,0 +1,125 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { prisma } from "@/lib/db";
+import { logActivity } from "@/lib/db/activity";
+import { getSession } from "@/lib/session";
+
+function revalidateCustomerPaths(id?: string) {
+  revalidatePath("/admin");
+  revalidatePath("/admin/customers");
+  if (id) revalidatePath(`/admin/customers/${id}`);
+}
+
+export async function createCustomer(formData: FormData) {
+  const session = await getSession();
+  const name = String(formData.get("name") ?? "").trim();
+  const phone = String(formData.get("phone") ?? "").trim();
+
+  if (!name || !phone) {
+    throw new Error("Name and phone are required.");
+  }
+
+  const existing = await prisma.customer.findUnique({ where: { phone } });
+  if (existing) throw new Error("A customer with that phone number already exists.");
+
+  const customer = await prisma.customer.create({
+    data: {
+      name,
+      phone,
+      email: String(formData.get("email") ?? "").trim() || null,
+      address: String(formData.get("address") ?? "").trim() || null,
+      tags: JSON.stringify(
+        String(formData.get("tags") ?? "")
+          .split(",")
+          .map((t) => t.trim())
+          .filter(Boolean)
+      ),
+    },
+  });
+
+  await logActivity({
+    userId: session?.userId,
+    action: "customer.created",
+    detail: `${session?.name ?? "Someone"} added customer ${customer.name}`,
+  });
+
+  revalidateCustomerPaths();
+  redirect(`/admin/customers/${customer.id}`);
+}
+
+export async function convertLeadToCustomer(leadId: string) {
+  const session = await getSession();
+  const lead = await prisma.lead.findUnique({ where: { id: leadId } });
+  if (!lead) throw new Error("Lead not found.");
+
+  let customer = await prisma.customer.findUnique({ where: { phone: lead.phone } });
+  if (!customer) {
+    customer = await prisma.customer.create({
+      data: { name: lead.name, phone: lead.phone, email: lead.email },
+    });
+  }
+
+  await prisma.lead.update({ where: { id: leadId }, data: { customerId: customer.id, status: "CONVERTED" } });
+
+  await logActivity({
+    userId: session?.userId,
+    action: "customer.created",
+    detail: `${session?.name ?? "Someone"} converted lead ${lead.name} into a customer`,
+  });
+
+  revalidatePath("/admin/leads");
+  revalidatePath(`/admin/leads/${leadId}`);
+  revalidateCustomerPaths();
+  redirect(`/admin/customers/${customer.id}`);
+}
+
+export async function archiveCustomer(id: string) {
+  const session = await getSession();
+  const customer = await prisma.customer.update({ where: { id }, data: { isArchived: true } });
+
+  await logActivity({
+    userId: session?.userId,
+    action: "customer.archived",
+    detail: `${session?.name ?? "Someone"} archived customer ${customer.name}`,
+  });
+
+  revalidateCustomerPaths(id);
+}
+
+export async function restoreCustomer(id: string) {
+  const session = await getSession();
+  const customer = await prisma.customer.update({ where: { id }, data: { isArchived: false } });
+
+  await logActivity({
+    userId: session?.userId,
+    action: "customer.restored",
+    detail: `${session?.name ?? "Someone"} restored customer ${customer.name}`,
+  });
+
+  revalidateCustomerPaths(id);
+}
+
+export async function assignCustomer(id: string, assignedToId: string | null) {
+  const session = await getSession();
+  const customer = await prisma.customer.update({ where: { id }, data: { assignedToId } });
+
+  let detail = `${session?.name ?? "Someone"} unassigned ${customer.name}`;
+  if (assignedToId) {
+    const assignee = await prisma.user.findUnique({ where: { id: assignedToId } });
+    detail = `${session?.name ?? "Someone"} assigned ${customer.name} to ${assignee?.name ?? "a teammate"}`;
+  }
+
+  await logActivity({ userId: session?.userId, action: "customer.assigned", detail });
+  revalidateCustomerPaths(id);
+}
+
+export async function addCustomerNote(id: string, formData: FormData) {
+  const session = await getSession();
+  const text = String(formData.get("text") ?? "").trim();
+  if (!text) return;
+
+  await prisma.customerNote.create({ data: { customerId: id, text, authorId: session?.userId ?? null } });
+  revalidateCustomerPaths(id);
+}

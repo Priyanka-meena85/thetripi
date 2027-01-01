@@ -1,0 +1,48 @@
+"use server";
+
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { ADMIN_SESSION_COOKIE, createSessionToken, type Role } from "@/lib/auth";
+import { verifyCredentials } from "@/lib/db/users";
+import { logActivity } from "@/lib/db/activity";
+import { getSession } from "@/lib/session";
+
+export async function loginAction(formData: FormData) {
+  const email = String(formData.get("email") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
+  const next = String(formData.get("next") ?? "/admin");
+
+  const user = await verifyCredentials(email, password);
+  if (!user) {
+    redirect(`/admin/login?error=1&next=${encodeURIComponent(next)}`);
+  }
+
+  const token = await createSessionToken({
+    userId: user.id,
+    role: user.role as Role,
+    name: user.name,
+  });
+  const cookieStore = await cookies();
+  cookieStore.set(ADMIN_SESSION_COOKIE, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 7,
+  });
+
+  await logActivity({ userId: user.id, action: "auth.login", detail: `${user.name} signed in` });
+
+  redirect(next || "/admin");
+}
+
+export async function logoutAction() {
+  const session = await getSession();
+  if (session) {
+    await logActivity({ userId: session.userId, action: "auth.logout", detail: `${session.name} signed out` });
+  }
+
+  const cookieStore = await cookies();
+  cookieStore.delete(ADMIN_SESSION_COOKIE);
+  redirect("/admin/login");
+}

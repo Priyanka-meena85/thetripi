@@ -1,0 +1,48 @@
+import { createLeadManual } from "@/lib/actions/leads";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+
+export default function NewLeadPage() {
+  return (
+    <div>
+      <h1 className="font-heading text-2xl font-bold text-navy">Add lead</h1>
+      <p className="mt-1 text-sm text-muted-foreground">Log an enquiry received by phone, WhatsApp or walk-in.</p>
+
+      <form action={createLeadManual} className="mt-6 flex max-w-lg flex-col gap-4">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="name">Full name</Label>
+          <Input id="name" name="name" required />
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="phone">Phone</Label>
+            <Input id="phone" name="phone" required />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="email">Email (optional)</Label>
+            <Input id="email" name="email" type="email" />
+          </div>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="packageSlug">Package slug (optional)</Label>
+          <Input id="packageSlug" name="packageSlug" placeholder="e.g. spiti-valley-circuit" />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="message">Notes</Label>
+          <Textarea id="message" name="message" rows={3} />
+        </div>
+        <div className="mt-2 flex items-center gap-3">
+          <Button type="submit" className="bg-navy text-white hover:bg-navy-light">
+            Add lead
+          </Button>
+          <Link href="/admin/leads" className="text-sm font-medium text-muted-foreground hover:text-navy">
+            Cancel
+          </Link>
+        </div>
+      </form>
+    </div>
+  );
+}

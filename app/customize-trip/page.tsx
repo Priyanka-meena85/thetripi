@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { SectionHeading } from "@/components/shared/section-heading";
 import { useReducedMotion } from "@/components/shared/use-reduced-motion";
 import { cn } from "@/lib/utils";
+import { createLeadPublic } from "@/lib/actions/leads";
 
 const INTERESTS = [
   { label: "Honeymoon", icon: HeartHandshake },
@@ -32,12 +33,38 @@ export default function CustomizeTripPage() {
   const [dates, setDates] = useState("");
   const [travelers, setTravelers] = useState("2");
   const [budget, setBudget] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const prefersReducedMotion = useReducedMotion();
 
-  function handleFinalSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleFinalSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    // TODO: send this lead to a real CRM / Apps Script endpoint.
-    setDone(true);
+    setError(null);
+    setSubmitting(true);
+
+    const formData = new FormData(e.currentTarget);
+    const messageParts = [
+      `Interest: ${interest ?? "Not specified"}`,
+      destination && `Destination: ${destination}`,
+      dates && `Dates: ${dates}`,
+      `Travellers: ${travelers}`,
+      budget && `Budget: ${budget}`,
+    ].filter(Boolean);
+
+    try {
+      await createLeadPublic({
+        name: String(formData.get("name") ?? ""),
+        phone: String(formData.get("phone") ?? ""),
+        email: String(formData.get("email") ?? "") || undefined,
+        message: messageParts.join(" · "),
+        source: "customize-trip",
+      });
+      setDone(true);
+    } catch {
+      setError("Something went wrong submitting your request. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   if (done) {
@@ -222,23 +249,28 @@ export default function CustomizeTripPage() {
                 <div className="mt-4 grid gap-4 sm:grid-cols-2">
                   <div className="flex flex-col gap-1.5">
                     <Label htmlFor="name">Full name</Label>
-                    <Input id="name" required placeholder="Your name" />
+                    <Input id="name" name="name" required placeholder="Your name" />
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <Label htmlFor="phone">Mobile number</Label>
-                    <Input id="phone" type="tel" inputMode="numeric" required placeholder="10-digit mobile number" />
+                    <Input id="phone" name="phone" type="tel" inputMode="numeric" required placeholder="10-digit mobile number" />
                   </div>
                   <div className="flex flex-col gap-1.5 sm:col-span-2">
                     <Label htmlFor="email">Email (optional)</Label>
-                    <Input id="email" type="email" placeholder="you@example.com" />
+                    <Input id="email" name="email" type="email" placeholder="you@example.com" />
                   </div>
                 </div>
+                {error && <p className="mt-3 text-center text-xs font-medium text-destructive">{error}</p>}
                 <div className="mt-6 flex gap-3">
                   <Button type="button" variant="outline" className="h-11 flex-1" onClick={() => setStep(1)}>
                     Back
                   </Button>
-                  <Button type="submit" className="h-11 flex-1 bg-brand-orange text-white hover:bg-brand-orange-dark">
-                    Submit request
+                  <Button
+                    type="submit"
+                    disabled={submitting}
+                    className="h-11 flex-1 bg-brand-orange text-white hover:bg-brand-orange-dark disabled:opacity-60"
+                  >
+                    {submitting ? "Submitting…" : "Submit request"}
                   </Button>
                 </div>
               </motion.form>

@@ -6,6 +6,14 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { createLeadPublic } from "@/lib/actions/leads";
+
+function extractPackageSlug(context?: string) {
+  if (!context) return undefined;
+  if (context.startsWith("package-")) return context.slice("package-".length);
+  if (context.startsWith("book-now-")) return context.slice("book-now-".length);
+  return undefined;
+}
 
 export function EnquiryForm({
   context,
@@ -15,11 +23,29 @@ export function EnquiryForm({
   compact?: boolean;
 }) {
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    // TODO: wire to a real lead-capture endpoint (CRM webhook / Apps Script).
-    setSubmitted(true);
+    setError(null);
+    setSubmitting(true);
+
+    const formData = new FormData(e.currentTarget);
+    try {
+      await createLeadPublic({
+        name: String(formData.get("name") ?? ""),
+        phone: String(formData.get("phone") ?? ""),
+        message: String(formData.get("message") ?? "") || undefined,
+        source: context ?? "unknown",
+        packageSlug: extractPackageSlug(context),
+      });
+      setSubmitted(true);
+    } catch {
+      setError("Something went wrong. Please try again or reach us on WhatsApp.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   if (submitted) {
@@ -36,7 +62,6 @@ export function EnquiryForm({
 
   return (
     <form onSubmit={handleSubmit} className="@container flex flex-col gap-3">
-      {context && <input type="hidden" name="context" value={context} />}
       <div className="grid gap-3 @sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="name">Full name</Label>
@@ -65,8 +90,13 @@ export function EnquiryForm({
           />
         </div>
       )}
-      <Button type="submit" className="mt-1 h-11 w-full bg-brand-orange text-white hover:bg-brand-orange-dark">
-        Request a callback
+      {error && <p className="text-center text-xs font-medium text-destructive">{error}</p>}
+      <Button
+        type="submit"
+        disabled={submitting}
+        className="mt-1 h-11 w-full bg-brand-orange text-white hover:bg-brand-orange-dark disabled:opacity-60"
+      >
+        {submitting ? "Sending…" : "Request a callback"}
       </Button>
       <p className="text-center text-xs text-muted-foreground">
         No spam. We&rsquo;ll only contact you about this enquiry.

@@ -2,12 +2,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import type { Destination } from "@/lib/data/destinations";
-import { getPackagesByDestination } from "@/lib/data/packages";
 import { formatPrice } from "@/lib/utils";
 import { TiltCard } from "@/components/shared/tilt-card";
 
-export function DestinationCard({ destination }: { destination: Destination }) {
-  const packageCount = getPackagesByDestination(destination.slug).length;
+export function DestinationCard({
+  destination,
+  packageCount = 0,
+}: {
+  destination: Destination;
+  packageCount?: number;
+}) {
 
   return (
     <TiltCard className="aspect-[4/5] w-full overflow-hidden rounded-2xl">

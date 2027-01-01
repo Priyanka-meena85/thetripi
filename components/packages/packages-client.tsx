@@ -17,7 +17,7 @@ import {
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { PageBanner } from "@/components/shared/page-banner";
 import { TripGrid } from "@/components/shared/trip-grid";
-import { packages, CATEGORY_LABELS, type TripCategory } from "@/lib/data/packages";
+import { CATEGORY_LABELS, type TripCategory, type TravelPackage } from "@/lib/data/packages";
 import type { Region } from "@/lib/data/destinations";
 import { DEPARTURE_CITIES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
@@ -26,7 +26,7 @@ const CATEGORIES: TripCategory[] = ["weekend", "group", "honeymoon", "family", "
 
 type SortKey = "popularity" | "price-asc" | "price-desc" | "duration";
 
-export function PackagesClient() {
+export function PackagesClient({ packages }: { packages: TravelPackage[] }) {
   const searchParams = useSearchParams();
 
   const [query, setQuery] = useState(searchParams.get("q") ?? "");
@@ -94,7 +94,7 @@ export function PackagesClient() {
     });
 
     return list;
-  }, [region, categories, maxBudget, minBudget, afterDate, departureCity, query, sort]);
+  }, [packages, region, categories, maxBudget, minBudget, afterDate, departureCity, query, sort]);
 
   const filterPanel = (
     <div className="flex flex-col gap-6">
