@@ -50,7 +50,7 @@ export function NewsletterSignup() {
         <Button
           type="submit"
           disabled={pending}
-          className="h-10 shrink-0 bg-brand-orange text-white hover:bg-brand-orange-dark"
+          className="h-10 shrink-0 bg-brand-orange-ink text-white hover:bg-brand-orange-dark"
         >
           {pending ? "Subscribing…" : "Subscribe"}
         </Button>

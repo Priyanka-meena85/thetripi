@@ -56,7 +56,7 @@ export function SpecialOffers() {
   const prefersReducedMotion = useReducedMotion();
 
   return (
-    <section className="bg-white py-10">
+    <section className="py-14 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <ScrollReveal>
           <SectionHeading
@@ -85,7 +85,7 @@ export function SpecialOffers() {
                       >
                         <Icon className="size-5" />
                       </span>
-                      <span className="rounded-full bg-brand-blue/15 px-2 py-0.5 text-[11px] font-medium text-brand-blue-dark">
+                      <span className="rounded-full bg-brand-blue/15 px-2 py-0.5 text-xs font-medium text-brand-blue-dark">
                         {tag}
                       </span>
                     </div>

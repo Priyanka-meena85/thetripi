@@ -115,7 +115,7 @@ export default function CustomizeTripPage() {
                 animate={{ scale: i === step ? 1.1 : 1 }}
                 className={cn(
                   "flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-colors duration-300",
-                  i <= step ? "bg-brand-orange text-white shadow-md shadow-brand-orange/30" : "bg-muted text-muted-foreground"
+                  i <= step ? "bg-brand-orange-ink text-white shadow-md shadow-brand-orange/30" : "bg-muted text-muted-foreground"
                 )}
               >
                 {i < step ? <CheckCircle2 className="size-4" /> : i + 1}
@@ -126,7 +126,7 @@ export default function CustomizeTripPage() {
               {i < STEPS.length - 1 && (
                 <div className="h-1 flex-1 overflow-hidden rounded-full bg-border">
                   <motion.div
-                    className="h-full bg-brand-orange"
+                    className="h-full bg-brand-orange-ink"
                     initial={{ scaleX: 0 }}
                     animate={{ scaleX: i < step ? 1 : 0 }}
                     style={{ transformOrigin: "left" }}
@@ -177,7 +177,7 @@ export default function CustomizeTripPage() {
                   />
                 </div>
                 <Button
-                  className="mt-6 h-11 w-full bg-brand-orange text-white hover:bg-brand-orange-dark disabled:opacity-50"
+                  className="mt-6 h-11 w-full bg-brand-orange-ink text-white hover:bg-brand-orange-dark disabled:opacity-50"
                   disabled={!interest}
                   onClick={() => setStep(1)}
                 >
@@ -229,7 +229,7 @@ export default function CustomizeTripPage() {
                   <Button variant="outline" className="h-11 flex-1" onClick={() => setStep(0)}>
                     Back
                   </Button>
-                  <Button className="h-11 flex-1 bg-brand-orange text-white hover:bg-brand-orange-dark" onClick={() => setStep(2)}>
+                  <Button className="h-11 flex-1 bg-brand-orange-ink text-white hover:bg-brand-orange-dark" onClick={() => setStep(2)}>
                     Continue
                   </Button>
                 </div>
@@ -268,7 +268,7 @@ export default function CustomizeTripPage() {
                   <Button
                     type="submit"
                     disabled={submitting}
-                    className="h-11 flex-1 bg-brand-orange text-white hover:bg-brand-orange-dark disabled:opacity-60"
+                    className="h-11 flex-1 bg-brand-orange-ink text-white hover:bg-brand-orange-dark disabled:opacity-60"
                   >
                     {submitting ? "Submitting…" : "Submit request"}
                   </Button>

@@ -9,7 +9,7 @@ export async function BlogsSection() {
   const blogs = await getAllBlogs();
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
       <ScrollReveal>
         <SectionHeading
           eyebrow="Travel guides"
@@ -38,7 +38,7 @@ export async function BlogsSection() {
                   {blog.tags.slice(0, 2).map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-full bg-brand-blue/15 px-2 py-0.5 text-[11px] font-medium text-brand-blue-dark"
+                      className="rounded-full bg-brand-blue/15 px-2 py-0.5 text-xs font-medium text-brand-blue-dark"
                     >
                       {tag}
                     </span>

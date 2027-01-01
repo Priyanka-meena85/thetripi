@@ -8,7 +8,7 @@ export async function ReviewsSection() {
   const reviews = await getPublishedReviews();
 
   return (
-    <section className="bg-white py-10">
+    <section className="py-14 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <ScrollReveal>
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
@@ -45,7 +45,7 @@ export async function ReviewsSection() {
                     </div>
                   </div>
                   {review.isVideo && (
-                    <span className="flex items-center gap-1 rounded-full bg-brand-orange/10 px-2 py-0.5 text-[11px] font-medium text-brand-orange">
+                    <span className="flex items-center gap-1 rounded-full bg-brand-orange/10 px-2 py-0.5 text-xs font-medium text-brand-orange">
                       <PlayCircle className="size-3.5" />
                       Video
                     </span>
@@ -58,7 +58,7 @@ export async function ReviewsSection() {
                     ))}
                   </div>
                   {review.verified && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">
                       <BadgeCheck className="size-3.5" />
                       Verified booking
                     </span>

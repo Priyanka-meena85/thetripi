@@ -5,7 +5,7 @@ import { getBestSellers } from "@/lib/db/packages";
 export async function BestSellers() {
   const items = await getBestSellers();
   return (
-    <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
       <ScrollReveal>
         <TripCarousel
           eyebrow="Traveller favourites"

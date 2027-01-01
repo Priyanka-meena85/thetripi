@@ -45,7 +45,7 @@ export default async function DestinationPage({
             <Button variant="outline">Browse packages</Button>
           </Link>
           <Link href="/customize-trip">
-            <Button className="bg-brand-orange text-white hover:bg-brand-orange-dark">Customise a trip</Button>
+            <Button className="bg-brand-orange-ink text-white hover:bg-brand-orange-dark">Customise a trip</Button>
           </Link>
         </div>
       </div>
@@ -108,7 +108,7 @@ export default async function DestinationPage({
             </div>
             <p className="mt-1 text-sm text-muted-foreground">{destination.bestTimeToVisit}</p>
             <Link href="/customize-trip" className="mt-4 block">
-              <Button className="w-full bg-brand-orange text-white hover:bg-brand-orange-dark">
+              <Button className="w-full bg-brand-orange-ink text-white hover:bg-brand-orange-dark">
                 Customise a trip here
               </Button>
             </Link>

@@ -47,7 +47,7 @@ export function ProcessSteps({
             <span className="relative flex size-14 items-center justify-center rounded-full bg-navy text-white shadow-md transition-transform duration-300 group-hover:scale-110 group-hover:bg-brand-blue-dark">
               {icon}
             </span>
-            <span className="absolute -top-2 left-1/2 flex size-6 -translate-x-[calc(50%-1.6rem)] items-center justify-center rounded-full bg-brand-orange text-xs font-bold text-white shadow-sm">
+            <span className="absolute -top-2 left-1/2 flex size-6 -translate-x-[calc(50%-1.6rem)] items-center justify-center rounded-full bg-brand-orange-ink text-xs font-bold text-white shadow-sm">
               {i + 1}
             </span>
             <h3 className="font-heading mt-4 text-base font-semibold text-navy">{stepTitle}</h3>

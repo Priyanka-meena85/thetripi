@@ -39,7 +39,7 @@ export function BlogGrid({ blogs }: { blogs: Blog[] }) {
                 {blog.tags.map((tag) => (
                   <span
                     key={tag}
-                    className="rounded-full bg-brand-blue/15 px-2 py-0.5 text-[11px] font-medium text-brand-blue-dark"
+                    className="rounded-full bg-brand-blue/15 px-2 py-0.5 text-xs font-medium text-brand-blue-dark"
                   >
                     {tag}
                   </span>

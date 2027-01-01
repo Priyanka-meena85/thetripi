@@ -26,7 +26,7 @@ export default async function HomePage() {
   const departures = buildDepartures(packages);
 
   return (
-    <>
+    <div className="home-bands">
       <HeroSection departures={departures} />
       <TripCategories />
       <UpcomingTripsSection departures={departures} />
@@ -45,6 +45,6 @@ export default async function HomePage() {
       <FaqSection />
       <BlogsSection />
       <FinalCta />
-    </>
+    </div>
   );
 }

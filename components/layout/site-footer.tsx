@@ -3,11 +3,16 @@ import Link from "next/link";
 import { MapPin, Mail, Phone, ShieldAlert } from "lucide-react";
 import { SITE, FOOTER_LINKS } from "@/lib/constants";
 import { getSettings } from "@/lib/db/settings";
+import { getAllPackages } from "@/lib/db/packages";
+import { buildDepartures } from "@/lib/data/trips";
 import { NewsletterSignup } from "@/components/layout/newsletter-signup";
 import { InstagramIcon, FacebookIcon, YoutubeIcon } from "@/components/shared/social-icons";
+import { FooterMountains } from "@/components/layout/footer-mountains";
+import { NextDepartureLine } from "@/components/layout/next-departure-line";
 
 export async function SiteFooter() {
-  const settings = await getSettings();
+  const [settings, packages] = await Promise.all([getSettings(), getAllPackages()]);
+  const departures = buildDepartures(packages);
   const contact = {
     name: settings?.siteName || SITE.name,
     phone: settings?.phone || SITE.phoneDisplay,
@@ -18,14 +23,19 @@ export async function SiteFooter() {
   };
 
   return (
-    <footer className="mt-auto bg-navy pb-24 text-white sm:pb-10">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="mb-10 flex flex-col gap-3 rounded-2xl bg-white/5 p-5 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="font-heading text-sm font-semibold text-white">Get trip deals in your inbox</p>
-            <p className="text-xs text-white/60">Seasonal offers and new departures, once or twice a month.</p>
+    <footer className="mt-auto text-white">
+      <FooterMountains />
+      <div className="bg-navy pb-24 sm:pb-10">
+      <div className="mx-auto max-w-7xl px-4 pt-6 pb-12 sm:px-6 lg:px-8">
+        <div className="mb-12 flex flex-col gap-6 border-b border-white/10 pb-10 lg:flex-row lg:items-end lg:justify-between">
+          <NextDepartureLine departures={departures} />
+          <div className="flex flex-col gap-2 lg:items-end">
+            <p className="text-sm text-white/70">
+              <span className="font-semibold text-white">Get trip deals in your inbox.</span> Seasonal offers and new
+              departures, once or twice a month.
+            </p>
+            <NewsletterSignup />
           </div>
-          <NewsletterSignup />
         </div>
 
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-6">
@@ -37,26 +47,26 @@ export async function SiteFooter() {
               height={55}
               className="h-9 w-auto brightness-0 invert"
             />
-            <p className="mt-3 max-w-xs text-sm text-white/70">{SITE.description}</p>
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/70">{SITE.description}</p>
             <div className="mt-4 flex items-center gap-2">
               <a
                 href={contact.instagram}
                 aria-label="Instagram"
-                className="flex size-9 items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-white/20"
+                className="flex size-11 items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:outline-none"
               >
                 <InstagramIcon className="size-4" />
               </a>
               <a
                 href={contact.facebook}
                 aria-label="Facebook"
-                className="flex size-9 items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-white/20"
+                className="flex size-11 items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:outline-none"
               >
                 <FacebookIcon className="size-4" />
               </a>
               <a
                 href={SITE.youtube}
                 aria-label="YouTube"
-                className="flex size-9 items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-white/20"
+                className="flex size-11 items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:outline-none"
               >
                 <YoutubeIcon className="size-4" />
               </a>
@@ -98,12 +108,13 @@ export async function SiteFooter() {
           </p>
           <div className="flex flex-wrap gap-x-4 gap-y-1">
             {FOOTER_LINKS.policies.map((link) => (
-              <Link key={link.href} href={link.href} className="hover:text-white">
+              <Link key={link.href} href={link.href} className="inline-flex min-h-8 items-center hover:text-white">
                 {link.label}
               </Link>
             ))}
           </div>
         </div>
+      </div>
       </div>
     </footer>
   );
@@ -118,11 +129,11 @@ function FooterColumn({
 }) {
   return (
     <div>
-      <p className="font-heading text-sm font-semibold text-white">{title}</p>
-      <ul className="mt-3 flex flex-col gap-2">
+      <p className="text-xs font-semibold tracking-[0.14em] text-white/50 uppercase">{title}</p>
+      <ul className="mt-3 flex flex-col">
         {links.map((link) => (
           <li key={link.href}>
-            <Link href={link.href} className="text-sm text-white/70 hover:text-white">
+            <Link href={link.href} className="inline-flex min-h-9 items-center text-sm text-white/70 transition-colors hover:text-white">
               {link.label}
             </Link>
           </li>

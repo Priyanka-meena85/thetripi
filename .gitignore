@@ -52,3 +52,7 @@ next-env.d.ts
 # admin-uploaded images (stored locally for this MVP)
 /public/uploads/*
 !/public/uploads/.gitkeep
+
+# palate design tool cache
+.palate/shots/
+.palate/variants/*/current/

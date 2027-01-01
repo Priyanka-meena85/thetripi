@@ -5,7 +5,7 @@ import { getBudgetTrips } from "@/lib/db/packages";
 export async function BudgetWeekendTrips() {
   const items = await getBudgetTrips(25000);
   return (
-    <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
       <ScrollReveal>
         <TripCarousel
           eyebrow="Easy on the wallet"

@@ -7,7 +7,7 @@ export async function InternationalDestinations() {
   const items = await getDestinationsByRegion("international");
   const packageCounts = await getPackageCountsByDestination();
   return (
-    <section className="bg-white py-10">
+    <section className="py-14 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <ScrollReveal>
           <DestinationCarousel

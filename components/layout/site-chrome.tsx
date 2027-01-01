@@ -8,6 +8,7 @@ import { WhatsAppFloatButton } from "@/components/layout/whatsapp-float-button";
 import { TripsyWidget } from "@/components/chutki/chutki-widget";
 import { MobileBottomBar } from "@/components/layout/mobile-bottom-bar";
 import { ScrollProgressBar } from "@/components/layout/scroll-progress-bar";
+import { SmoothScroll } from "@/components/motion/smooth-scroll";
 
 export function SiteChrome({ children, footer }: { children: ReactNode; footer: ReactNode }) {
   const pathname = usePathname();
@@ -19,6 +20,7 @@ export function SiteChrome({ children, footer }: { children: ReactNode; footer: 
 
   return (
     <>
+      <SmoothScroll />
       <ScrollProgressBar />
       <OfferBar />
       <SiteHeader />

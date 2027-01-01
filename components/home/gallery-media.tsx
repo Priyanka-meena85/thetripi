@@ -11,7 +11,7 @@ export async function GalleryMedia() {
   const images = await getGalleryImages();
 
   return (
-    <section id="gallery" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-10 sm:px-6 lg:px-8">
+    <section id="gallery" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
       <ScrollReveal>
         <SectionHeading
           eyebrow="Our Moments"

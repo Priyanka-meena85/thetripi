@@ -90,7 +90,7 @@ export default async function PackageDetailPage({
       <div className="mx-auto mt-8 grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_340px] lg:px-8">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            {pkg.badge && <Badge className="border-0 bg-brand-orange text-white">{pkg.badge}</Badge>}
+            {pkg.badge && <Badge className="border-0 bg-brand-orange-ink text-white">{pkg.badge}</Badge>}
             <span className="flex items-center gap-1 text-sm text-muted-foreground">
               <MapPin className="size-3.5" /> {pkg.destinationName}
             </span>
@@ -179,7 +179,7 @@ export default async function PackageDetailPage({
           <p className="font-heading text-base font-bold text-navy">{formatPrice(pkg.price)}</p>
           <p className="text-xs text-muted-foreground">per person</p>
         </div>
-        <a href="#enquire" className="rounded-lg bg-brand-orange px-5 py-2.5 text-sm font-semibold text-white">
+        <a href="#enquire" className="rounded-lg bg-brand-orange-ink px-5 py-2.5 text-sm font-semibold text-white">
           Enquire
         </a>
       </div>

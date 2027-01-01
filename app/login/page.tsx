@@ -130,7 +130,7 @@ export default function LoginPage() {
                 </div>
                 {error && <p className="text-xs text-destructive">{error}</p>}
               </div>
-              <Button type="submit" className="mt-5 h-11 w-full gap-2 bg-brand-orange text-white hover:bg-brand-orange-dark">
+              <Button type="submit" className="mt-5 h-11 w-full gap-2 bg-brand-orange-ink text-white hover:bg-brand-orange-dark">
                 <Phone className="size-4" /> Send OTP
               </Button>
             </motion.form>
@@ -169,7 +169,7 @@ export default function LoginPage() {
               <Button
                 onClick={handleVerify}
                 disabled={submitting}
-                className="mt-5 h-11 w-full gap-2 bg-brand-orange text-white hover:bg-brand-orange-dark"
+                className="mt-5 h-11 w-full gap-2 bg-brand-orange-ink text-white hover:bg-brand-orange-dark"
               >
                 <ShieldCheck className="size-4" /> {submitting ? "Verifying..." : "Verify & Login"}
               </Button>

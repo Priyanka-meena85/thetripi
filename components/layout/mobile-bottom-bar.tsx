@@ -17,7 +17,7 @@ export function MobileBottomBar() {
           className="flex flex-col items-center justify-center gap-0.5 py-2.5 text-navy"
         >
           <Phone className="size-5" />
-          <span className="text-[11px] font-medium">Call</span>
+          <span className="text-xs font-medium">Call</span>
         </a>
         <a
           href={`https://wa.me/${SITE.whatsapp}`}
@@ -26,14 +26,14 @@ export function MobileBottomBar() {
           className="flex flex-col items-center justify-center gap-0.5 border-x border-border py-2.5 text-[#1fae54]"
         >
           <MessageCircle className="size-5" />
-          <span className="text-[11px] font-medium">WhatsApp</span>
+          <span className="text-xs font-medium">WhatsApp</span>
         </a>
         <button
           onClick={() => setOpen(true)}
           className="flex flex-col items-center justify-center gap-0.5 py-2.5 text-brand-orange"
         >
           <Send className="size-5" />
-          <span className="text-[11px] font-medium">Enquire</span>
+          <span className="text-xs font-medium">Enquire</span>
         </button>
       </div>
 
