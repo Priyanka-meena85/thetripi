@@ -36,8 +36,9 @@ export function PackagesClient() {
   const [categories, setCategories] = useState<TripCategory[]>(
     searchParams.get("category") ? [searchParams.get("category") as TripCategory] : []
   );
-  const [maxBudget, setMaxBudget] = useState<string>(searchParams.get("budget") ?? "any");
-  const [minBudget] = useState<string>(searchParams.get("budgetMin") ?? "");
+  const [minBudget, setMinBudget] = useState<string>(searchParams.get("budgetMin") ?? "");
+  const [maxBudget, setMaxBudget] = useState<string>(searchParams.get("budget") ?? "");
+  const [afterDate, setAfterDate] = useState<string>(searchParams.get("date") ?? "");
   const [departureCity, setDepartureCity] = useState<string>(searchParams.get("city") ?? "any");
   const [sort, setSort] = useState<SortKey>("popularity");
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -46,12 +47,32 @@ export function PackagesClient() {
     setCategories((prev) => (prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]));
   }
 
+  const hasActiveFilters =
+    region !== "all" ||
+    categories.length > 0 ||
+    minBudget !== "" ||
+    maxBudget !== "" ||
+    afterDate !== "" ||
+    departureCity !== "any" ||
+    query !== "";
+
+  function clearFilters() {
+    setRegion("all");
+    setCategories([]);
+    setMinBudget("");
+    setMaxBudget("");
+    setAfterDate("");
+    setDepartureCity("any");
+    setQuery("");
+  }
+
   const filtered = useMemo(() => {
     let list = packages.filter((pkg) => {
       if (region !== "all" && pkg.region !== region) return false;
       if (categories.length && !categories.some((c) => pkg.categories.includes(c))) return false;
-      if (maxBudget !== "any" && pkg.price > Number(maxBudget)) return false;
+      if (maxBudget && pkg.price > Number(maxBudget)) return false;
       if (minBudget && pkg.price < Number(minBudget)) return false;
+      if (afterDate && !pkg.startDates.some((d) => d >= afterDate)) return false;
       if (departureCity !== "any" && pkg.departureCity !== departureCity) return false;
       if (query) {
         const q = query.toLowerCase();
@@ -73,7 +94,7 @@ export function PackagesClient() {
     });
 
     return list;
-  }, [region, categories, maxBudget, minBudget, departureCity, query, sort]);
+  }, [region, categories, maxBudget, minBudget, afterDate, departureCity, query, sort]);
 
   const filterPanel = (
     <div className="flex flex-col gap-6">
@@ -115,17 +136,38 @@ export function PackagesClient() {
         <Label className="mb-2 block text-xs font-semibold tracking-wide text-muted-foreground uppercase">
           Budget (per person)
         </Label>
-        <Select value={maxBudget} onValueChange={(v) => setMaxBudget(v ?? "any")}>
-          <SelectTrigger className="w-full">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="any">Any budget</SelectItem>
-            <SelectItem value="10000">Under ₹10,000</SelectItem>
-            <SelectItem value="25000">Under ₹25,000</SelectItem>
-            <SelectItem value="50000">Under ₹50,000</SelectItem>
-          </SelectContent>
-        </Select>
+        <div className="flex items-center gap-2">
+          <Input
+            type="number"
+            min={0}
+            value={minBudget}
+            onChange={(e) => setMinBudget(e.target.value)}
+            placeholder="Min"
+            className="h-10"
+          />
+          <span className="text-xs text-muted-foreground">to</span>
+          <Input
+            type="number"
+            min={0}
+            value={maxBudget}
+            onChange={(e) => setMaxBudget(e.target.value)}
+            placeholder="Max"
+            className="h-10"
+          />
+        </div>
+      </div>
+
+      <div>
+        <Label htmlFor="filter-date" className="mb-2 block text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+          Available from
+        </Label>
+        <Input
+          id="filter-date"
+          type="date"
+          value={afterDate}
+          onChange={(e) => setAfterDate(e.target.value)}
+          className="h-10"
+        />
       </div>
 
       <div>
@@ -158,8 +200,16 @@ export function PackagesClient() {
       />
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
+        <div className="flex items-center gap-3">
           <p className="text-sm text-muted-foreground">{filtered.length} trips match your filters</p>
+          {hasActiveFilters && (
+            <button
+              onClick={clearFilters}
+              className="text-xs font-semibold text-brand-blue-dark underline hover:text-navy"
+            >
+              Clear all
+            </button>
+          )}
         </div>
         <div className="flex gap-2">
           <Input

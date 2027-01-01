@@ -46,7 +46,7 @@ export default async function PackageDetailPage({
   const similarTrips = (similar.length ? similar : similarFallback).slice(0, 4);
   const relatedReviews = reviews.slice(0, 3);
 
-  const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(pkg.destinationName)}&t=&z=8&ie=UTF8&iwloc=&output=embed`;
+  const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(pkg.mapQuery ?? pkg.destinationName)}&t=&z=10&ie=UTF8&iwloc=&output=embed`;
 
   return (
     <div className="pb-20 sm:pb-0">

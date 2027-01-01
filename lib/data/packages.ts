@@ -28,6 +28,8 @@ export type TravelPackage = {
   title: string;
   destinationSlug: string;
   destinationName: string;
+  /** More specific place name for the map embed on the package detail page — falls back to destinationName. */
+  mapQuery?: string;
   region: Region;
   /** Primary city this departure is organised from (shown on cards and used as a search filter). */
   departureCity: string;
@@ -55,6 +57,7 @@ export const packages: TravelPackage[] = [
     title: "Spiti Valley Circuit",
     destinationSlug: "himachal-pradesh",
     destinationName: "Himachal Pradesh",
+    mapQuery: "Kaza, Spiti Valley, Himachal Pradesh",
     region: "india",
     departureCity: "Delhi",
     nights: 6,
@@ -93,6 +96,7 @@ export const packages: TravelPackage[] = [
     title: "Munnar & Alleppey Backwaters",
     destinationSlug: "kerala",
     destinationName: "Kerala",
+    mapQuery: "Munnar, Kerala",
     region: "india",
     departureCity: "Kochi",
     nights: 4,
@@ -128,6 +132,7 @@ export const packages: TravelPackage[] = [
     title: "Srinagar, Gulmarg & Pahalgam",
     destinationSlug: "jammu-and-kashmir",
     destinationName: "Jammu & Kashmir",
+    mapQuery: "Srinagar, Jammu and Kashmir",
     region: "india",
     departureCity: "Delhi",
     nights: 5,
@@ -162,6 +167,7 @@ export const packages: TravelPackage[] = [
     title: "Vaishno Devi & Amritsar Darshan Yatra",
     destinationSlug: "jammu-and-kashmir",
     destinationName: "Jammu & Kashmir",
+    mapQuery: "Katra, Jammu and Kashmir",
     region: "india",
     departureCity: "Delhi",
     nights: 4,
@@ -196,6 +202,7 @@ export const packages: TravelPackage[] = [
     title: "Rishikesh Rafting Weekend",
     destinationSlug: "uttarakhand",
     destinationName: "Uttarakhand",
+    mapQuery: "Rishikesh, Uttarakhand",
     region: "india",
     departureCity: "Delhi",
     nights: 2,
@@ -228,6 +235,7 @@ export const packages: TravelPackage[] = [
     title: "Shillong, Cherrapunji & Dawki",
     destinationSlug: "meghalaya",
     destinationName: "Meghalaya",
+    mapQuery: "Cherrapunji, Meghalaya",
     region: "india",
     departureCity: "Guwahati",
     nights: 5,
@@ -262,6 +270,7 @@ export const packages: TravelPackage[] = [
     title: "North Goa Beach Weekend",
     destinationSlug: "goa",
     destinationName: "Goa",
+    mapQuery: "Baga Beach, North Goa",
     region: "india",
     departureCity: "Mumbai",
     nights: 2,
@@ -294,6 +303,7 @@ export const packages: TravelPackage[] = [
     title: "Bangkok & Phuket Explorer",
     destinationSlug: "thailand",
     destinationName: "Thailand",
+    mapQuery: "Bangkok, Thailand",
     region: "international",
     departureCity: "Delhi",
     nights: 6,
@@ -331,6 +341,7 @@ export const packages: TravelPackage[] = [
     title: "Hanoi & Halong Bay Cruise",
     destinationSlug: "vietnam",
     destinationName: "Vietnam",
+    mapQuery: "Halong Bay, Vietnam",
     region: "international",
     departureCity: "Delhi",
     nights: 5,
@@ -365,6 +376,7 @@ export const packages: TravelPackage[] = [
     title: "Bali Honeymoon Special",
     destinationSlug: "indonesia",
     destinationName: "Bali, Indonesia",
+    mapQuery: "Ubud, Bali, Indonesia",
     region: "international",
     departureCity: "Mumbai",
     nights: 5,
@@ -401,6 +413,7 @@ export const packages: TravelPackage[] = [
     title: "Kathmandu & Pokhara",
     destinationSlug: "nepal",
     destinationName: "Nepal",
+    mapQuery: "Pokhara, Nepal",
     region: "international",
     departureCity: "Delhi",
     nights: 4,
