@@ -1,0 +1,44 @@
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import type { Destination } from "@/lib/data/destinations";
+import { getPackagesByDestination } from "@/lib/data/packages";
+import { formatPrice } from "@/lib/utils";
+
+export function DestinationCard({ destination }: { destination: Destination }) {
+  const packageCount = getPackagesByDestination(destination.slug).length;
+
+  return (
+    <Link
+      href={`/destinations/${destination.slug}`}
+      className="group relative block aspect-[4/5] w-full overflow-hidden rounded-2xl"
+    >
+      <Image
+        src={destination.image}
+        alt={destination.name}
+        fill
+        sizes="(min-width: 1024px) 260px, (min-width: 640px) 40vw, 80vw"
+        className="object-cover transition-transform duration-500 group-hover:scale-110"
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+      {packageCount > 0 && (
+        <span className="absolute top-3 right-3 rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
+          {packageCount} {packageCount === 1 ? "package" : "packages"}
+        </span>
+      )}
+      <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2 p-4">
+        <div>
+          <p className="font-heading text-base font-semibold text-white">
+            {destination.name}
+          </p>
+          <p className="text-xs text-white/70">{destination.country}</p>
+          <p className="text-xs text-white/80">From {formatPrice(destination.startingPrice)}</p>
+        </div>
+        <span className="inline-flex w-fit items-center gap-1 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-navy transition-colors group-hover:bg-brand-orange group-hover:text-white">
+          Explore Destination
+          <ArrowUpRight className="size-3.5" />
+        </span>
+      </div>
+    </Link>
+  );
+}

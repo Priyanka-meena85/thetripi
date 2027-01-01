@@ -1,0 +1,51 @@
+import type { Metadata } from "next";
+import { format, parseISO } from "date-fns";
+import { TripCalendar } from "@/components/calendar/trip-calendar";
+import { SectionHeading } from "@/components/shared/section-heading";
+import { DepartureCard } from "@/components/shared/departure-card";
+import { upcomingDepartures } from "@/lib/data/trips";
+
+export const metadata: Metadata = {
+  title: "Upcoming Group Trips & Departure Calendar | TheTripi",
+  description: "Browse every scheduled group departure on a calendar or as a list, and book your seat before it fills up.",
+};
+
+function groupByMonth() {
+  const map = new Map<string, typeof upcomingDepartures>();
+  for (const dep of upcomingDepartures) {
+    const key = format(parseISO(dep.date), "MMMM yyyy");
+    if (!map.has(key)) map.set(key, []);
+    map.get(key)!.push(dep);
+  }
+  return map;
+}
+
+export default function UpcomingTripsPage() {
+  const monthMap = groupByMonth();
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <SectionHeading
+        eyebrow="Plan ahead"
+        title="Upcoming Group Trips"
+        description="Pick a highlighted date on the calendar to see what's departing, or scroll the full list below."
+        className="mb-8"
+      />
+
+      <TripCalendar />
+
+      <div className="mt-14 flex flex-col gap-10">
+        {Array.from(monthMap.entries()).map(([month, deps]) => (
+          <div key={month}>
+            <h2 className="mb-4 font-heading text-xl font-bold text-navy">{month}</h2>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {deps.map((dep) => (
+                <DepartureCard key={dep.id} departure={dep} />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
