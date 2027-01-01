@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { getAllQuotations } from "@/lib/db/quotations";
+import { getQuotationsPage } from "@/lib/db/quotations";
 import { QUOTATION_STATUSES, QUOTATION_STATUS_META, type QuotationStatus } from "@/lib/sales";
+import { AdminPagination } from "@/components/admin/pagination";
+import { parsePage } from "@/lib/pagination";
 import { formatDate, formatPrice, cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -9,11 +11,15 @@ export const dynamic = "force-dynamic";
 export default async function QuotationsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; page?: string }>;
 }) {
-  const { status } = await searchParams;
+  const { status, page: pageParam } = await searchParams;
   const activeStatus = QUOTATION_STATUSES.includes(status as QuotationStatus) ? (status as QuotationStatus) : undefined;
-  const quotations = await getAllQuotations(activeStatus ? { status: activeStatus } : undefined);
+  const page = parsePage(pageParam);
+  const { items: quotations, total, pageCount } = await getQuotationsPage(
+    activeStatus ? { status: activeStatus } : undefined,
+    page
+  );
 
   return (
     <div>
@@ -21,7 +27,7 @@ export default async function QuotationsPage({
         <div>
           <h1 className="font-heading text-2xl font-bold text-navy">Quotations</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {quotations.length} quotation{quotations.length === 1 ? "" : "s"}
+            {total} quotation{total === 1 ? "" : "s"}
           </p>
         </div>
         <Link
@@ -97,6 +103,7 @@ export default async function QuotationsPage({
             ))}
           </tbody>
         </table>
+        <AdminPagination basePath="/admin/quotations" page={page} pageCount={pageCount} searchParams={{ status: activeStatus }} />
       </div>
     </div>
   );

@@ -1,23 +1,26 @@
 import Link from "next/link";
-import { prisma } from "@/lib/db";
+import { getPaymentsPage } from "@/lib/db/payments";
+import { AdminPagination } from "@/components/admin/pagination";
+import { parsePage } from "@/lib/pagination";
 import { formatDate, formatPrice } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-export default async function PaymentsPage() {
-  const payments = await prisma.payment.findMany({
-    orderBy: { createdAt: "desc" },
-    include: { booking: { select: { id: true, bookingNumber: true, customer: { select: { name: true } } } }, recordedBy: { select: { name: true } } },
-  });
-
-  const total = payments.filter((p) => p.status === "SUCCESS").reduce((sum, p) => sum + p.amount, 0);
+export default async function PaymentsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>;
+}) {
+  const { page: pageParam } = await searchParams;
+  const page = parsePage(pageParam);
+  const { items: payments, total, pageCount, totalReconciled } = await getPaymentsPage(page);
 
   return (
     <div>
       <div>
         <h1 className="font-heading text-2xl font-bold text-navy">Payments</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          {payments.length} payment{payments.length === 1 ? "" : "s"} · {formatPrice(total)} total reconciled
+          {total} payment{total === 1 ? "" : "s"} · {formatPrice(totalReconciled)} total reconciled
         </p>
       </div>
 
@@ -57,6 +60,7 @@ export default async function PaymentsPage() {
             ))}
           </tbody>
         </table>
+        <AdminPagination basePath="/admin/payments" page={page} pageCount={pageCount} />
       </div>
     </div>
   );

@@ -11,9 +11,9 @@ export const metadata: Metadata = {
 export default async function AdminLoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; error?: string }>;
+  searchParams: Promise<{ next?: string; error?: string; retry?: string }>;
 }) {
-  const { next, error } = await searchParams;
+  const { next, error, retry } = await searchParams;
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-navy px-4">
@@ -21,7 +21,12 @@ export default async function AdminLoginPage({
         <h1 className="font-heading text-xl font-bold text-navy">TheTripi CRM</h1>
         <p className="mt-1 text-sm text-muted-foreground">Sign in to manage leads and content.</p>
 
-        {error && (
+        {error === "locked" && (
+          <p className="mt-4 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            Too many failed attempts. Try again in {retry ?? "15"} minute{retry === "1" ? "" : "s"}.
+          </p>
+        )}
+        {error === "1" && (
           <p className="mt-4 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
             Invalid email or password.
           </p>

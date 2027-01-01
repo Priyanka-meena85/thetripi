@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { getAllVendors } from "@/lib/db/vendors";
+import { getVendorsPage } from "@/lib/db/vendors";
 import { ExportCsvButton } from "@/components/admin/export-csv-button";
+import { AdminPagination } from "@/components/admin/pagination";
+import { parsePage } from "@/lib/pagination";
 import { formatDate, cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -9,11 +11,12 @@ export const dynamic = "force-dynamic";
 export default async function VendorsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ archived?: string; q?: string }>;
+  searchParams: Promise<{ archived?: string; q?: string; page?: string }>;
 }) {
-  const { archived, q } = await searchParams;
+  const { archived, q, page: pageParam } = await searchParams;
   const showArchived = archived === "1";
-  const vendors = await getAllVendors({ archived: showArchived, search: q });
+  const page = parsePage(pageParam);
+  const { items: vendors, total, pageCount } = await getVendorsPage({ archived: showArchived, search: q }, page);
 
   return (
     <div>
@@ -21,7 +24,7 @@ export default async function VendorsPage({
         <div>
           <h1 className="font-heading text-2xl font-bold text-navy">Vendors</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {vendors.length} vendor{vendors.length === 1 ? "" : "s"}
+            {total} vendor{total === 1 ? "" : "s"}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -116,6 +119,12 @@ export default async function VendorsPage({
             ))}
           </tbody>
         </table>
+        <AdminPagination
+          basePath="/admin/vendors"
+          page={page}
+          pageCount={pageCount}
+          searchParams={{ archived: showArchived ? "1" : undefined, q }}
+        />
       </div>
     </div>
   );

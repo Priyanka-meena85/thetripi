@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { getAllCustomers } from "@/lib/db/customers";
+import { getCustomersPage } from "@/lib/db/customers";
 import { ExportCsvButton } from "@/components/admin/export-csv-button";
+import { AdminPagination } from "@/components/admin/pagination";
+import { parsePage } from "@/lib/pagination";
 import { formatDate } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 
@@ -10,11 +12,12 @@ export const dynamic = "force-dynamic";
 export default async function CustomersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ archived?: string; q?: string }>;
+  searchParams: Promise<{ archived?: string; q?: string; page?: string }>;
 }) {
-  const { archived, q } = await searchParams;
+  const { archived, q, page: pageParam } = await searchParams;
   const showArchived = archived === "1";
-  const customers = await getAllCustomers({ archived: showArchived, search: q });
+  const page = parsePage(pageParam);
+  const { items: customers, total, pageCount } = await getCustomersPage({ archived: showArchived, search: q }, page);
 
   return (
     <div>
@@ -22,7 +25,7 @@ export default async function CustomersPage({
         <div>
           <h1 className="font-heading text-2xl font-bold text-navy">Customers</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {customers.length} customer{customers.length === 1 ? "" : "s"}
+            {total} customer{total === 1 ? "" : "s"}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -132,6 +135,12 @@ export default async function CustomersPage({
             })}
           </tbody>
         </table>
+        <AdminPagination
+          basePath="/admin/customers"
+          page={page}
+          pageCount={pageCount}
+          searchParams={{ archived: showArchived ? "1" : undefined, q }}
+        />
       </div>
     </div>
   );

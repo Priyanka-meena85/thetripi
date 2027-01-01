@@ -31,3 +31,29 @@ export function deriveLeadCategory(source: string): LeadCategory {
   if (source.startsWith("package-") || source.startsWith("book-now-")) return "PACKAGE";
   return "GENERAL";
 }
+
+const NAMED_SOURCES = ["flight-booking", "hotel-booking", "visa-assistance", "customize-trip"];
+
+/** DB-queryable equivalent of deriveLeadCategory, for filtering without loading every row. */
+export function leadCategoryWhere(category: LeadCategory) {
+  switch (category) {
+    case "FLIGHT":
+      return { source: "flight-booking" };
+    case "HOTEL":
+      return { source: "hotel-booking" };
+    case "VISA":
+      return { source: "visa-assistance" };
+    case "CUSTOM_HOLIDAY":
+      return { source: "customize-trip" };
+    case "PACKAGE":
+      return { OR: [{ source: { startsWith: "package-" } }, { source: { startsWith: "book-now-" } }] };
+    case "GENERAL":
+      return {
+        AND: [
+          { source: { notIn: NAMED_SOURCES } },
+          { NOT: { source: { startsWith: "package-" } } },
+          { NOT: { source: { startsWith: "book-now-" } } },
+        ],
+      };
+  }
+}

@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { getAllBookings } from "@/lib/db/bookings";
+import { getBookingsPage } from "@/lib/db/bookings";
 import { BOOKING_STATUSES, BOOKING_STATUS_META, BOOKING_TYPE_META, type BookingStatus, type BookingType } from "@/lib/sales";
 import { ExportCsvButton } from "@/components/admin/export-csv-button";
+import { AdminPagination } from "@/components/admin/pagination";
+import { parsePage } from "@/lib/pagination";
 import { formatDate, formatPrice, cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -10,11 +12,12 @@ export const dynamic = "force-dynamic";
 export default async function BookingsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string; q?: string }>;
+  searchParams: Promise<{ status?: string; q?: string; page?: string }>;
 }) {
-  const { status, q } = await searchParams;
+  const { status, q, page: pageParam } = await searchParams;
   const activeStatus = BOOKING_STATUSES.includes(status as BookingStatus) ? (status as BookingStatus) : undefined;
-  const bookings = await getAllBookings({ status: activeStatus, search: q });
+  const page = parsePage(pageParam);
+  const { items: bookings, total, pageCount } = await getBookingsPage({ status: activeStatus, search: q }, page);
 
   return (
     <div>
@@ -22,7 +25,7 @@ export default async function BookingsPage({
         <div>
           <h1 className="font-heading text-2xl font-bold text-navy">Bookings</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {bookings.length} booking{bookings.length === 1 ? "" : "s"}
+            {total} booking{total === 1 ? "" : "s"}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -135,6 +138,12 @@ export default async function BookingsPage({
             ))}
           </tbody>
         </table>
+        <AdminPagination
+          basePath="/admin/bookings"
+          page={page}
+          pageCount={pageCount}
+          searchParams={{ status: activeStatus, q }}
+        />
       </div>
     </div>
   );

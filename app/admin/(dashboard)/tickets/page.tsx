@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { getAllTickets } from "@/lib/db/tickets";
+import { getTicketsPage } from "@/lib/db/tickets";
 import { TICKET_STATUSES, TICKET_STATUS_META, TICKET_PRIORITY_META, type TicketStatus, type TicketPriority } from "@/lib/tickets";
+import { AdminPagination } from "@/components/admin/pagination";
+import { parsePage } from "@/lib/pagination";
 import { formatDate, cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -9,11 +11,12 @@ export const dynamic = "force-dynamic";
 export default async function TicketsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; page?: string }>;
 }) {
-  const { status } = await searchParams;
+  const { status, page: pageParam } = await searchParams;
   const activeStatus = TICKET_STATUSES.includes(status as TicketStatus) ? (status as TicketStatus) : undefined;
-  const tickets = await getAllTickets({ status: activeStatus });
+  const page = parsePage(pageParam);
+  const { items: tickets, total, pageCount } = await getTicketsPage({ status: activeStatus }, page);
 
   return (
     <div>
@@ -21,7 +24,7 @@ export default async function TicketsPage({
         <div>
           <h1 className="font-heading text-2xl font-bold text-navy">Support tickets</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {tickets.length} ticket{tickets.length === 1 ? "" : "s"}
+            {total} ticket{total === 1 ? "" : "s"}
           </p>
         </div>
         <Link
@@ -107,6 +110,7 @@ export default async function TicketsPage({
             ))}
           </tbody>
         </table>
+        <AdminPagination basePath="/admin/tickets" page={page} pageCount={pageCount} searchParams={{ status: activeStatus }} />
       </div>
     </div>
   );

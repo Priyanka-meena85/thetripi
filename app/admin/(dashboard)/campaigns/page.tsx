@@ -1,14 +1,22 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { getAllCampaigns } from "@/lib/db/campaigns";
+import { getCampaignsPage } from "@/lib/db/campaigns";
 import { deleteCampaign } from "@/lib/actions/campaigns";
 import { DeleteButton } from "@/components/admin/delete-button";
+import { AdminPagination } from "@/components/admin/pagination";
+import { parsePage } from "@/lib/pagination";
 import { formatDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-export default async function CampaignsPage() {
-  const campaigns = await getAllCampaigns();
+export default async function CampaignsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>;
+}) {
+  const { page: pageParam } = await searchParams;
+  const page = parsePage(pageParam);
+  const { items: campaigns, total, pageCount } = await getCampaignsPage(page);
 
   return (
     <div>
@@ -16,7 +24,7 @@ export default async function CampaignsPage() {
         <div>
           <h1 className="font-heading text-2xl font-bold text-navy">Campaigns</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {campaigns.length} campaign{campaigns.length === 1 ? "" : "s"}
+            {total} campaign{total === 1 ? "" : "s"}
           </p>
         </div>
         <Link
@@ -67,6 +75,7 @@ export default async function CampaignsPage() {
             ))}
           </tbody>
         </table>
+        <AdminPagination basePath="/admin/campaigns" page={page} pageCount={pageCount} />
       </div>
     </div>
   );

@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { getAllLeads, type LeadStatus } from "@/lib/db/leads";
+import { getLeadsPage, type LeadStatus } from "@/lib/db/leads";
 import { LEAD_STATUSES, LEAD_STATUS_META, LEAD_CATEGORIES, LEAD_CATEGORY_META, deriveLeadCategory, type LeadCategory } from "@/lib/leads";
 import { LeadStatusSelect } from "@/components/admin/lead-status-select";
 import { ExportCsvButton } from "@/components/admin/export-csv-button";
+import { AdminPagination } from "@/components/admin/pagination";
+import { parsePage } from "@/lib/pagination";
 import { formatDate } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 
@@ -12,23 +14,24 @@ export const dynamic = "force-dynamic";
 export default async function AdminLeadsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string; category?: string }>;
+  searchParams: Promise<{ status?: string; category?: string; page?: string }>;
 }) {
-  const { status, category } = await searchParams;
+  const { status, category, page: pageParam } = await searchParams;
   const activeStatus = LEAD_STATUSES.includes(status as LeadStatus) ? (status as LeadStatus) : undefined;
   const activeCategory = LEAD_CATEGORIES.includes(category as LeadCategory) ? (category as LeadCategory) : undefined;
+  const page = parsePage(pageParam);
 
-  const allLeads = await getAllLeads(activeStatus ? { status: activeStatus } : undefined);
-  const leads = activeCategory
-    ? allLeads.filter((lead) => deriveLeadCategory(lead.source) === activeCategory)
-    : allLeads;
+  const { items: leads, total, pageCount } = await getLeadsPage(
+    { status: activeStatus, category: activeCategory },
+    page
+  );
 
   return (
     <div>
       <div className="flex items-center justify-between">
         <div>
           <h1 className="font-heading text-2xl font-bold text-navy">Leads</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{leads.length} lead{leads.length === 1 ? "" : "s"}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{total} lead{total === 1 ? "" : "s"}</p>
         </div>
         <div className="flex items-center gap-2">
           <ExportCsvButton
@@ -145,6 +148,12 @@ export default async function AdminLeadsPage({
             ))}
           </tbody>
         </table>
+        <AdminPagination
+          basePath="/admin/leads"
+          page={page}
+          pageCount={pageCount}
+          searchParams={{ status: activeStatus, category: activeCategory }}
+        />
       </div>
     </div>
   );

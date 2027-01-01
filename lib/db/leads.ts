@@ -1,18 +1,41 @@
 import { prisma } from "@/lib/db";
-import type { LeadStatus } from "@/lib/leads";
+import { leadCategoryWhere, type LeadCategory, type LeadStatus } from "@/lib/leads";
+import { paginationArgs, pageCount, type PageResult } from "@/lib/pagination";
 
 export { LEAD_STATUSES } from "@/lib/leads";
 export type { LeadStatus } from "@/lib/leads";
 
+function leadsWhere(filter?: { status?: LeadStatus; assignedToId?: string; category?: LeadCategory }) {
+  return {
+    ...(filter?.status ? { status: filter.status } : {}),
+    ...(filter?.assignedToId ? { assignedToId: filter.assignedToId } : {}),
+    ...(filter?.category ? leadCategoryWhere(filter.category) : {}),
+  };
+}
+
 export async function getAllLeads(filter?: { status?: LeadStatus; assignedToId?: string }) {
   return prisma.lead.findMany({
-    where: {
-      ...(filter?.status ? { status: filter.status } : {}),
-      ...(filter?.assignedToId ? { assignedToId: filter.assignedToId } : {}),
-    },
+    where: leadsWhere(filter),
     orderBy: { createdAt: "desc" },
     include: { assignedTo: { select: { id: true, name: true } } },
   });
+}
+
+export async function getLeadsPage(
+  filter: { status?: LeadStatus; assignedToId?: string; category?: LeadCategory } | undefined,
+  page: number
+): Promise<PageResult<Awaited<ReturnType<typeof getAllLeads>>[number]>> {
+  const where = leadsWhere(filter);
+  const [items, total] = await Promise.all([
+    prisma.lead.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      include: { assignedTo: { select: { id: true, name: true } } },
+      ...paginationArgs(page),
+    }),
+    prisma.lead.count({ where }),
+  ]);
+  return { items, total, page, pageSize: paginationArgs(page).take, pageCount: pageCount(total) };
 }
 
 export async function getLeadById(id: string) {

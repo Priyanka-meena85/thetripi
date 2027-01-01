@@ -3,7 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ADMIN_SESSION_COOKIE, createSessionToken, type Role } from "@/lib/auth";
-import { verifyCredentials } from "@/lib/db/users";
+import { attemptLogin } from "@/lib/db/users";
 import { logActivity } from "@/lib/db/activity";
 import { getSession } from "@/lib/session";
 
@@ -12,10 +12,14 @@ export async function loginAction(formData: FormData) {
   const password = String(formData.get("password") ?? "");
   const next = String(formData.get("next") ?? "/admin");
 
-  const user = await verifyCredentials(email, password);
-  if (!user) {
+  const result = await attemptLogin(email, password);
+  if (!result.ok) {
+    if (result.reason === "locked") {
+      redirect(`/admin/login?error=locked&retry=${result.retryAfterMinutes}&next=${encodeURIComponent(next)}`);
+    }
     redirect(`/admin/login?error=1&next=${encodeURIComponent(next)}`);
   }
+  const user = result.user;
 
   const token = await createSessionToken({
     userId: user.id,

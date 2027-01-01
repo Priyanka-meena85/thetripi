@@ -1,23 +1,45 @@
 import { prisma } from "@/lib/db";
 import type { BookingStatus } from "@/lib/sales";
+import { paginationArgs, pageCount, type PageResult } from "@/lib/pagination";
+
+function bookingsWhere(filter?: { status?: BookingStatus; search?: string }) {
+  return {
+    ...(filter?.status ? { status: filter.status } : {}),
+    ...(filter?.search
+      ? {
+          OR: [
+            { bookingNumber: { contains: filter.search } },
+            { packageTitle: { contains: filter.search } },
+            { customer: { name: { contains: filter.search } } },
+          ],
+        }
+      : {}),
+  };
+}
 
 export async function getAllBookings(filter?: { status?: BookingStatus; search?: string }) {
   return prisma.booking.findMany({
-    where: {
-      ...(filter?.status ? { status: filter.status } : {}),
-      ...(filter?.search
-        ? {
-            OR: [
-              { bookingNumber: { contains: filter.search } },
-              { packageTitle: { contains: filter.search } },
-              { customer: { name: { contains: filter.search } } },
-            ],
-          }
-        : {}),
-    },
+    where: bookingsWhere(filter),
     orderBy: { createdAt: "desc" },
     include: { customer: { select: { id: true, name: true, phone: true } }, assignedTo: { select: { id: true, name: true } } },
   });
+}
+
+export async function getBookingsPage(
+  filter: { status?: BookingStatus; search?: string } | undefined,
+  page: number
+): Promise<PageResult<Awaited<ReturnType<typeof getAllBookings>>[number]>> {
+  const where = bookingsWhere(filter);
+  const [items, total] = await Promise.all([
+    prisma.booking.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      include: { customer: { select: { id: true, name: true, phone: true } }, assignedTo: { select: { id: true, name: true } } },
+      ...paginationArgs(page),
+    }),
+    prisma.booking.count({ where }),
+  ]);
+  return { items, total, page, pageSize: paginationArgs(page).take, pageCount: pageCount(total) };
 }
 
 export async function getBookingById(id: string) {
