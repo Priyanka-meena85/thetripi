@@ -2,7 +2,9 @@ import { HeroSection } from "@/components/home/hero-section";
 import { TripCategories } from "@/components/home/trip-categories";
 import { UpcomingTripsSection } from "@/components/home/upcoming-trips-section";
 import { BestSellers } from "@/components/home/best-sellers";
-import { IndiaDestinations } from "@/components/home/india-destinations";
+import { IndiaJourneysBento } from "@/components/home/india-journeys-bento";
+import { TripPreviews, type TripPreview } from "@/components/home/trip-previews";
+import { VibeWithUs } from "@/components/home/vibe-with-us";
 import { InternationalDestinations } from "@/components/home/international-destinations";
 import { BudgetWeekendTrips } from "@/components/home/budget-weekend-trips";
 import { SpecialOffers } from "@/components/home/special-offers";
@@ -24,14 +26,20 @@ export const dynamic = "force-dynamic";
 export default async function HomePage() {
   const packages = await getAllPackages();
   const departures = buildDepartures(packages);
+  // Trip previews: one per package with a departure coming up. Clips attach here once the client sends them.
+  const previews: TripPreview[] = packages
+    .filter((p) => p.startDates.length > 0)
+    .slice(0, 7)
+    .map((p) => ({ slug: p.slug, title: p.title, place: p.destinationName, image: p.image }));
 
   return (
     <div className="home-bands">
       <HeroSection departures={departures} />
       <TripCategories />
       <UpcomingTripsSection departures={departures} />
+      <TripPreviews items={previews} />
       <BestSellers />
-      <IndiaDestinations />
+      <IndiaJourneysBento />
       <InternationalDestinations />
       <BudgetWeekendTrips />
       <SpecialOffers />
@@ -41,6 +49,7 @@ export default async function HomePage() {
       <HowItWorks />
       <VisaAssistanceSection />
       <ReviewsSection />
+      <VibeWithUs />
       <GalleryMedia />
       <FaqSection />
       <BlogsSection />
