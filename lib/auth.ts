@@ -3,6 +3,10 @@ import { SignJWT, jwtVerify } from "jose";
 export const ADMIN_SESSION_COOKIE = "thetripi_admin_session";
 
 export type Role = "OWNER" | "STAFF";
+export const ROLES = ["OWNER", "STAFF"] as const;
+
+/** Admin sessions last one working day; the cookie uses the same lifetime. */
+export const SESSION_HOURS = 12;
 
 export type SessionPayload = {
   userId: string;
@@ -12,7 +16,9 @@ export type SessionPayload = {
 
 function getSecretKey() {
   const secret = process.env.AUTH_SECRET;
-  if (!secret) throw new Error("AUTH_SECRET is not set");
+  if (!secret || secret.length < 32) {
+    throw new Error("AUTH_SECRET must be set to at least 32 characters (openssl rand -base64 32).");
+  }
   return new TextEncoder().encode(secret);
 }
 
@@ -20,7 +26,7 @@ export async function createSessionToken(payload: SessionPayload) {
   return new SignJWT({ ...payload })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
-    .setExpirationTime("7d")
+    .setExpirationTime(`${SESSION_HOURS}h`)
     .sign(getSecretKey());
 }
 

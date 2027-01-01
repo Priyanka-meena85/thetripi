@@ -10,8 +10,10 @@ import { formatSequence, yearPrefix } from "@/lib/numbering";
 import { sendEmail } from "@/lib/integrations/email";
 import { sendWhatsAppMessage } from "@/lib/integrations/whatsapp";
 import { createPaymentLink } from "@/lib/integrations/payments-gateway";
-import type { BookingStatus, BookingType, PaymentMethod } from "@/lib/sales";
+import type { BookingStatus, BookingType } from "@/lib/sales";
 import { parseForm, requiredText, optionalText, positiveNumber } from "@/lib/validation";
+import { BOOKING_STATUSES, BOOKING_TYPES, PAYMENT_METHODS } from "@/lib/sales";
+import { oneOf, escapeHtml } from "@/lib/validation";
 
 function revalidateBookingPaths(id?: string) {
   revalidatePath("/admin");
@@ -95,7 +97,7 @@ export async function createBooking(formData: FormData) {
     customerId: data.customerId,
     packageSlug: data.packageSlug ?? null,
     packageTitle: data.packageTitle,
-    type: (data.type as BookingType) || "PACKAGE",
+    type: oneOf(BOOKING_TYPES, data.type, "Type", "PACKAGE"),
     referenceNumber: data.referenceNumber ?? null,
     travelers: data.travelers,
     departureDate: data.departureDate ? new Date(data.departureDate) : null,
@@ -111,6 +113,7 @@ export async function createBooking(formData: FormData) {
 
 export async function changeBookingStatus(id: string, status: BookingStatus) {
   await requireStaff();
+  status = oneOf(BOOKING_STATUSES, status, "Status");
   const session = await getSession();
   const booking = await prisma.booking.update({
     where: { id },
@@ -129,7 +132,7 @@ export async function changeBookingStatus(id: string, status: BookingStatus) {
       await sendEmail({
         to: booking.customer.email,
         subject: `Your booking ${booking.bookingNumber} is confirmed`,
-        html: `<p>Hi ${booking.customer.name}, your booking for ${booking.packageTitle} is confirmed.</p>`,
+        html: `<p>Hi ${escapeHtml(booking.customer.name)}, your booking for ${escapeHtml(booking.packageTitle)} is confirmed.</p>`,
         customerId: booking.customerId,
       });
     }
@@ -165,7 +168,7 @@ export async function recordPayment(id: string, formData: FormData) {
   await requireStaff();
   const session = await getSession();
   const { amount } = parseForm(recordPaymentSchema, formData);
-  const method = String(formData.get("method") ?? "CASH") as PaymentMethod;
+  const method = oneOf(PAYMENT_METHODS, formData.get("method"), "Payment method", "CASH");
   const reference = String(formData.get("reference") ?? "").trim();
   const note = String(formData.get("note") ?? "").trim();
 

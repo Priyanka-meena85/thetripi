@@ -18,6 +18,7 @@ import {
   AccordionContent,
 } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
+import { jsonLd } from "@/lib/json-ld";
 
 export const dynamic = "force-dynamic";
 
@@ -72,7 +73,7 @@ export default async function PackageDetailPage({
     <div className="pb-20 sm:pb-0">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(productJsonLd) }}
       />
       <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
         <div className="grid grid-cols-4 gap-2 overflow-hidden rounded-2xl sm:grid-cols-4 sm:grid-rows-2">

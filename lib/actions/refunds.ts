@@ -7,6 +7,7 @@ import { logActivity } from "@/lib/db/activity";
 import { getSession, requireOwner, requireStaff } from "@/lib/session";
 import { sendEmail } from "@/lib/integrations/email";
 import { parseForm, requiredText, optionalText, positiveNumber } from "@/lib/validation";
+import { escapeHtml } from "@/lib/validation";
 
 function revalidateRefundPaths(bookingId?: string) {
   revalidatePath("/admin");
@@ -27,6 +28,16 @@ export async function requestRefund(bookingId: string, formData: FormData) {
 
   const booking = await prisma.booking.findUnique({ where: { id: bookingId } });
   if (!booking) throw new Error("Booking not found.");
+
+  // A refund can't exceed what was paid, minus refunds already requested or granted.
+  const committed = await prisma.refund.aggregate({
+    where: { bookingId, status: { in: ["REQUESTED", "APPROVED", "PROCESSED"] } },
+    _sum: { amount: true },
+  });
+  const refundable = booking.amountPaid - (committed._sum.amount ?? 0);
+  if (amount > refundable) {
+    throw new Error(`Refund can't exceed ₹${Math.max(refundable, 0).toLocaleString("en-IN")} (amount paid minus open refunds).`);
+  }
 
   await prisma.refund.create({
     data: {
@@ -49,7 +60,7 @@ export async function requestRefund(bookingId: string, formData: FormData) {
     await sendEmail({
       to: owner.email,
       subject: `Refund requested for ${booking.bookingNumber}`,
-      html: `<p>${session?.name ?? "A teammate"} requested a refund of ₹${amount.toLocaleString("en-IN")} for ${reason}.</p>`,
+      html: `<p>${escapeHtml(session?.name ?? "A teammate")} requested a refund of ₹${amount.toLocaleString("en-IN")} for ${escapeHtml(reason)}.</p>`,
       customerId: booking.customerId,
     });
   }

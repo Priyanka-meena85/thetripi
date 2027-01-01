@@ -6,8 +6,9 @@ import { prisma } from "@/lib/db";
 import { createUser, countOwners } from "@/lib/db/users";
 import { logActivity } from "@/lib/db/activity";
 import { requireOwner, requireStaff } from "@/lib/session";
-import type { Role } from "@/lib/auth";
 import { parseForm, requiredText, optionalText, optionalPhoneField, emailField } from "@/lib/validation";
+import { ROLES } from "@/lib/auth";
+import { oneOf } from "@/lib/validation";
 
 const inviteStaffSchema = z.object({
   name: requiredText("Name"),
@@ -27,7 +28,7 @@ export async function inviteStaff(formData: FormData) {
   const name = data.name;
   const email = data.email;
   const password = data.password;
-  const role = (data.role as Role) || "STAFF";
+  const role = oneOf(ROLES, data.role, "Role", "STAFF");
   const phone = data.phone ?? null;
   const department = data.department ?? null;
 
@@ -49,7 +50,7 @@ export async function changeUserRole(id: string, formData: FormData) {
   const owner = await requireOwner();
   if (!owner) throw new Error("Only the owner can manage staff accounts.");
 
-  const role = (String(formData.get("role") ?? "STAFF").trim() as Role) || "STAFF";
+  const role = oneOf(ROLES, formData.get("role"), "Role", "STAFF");
   const target = await prisma.user.findUnique({ where: { id } });
   if (!target) throw new Error("User not found.");
 

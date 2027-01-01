@@ -65,3 +65,29 @@ export const positiveNumber = (label: string) =>
 
 export const nonNegativeNumber = (label: string) =>
   z.coerce.number({ message: `${label} must be a number` }).min(0, `${label} cannot be negative`);
+
+/**
+ * Narrow an untrusted value (form field or server-action argument) to one of a fixed set.
+ * Server-action arguments are client-controlled even when TypeScript types them as a union.
+ */
+export function oneOf<const T extends readonly string[]>(
+  allowed: T,
+  value: unknown,
+  label: string,
+  fallback?: T[number]
+): T[number] {
+  const v = typeof value === "string" ? value.trim() : value;
+  if ((v === "" || v === undefined || v === null) && fallback !== undefined) return fallback;
+  if (typeof v === "string" && (allowed as readonly string[]).includes(v)) return v as T[number];
+  throw new Error(`${label} must be one of: ${allowed.join(", ")}`);
+}
+
+/** Escape text before putting it into email HTML. */
+export function escapeHtml(value: unknown): string {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}

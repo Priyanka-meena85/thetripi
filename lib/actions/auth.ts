@@ -2,7 +2,8 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { ADMIN_SESSION_COOKIE, createSessionToken, type Role } from "@/lib/auth";
+import { ADMIN_SESSION_COOKIE, SESSION_HOURS, createSessionToken, type Role } from "@/lib/auth";
+import { assertWithinRateLimit } from "@/lib/rate-limit";
 import { attemptLogin } from "@/lib/db/users";
 import { logActivity } from "@/lib/db/activity";
 import { getSession } from "@/lib/session";
@@ -12,6 +13,14 @@ export async function loginAction(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   const next = safeAdminPath(formData.get("next"));
+
+  // Per-IP throttle in front of the per-account lockout, so one address can't
+  // run through guesses (or keep the owner locked out) at full speed.
+  try {
+    await assertWithinRateLimit("login", 10, 15 * 60 * 1000);
+  } catch {
+    redirect(`/admin/login?error=throttled&next=${encodeURIComponent(next)}`);
+  }
 
   const result = await attemptLogin(email, password);
   if (!result.ok) {
@@ -33,7 +42,7 @@ export async function loginAction(formData: FormData) {
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: 60 * 60 * 24 * 7,
+    maxAge: 60 * 60 * SESSION_HOURS,
   });
 
   await logActivity({ userId: user.id, action: "auth.login", detail: `${user.name} signed in` });

@@ -4,6 +4,7 @@ import type { Role } from "@/lib/auth";
 import type { User } from "@prisma/client";
 
 const MAX_LOGIN_ATTEMPTS = 5;
+const DUMMY_HASH = bcrypt.hashSync("timing-equaliser-not-a-password", 10);
 const LOCKOUT_MINUTES = 15;
 
 export type LoginAttemptResult =
@@ -14,8 +15,9 @@ export type LoginAttemptResult =
 export async function attemptLogin(email: string, password: string): Promise<LoginAttemptResult> {
   const user = await prisma.user.findUnique({ where: { email: email.trim().toLowerCase() } });
   if (!user) {
-    // still hash to keep response timing similar whether or not the account exists
-    await bcrypt.compare(password, "$2a$10$invalidinvalidinvalidinvalidinvalidinvalidinvalidinv");
+    // Compare against a real (valid-format) hash so unknown emails take as long as known ones.
+    // bcrypt returns instantly for malformed hashes, which would reveal which emails exist.
+    await bcrypt.compare(password, DUMMY_HASH);
     return { ok: false, reason: "invalid" };
   }
 
@@ -29,10 +31,19 @@ export async function attemptLogin(email: string, password: string): Promise<Log
 
   const valid = await bcrypt.compare(password, user.passwordHash);
   if (!valid) {
-    const failedLoginCount = user.failedLoginCount + 1;
-    const lockedUntil = failedLoginCount >= MAX_LOGIN_ATTEMPTS ? new Date(Date.now() + LOCKOUT_MINUTES * 60_000) : null;
-    await prisma.user.update({ where: { id: user.id }, data: { failedLoginCount, lockedUntil } });
-    if (lockedUntil) return { ok: false, reason: "locked", retryAfterMinutes: LOCKOUT_MINUTES };
+    // Atomic increment: parallel wrong guesses can't all read the same old count.
+    const { failedLoginCount } = await prisma.user.update({
+      where: { id: user.id },
+      data: { failedLoginCount: { increment: 1 } },
+      select: { failedLoginCount: true },
+    });
+    if (failedLoginCount >= MAX_LOGIN_ATTEMPTS) {
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { lockedUntil: new Date(Date.now() + LOCKOUT_MINUTES * 60_000), failedLoginCount: 0 },
+      });
+      return { ok: false, reason: "locked", retryAfterMinutes: LOCKOUT_MINUTES };
+    }
     return { ok: false, reason: "invalid" };
   }
 

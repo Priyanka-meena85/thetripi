@@ -7,8 +7,10 @@ import { prisma } from "@/lib/db";
 import { logActivity } from "@/lib/db/activity";
 import { getSession, requireStaff } from "@/lib/session";
 import { formatSequence, yearPrefix } from "@/lib/numbering";
-import type { TicketStatus, TicketPriority } from "@/lib/tickets";
+import type { TicketStatus } from "@/lib/tickets";
 import { parseForm, requiredText, optionalText } from "@/lib/validation";
+import { TICKET_PRIORITIES, TICKET_STATUSES } from "@/lib/tickets";
+import { oneOf } from "@/lib/validation";
 
 function revalidateTicketPaths(id?: string) {
   revalidatePath("/admin");
@@ -30,7 +32,7 @@ export async function createTicket(formData: FormData) {
   const subject = data.subject;
   const description = data.description;
   const customerId = data.customerId ?? null;
-  const priority = (data.priority as TicketPriority) || "NORMAL";
+  const priority = oneOf(TICKET_PRIORITIES, data.priority, "Priority", "NORMAL");
 
   const count = await prisma.supportTicket.count({ where: { ticketNumber: { startsWith: yearPrefix("TKT") } } });
   const ticketNumber = formatSequence("TKT", count + 1);
@@ -51,6 +53,7 @@ export async function createTicket(formData: FormData) {
 
 export async function changeTicketStatus(id: string, status: TicketStatus) {
   await requireStaff();
+  status = oneOf(TICKET_STATUSES, status, "Status");
   const session = await getSession();
   const ticket = await prisma.supportTicket.update({ where: { id }, data: { status } });
 
