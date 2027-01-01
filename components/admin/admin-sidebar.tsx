@@ -23,6 +23,7 @@ import {
   BarChart3,
   LogOut,
   ExternalLink,
+  Send,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { logoutAction } from "@/lib/actions/auth";
@@ -46,74 +47,91 @@ const NAV = [
   { href: "/admin/reports", label: "Reports", icon: BarChart3, exact: false },
 ] as const;
 
+function NavLink({
+  href,
+  label,
+  icon: Icon,
+  active,
+}: {
+  href: string;
+  label: string;
+  icon: typeof LayoutDashboard;
+  active: boolean;
+}) {
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "group relative flex items-center gap-2.5 rounded-lg py-1.5 pr-3 pl-3.5 text-sm font-medium transition-colors",
+        active ? "bg-white/10 text-white" : "text-white/55 hover:bg-white/5 hover:text-white"
+      )}
+    >
+      <span
+        className={cn(
+          "absolute top-1/2 left-0 h-5 w-[3px] -translate-y-1/2 rounded-full bg-brand-orange transition-opacity",
+          active ? "opacity-100" : "opacity-0"
+        )}
+      />
+      <Icon className={cn("size-4 shrink-0", active ? "text-brand-blue" : "text-white/40 group-hover:text-white/70")} />
+      <span className="truncate">{label}</span>
+    </Link>
+  );
+}
+
 export function AdminSidebar({ name, role }: { name: string; role: string }) {
   const pathname = usePathname();
+  const initial = name ? name.charAt(0).toUpperCase() : "?";
 
   return (
-    <aside className="flex h-screen w-60 shrink-0 flex-col border-r border-border bg-white">
-      <div className="flex h-16 items-center border-b border-border px-5">
-        <span className="font-heading text-lg font-bold text-navy">TheTripi</span>
-        <span className="ml-1.5 rounded-full bg-brand-orange/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-brand-orange uppercase">
+    <aside className="relative flex h-screen w-64 shrink-0 flex-col overflow-hidden bg-gradient-to-b from-navy via-navy to-[#0a1930]">
+      <div
+        className="pointer-events-none absolute -top-24 -right-20 size-64 rounded-full bg-brand-blue/20 blur-3xl"
+        aria-hidden
+      />
+      <div
+        className="pointer-events-none absolute bottom-0 -left-16 size-56 rounded-full bg-brand-orange/10 blur-3xl"
+        aria-hidden
+      />
+
+      <div className="relative flex h-14 shrink-0 items-center gap-2.5 border-b border-white/10 px-5">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-blue to-brand-blue-dark shadow-sm">
+          <Send className="size-4 -translate-y-px rotate-45 text-white" />
+        </span>
+        <span className="font-heading text-lg leading-none font-bold">
+          <span className="text-white">the</span>
+          <span className="text-brand-blue">tripi</span>
+        </span>
+        <span className="ml-auto rounded-full bg-brand-orange/15 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-brand-orange uppercase">
           Admin
         </span>
       </div>
 
-      <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-3">
-        {NAV.map(({ href, label, icon: Icon, exact }) => {
-          const active = exact ? pathname === href : pathname.startsWith(href);
-          return (
-            <Link
-              key={href}
-              href={href}
-              className={cn(
-                "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                active ? "bg-brand-blue/10 text-navy" : "text-foreground/70 hover:bg-muted hover:text-navy"
-              )}
-            >
-              <Icon className="size-4" />
-              {label}
-            </Link>
-          );
-        })}
+      <nav className="relative flex flex-1 flex-col gap-px overflow-y-auto px-3 py-3">
+        {NAV.map(({ href, label, icon, exact }) => (
+          <NavLink key={href} href={href} label={label} icon={icon} active={exact ? pathname === href : pathname.startsWith(href)} />
+        ))}
         {role === "OWNER" && (
-          <Link
-            href="/admin/staff"
-            className={cn(
-              "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-              pathname.startsWith("/admin/staff")
-                ? "bg-brand-blue/10 text-navy"
-                : "text-foreground/70 hover:bg-muted hover:text-navy"
-            )}
-          >
-            <UserCog className="size-4" />
-            Staff
-          </Link>
+          <NavLink href="/admin/staff" label="Staff" icon={UserCog} active={pathname.startsWith("/admin/staff")} />
         )}
         {role === "OWNER" && (
-          <Link
-            href="/admin/settings"
-            className={cn(
-              "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-              pathname.startsWith("/admin/settings")
-                ? "bg-brand-blue/10 text-navy"
-                : "text-foreground/70 hover:bg-muted hover:text-navy"
-            )}
-          >
-            <Settings className="size-4" />
-            Settings
-          </Link>
+          <NavLink href="/admin/settings" label="Settings" icon={Settings} active={pathname.startsWith("/admin/settings")} />
         )}
       </nav>
 
-      <div className="flex flex-col gap-1 border-t border-border p-3">
-        <div className="px-3 py-2">
-          <p className="truncate text-sm font-medium text-foreground">{name}</p>
-          <p className="text-xs text-muted-foreground">{role === "OWNER" ? "Owner" : "Staff"}</p>
+      <div className="relative flex flex-col gap-1 border-t border-white/10 p-3">
+        <div className="flex items-center gap-2.5 px-2 py-1.5">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-orange to-brand-orange-dark text-xs font-bold text-white">
+            {initial}
+          </span>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium text-white">{name}</p>
+            <p className="text-xs text-white/50">{role === "OWNER" ? "Owner" : "Staff"}</p>
+          </div>
         </div>
         <Link
           href="/"
           target="_blank"
-          className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-foreground/70 transition-colors hover:bg-muted hover:text-navy"
+          className="flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-sm font-medium text-white/55 transition-colors hover:bg-white/5 hover:text-white"
         >
           <ExternalLink className="size-4" />
           View site
@@ -121,7 +139,7 @@ export function AdminSidebar({ name, role }: { name: string; role: string }) {
         <form action={logoutAction}>
           <button
             type="submit"
-            className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-foreground/70 transition-colors hover:bg-muted hover:text-destructive"
+            className="flex w-full items-center gap-2.5 rounded-lg px-3 py-1.5 text-sm font-medium text-white/55 transition-colors hover:bg-white/5 hover:text-rose-300"
           >
             <LogOut className="size-4" />
             Log out

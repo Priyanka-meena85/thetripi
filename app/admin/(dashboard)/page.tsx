@@ -71,12 +71,14 @@ export default async function AdminDashboardPage() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 className="font-heading text-2xl font-bold text-navy">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-navy via-navy to-navy-light px-6 py-7 shadow-sm">
+        <div className="pointer-events-none absolute -top-10 -right-10 size-48 rounded-full bg-brand-blue/20 blur-3xl" aria-hidden />
+        <div className="pointer-events-none absolute -bottom-16 left-1/3 size-40 rounded-full bg-brand-orange/10 blur-3xl" aria-hidden />
+        <div className="relative">
+          <h1 className="font-heading text-2xl font-bold text-white">
             Welcome back{session ? `, ${session.name.split(" ")[0]}` : ""}
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">Here&apos;s how your leads and content are doing.</p>
+          <p className="mt-1 text-sm text-white/70">Here&apos;s how your leads and content are doing.</p>
         </div>
       </div>
 

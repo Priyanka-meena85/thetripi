@@ -16,7 +16,7 @@ export function KpiCard({
   trend?: { value: number; label: string };
 }) {
   return (
-    <div className="rounded-2xl border border-border bg-white p-5 shadow-sm">
+    <div className="rounded-2xl border border-border bg-white p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
       <div className="flex items-center justify-between">
         <p className="text-sm font-medium text-muted-foreground">{label}</p>
         <span className={cn("flex size-9 items-center justify-center rounded-xl", iconClassName)}>
