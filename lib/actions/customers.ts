@@ -120,6 +120,34 @@ export async function assignCustomer(id: string, assignedToId: string | null) {
   revalidateCustomerPaths(id);
 }
 
+const preferencesSchema = z.object({
+  budgetNotes: optionalText(),
+  dietaryNotes: optionalText(),
+  travelStyleNotes: optionalText(),
+});
+
+export async function updateCustomerPreferences(id: string, formData: FormData) {
+  const session = await getSession();
+  const data = parseForm(preferencesSchema, formData);
+
+  const customer = await prisma.customer.update({
+    where: { id },
+    data: {
+      budgetNotes: data.budgetNotes ?? null,
+      dietaryNotes: data.dietaryNotes ?? null,
+      travelStyleNotes: data.travelStyleNotes ?? null,
+    },
+  });
+
+  await logActivity({
+    userId: session?.userId,
+    action: "customer.preferences_updated",
+    detail: `${session?.name ?? "Someone"} updated trip preferences for ${customer.name}`,
+  });
+
+  revalidateCustomerPaths(id);
+}
+
 export async function addCustomerNote(id: string, formData: FormData) {
   const session = await getSession();
   const text = String(formData.get("text") ?? "").trim();

@@ -78,17 +78,20 @@ model Campaign {
 }
 
 model Customer {
-  id           String   @id @default(cuid())
-  name         String
-  phone        String   @unique
-  email        String?
-  address      String?
-  tags         String   @default("[]") // JSON-encoded string[]
-  isArchived   Boolean  @default(false)
-  assignedToId String?
-  assignedTo   User?    @relation("AssignedCustomers", fields: [assignedToId], references: [id], onDelete: SetNull)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id               String   @id @default(cuid())
+  name             String
+  phone            String   @unique
+  email            String?
+  address          String?
+  tags             String   @default("[]") // JSON-encoded string[]
+  budgetNotes      String?
+  dietaryNotes     String?
+  travelStyleNotes String?
+  isArchived       Boolean  @default(false)
+  assignedToId     String?
+  assignedTo       User?    @relation("AssignedCustomers", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
   leads             Lead[]
   notes             CustomerNote[]

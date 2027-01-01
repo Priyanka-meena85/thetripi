@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { createQuotation } from "@/lib/actions/quotations";
-import { getAllCustomers } from "@/lib/db/customers";
+import { getAllCustomers, getCustomerById } from "@/lib/db/customers";
 import { QuotationItemsEditor } from "@/components/admin/quotation-items-editor";
+import { CustomerSelect } from "@/components/admin/customer-select";
+import { FlightRateLookup } from "@/components/admin/flight-rate-lookup";
+import { Info } from "lucide-react";
 import { BOOKING_TYPES, BOOKING_TYPE_META } from "@/lib/sales";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,6 +18,10 @@ export default async function NewQuotationPage({
 }) {
   const { customerId, leadId } = await searchParams;
   const customers = await getAllCustomers();
+  const selectedCustomer = customerId ? await getCustomerById(customerId) : null;
+  const hasPreferences =
+    selectedCustomer &&
+    (selectedCustomer.budgetNotes || selectedCustomer.dietaryNotes || selectedCustomer.travelStyleNotes);
 
   return (
     <div>
@@ -26,22 +33,7 @@ export default async function NewQuotationPage({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="customerId">Customer</Label>
-            <select
-              id="customerId"
-              name="customerId"
-              defaultValue={customerId ?? ""}
-              required
-              className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-            >
-              <option value="" disabled>
-                Select a customer…
-              </option>
-              {customers.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name} · {c.phone}
-                </option>
-              ))}
-            </select>
+            <CustomerSelect customers={customers} defaultValue={customerId} />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="type">Type</Label>
@@ -60,10 +52,24 @@ export default async function NewQuotationPage({
           </div>
         </div>
 
+        {hasPreferences && (
+          <div className="flex items-start gap-2 rounded-xl border border-brand-blue/30 bg-brand-blue/5 p-3 text-sm">
+            <Info className="mt-0.5 size-4 shrink-0 text-brand-blue-dark" />
+            <div className="flex flex-col gap-0.5 text-foreground/80">
+              <p className="font-medium text-navy">Trip preferences for {selectedCustomer!.name}</p>
+              {selectedCustomer!.budgetNotes && <p>Budget: {selectedCustomer!.budgetNotes}</p>}
+              {selectedCustomer!.dietaryNotes && <p>Dietary: {selectedCustomer!.dietaryNotes}</p>}
+              {selectedCustomer!.travelStyleNotes && <p>Travel style: {selectedCustomer!.travelStyleNotes}</p>}
+            </div>
+          </div>
+        )}
+
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="packageSlug">Package slug (optional)</Label>
           <Input id="packageSlug" name="packageSlug" placeholder="e.g. spiti-valley-circuit" />
         </div>
+
+        <FlightRateLookup />
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="title">Title</Label>

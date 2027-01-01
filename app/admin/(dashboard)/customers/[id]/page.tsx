@@ -3,9 +3,17 @@ import Link from "next/link";
 import { Phone, Mail, MapPin, Archive, ArchiveRestore, MessageSquare } from "lucide-react";
 import { getCustomerById } from "@/lib/db/customers";
 import { getAllUsers } from "@/lib/db/users";
-import { archiveCustomer, restoreCustomer, addCustomerNote, assignCustomer } from "@/lib/actions/customers";
+import {
+  archiveCustomer,
+  restoreCustomer,
+  addCustomerNote,
+  assignCustomer,
+  updateCustomerPreferences,
+} from "@/lib/actions/customers";
 import { AssignSelect } from "@/components/admin/assign-select";
 import { ActionButton } from "@/components/admin/action-button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { BOOKING_STATUS_META, type BookingStatus } from "@/lib/sales";
@@ -21,6 +29,7 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
 
   const tags = JSON.parse(customer.tags) as string[];
   const addCustomerNoteWithId = addCustomerNote.bind(null, id);
+  const updatePreferencesWithId = updateCustomerPreferences.bind(null, id);
 
   return (
     <div>
@@ -74,6 +83,46 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
                 ))}
               </div>
             )}
+          </div>
+
+          <div className="rounded-2xl border border-border bg-white p-5 shadow-sm">
+            <h2 className="font-heading text-base font-semibold text-navy">Trip preferences</h2>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Shown to whoever builds this customer&rsquo;s next quotation.
+            </p>
+            <form action={updatePreferencesWithId} className="mt-3 flex flex-col gap-3">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="budgetNotes" className="text-xs">Budget</Label>
+                <Input
+                  id="budgetNotes"
+                  name="budgetNotes"
+                  defaultValue={customer.budgetNotes ?? ""}
+                  placeholder="e.g. ₹40-50k per person, flexible on dates"
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="dietaryNotes" className="text-xs">Dietary</Label>
+                <Input
+                  id="dietaryNotes"
+                  name="dietaryNotes"
+                  defaultValue={customer.dietaryNotes ?? ""}
+                  placeholder="e.g. Jain food only, one member vegan"
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="travelStyleNotes" className="text-xs">Travel style</Label>
+                <Textarea
+                  id="travelStyleNotes"
+                  name="travelStyleNotes"
+                  rows={2}
+                  defaultValue={customer.travelStyleNotes ?? ""}
+                  placeholder="e.g. Prefers slow-paced trips, likes boutique stays over resorts"
+                />
+              </div>
+              <Button type="submit" size="sm" className="w-fit bg-navy text-white hover:bg-navy-light">
+                Save preferences
+              </Button>
+            </form>
           </div>
 
           <div className="rounded-2xl border border-border bg-white p-5 shadow-sm">

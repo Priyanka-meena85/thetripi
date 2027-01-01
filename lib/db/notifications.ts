@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/db";
 
 export async function getNotifications() {
-  const [pendingRefunds, unassignedNewLeads, openTickets] = await Promise.all([
+  const [pendingRefunds, unassignedNewLeads, openTickets, overdueFollowUps] = await Promise.all([
     prisma.refund.findMany({
       where: { status: "REQUESTED" },
       orderBy: { createdAt: "desc" },
@@ -16,6 +16,14 @@ export async function getNotifications() {
     prisma.supportTicket.findMany({
       where: { status: { in: ["OPEN", "IN_PROGRESS"] } },
       orderBy: { createdAt: "desc" },
+      take: 5,
+    }),
+    prisma.lead.findMany({
+      where: {
+        status: { in: ["NEW", "CONTACTED"] },
+        followUpDate: { lt: new Date() },
+      },
+      orderBy: { followUpDate: "asc" },
       take: 5,
     }),
   ]);
@@ -35,6 +43,11 @@ export async function getNotifications() {
       id: `ticket-${t.id}`,
       label: `Open ticket: ${t.subject}`,
       href: `/admin/tickets/${t.id}`,
+    })),
+    ...overdueFollowUps.map((l) => ({
+      id: `followup-${l.id}`,
+      label: `Follow-up overdue: ${l.name}`,
+      href: `/admin/leads/${l.id}`,
     })),
   ];
 
