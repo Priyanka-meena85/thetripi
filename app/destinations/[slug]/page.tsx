@@ -7,6 +7,7 @@ import { getPackagesByDestination } from "@/lib/data/packages";
 import { faqs } from "@/lib/data/faqs";
 import { TripCard } from "@/components/shared/trip-card";
 import { SectionHeading } from "@/components/shared/section-heading";
+import { ScrollReveal } from "@/components/shared/scroll-reveal";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 
@@ -71,25 +72,27 @@ export default async function DestinationPage({
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="grid gap-8 lg:grid-cols-[1fr_280px]">
           <div>
-            <h2 className="font-heading text-xl font-bold text-navy">Overview</h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
-              {destination.overview}
-            </p>
+            <ScrollReveal>
+              <h2 className="font-heading text-xl font-bold text-navy">Overview</h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
+                {destination.overview}
+              </p>
+            </ScrollReveal>
 
             {packages.length > 0 && (
-              <div className="mt-10">
+              <ScrollReveal className="mt-10">
                 <SectionHeading title={`Packages for ${destination.name}`} className="mb-5" />
                 <div className="grid gap-4 sm:grid-cols-2">
                   {packages.map((pkg) => (
                     <TripCard key={pkg.slug} pkg={pkg} />
                   ))}
                 </div>
-              </div>
+              </ScrollReveal>
             )}
 
-            <div className="mt-10">
+            <ScrollReveal className="mt-10">
               <SectionHeading title="Frequently asked questions" className="mb-4" />
-              <Accordion className="divide-y divide-border rounded-2xl bg-white px-5 ring-1 ring-foreground/10">
+              <Accordion className="divide-y divide-border rounded-2xl bg-white px-5 shadow-sm ring-1 ring-foreground/10">
                 {faqs.slice(0, 4).map((faq, i) => (
                   <AccordionItem key={faq.question} value={`d-faq-${i}`}>
                     <AccordionTrigger>{faq.question}</AccordionTrigger>
@@ -97,10 +100,10 @@ export default async function DestinationPage({
                   </AccordionItem>
                 ))}
               </Accordion>
-            </div>
+            </ScrollReveal>
           </div>
 
-          <aside className="h-fit rounded-2xl bg-white p-5 ring-1 ring-foreground/10 lg:sticky lg:top-24">
+          <aside className="h-fit rounded-2xl bg-white p-5 shadow-sm ring-1 ring-foreground/10 lg:sticky lg:top-24">
             <div className="flex items-center gap-2 text-sm font-semibold text-navy">
               <CalendarRange className="size-4" /> Best time to visit
             </div>

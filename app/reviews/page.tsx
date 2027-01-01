@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { Star, PlayCircle, BadgeCheck } from "lucide-react";
-import { SectionHeading } from "@/components/shared/section-heading";
+import { Star } from "lucide-react";
+import { PageBanner } from "@/components/shared/page-banner";
+import { ReviewGrid } from "@/components/shared/review-grid";
 import { reviews, aggregateRating } from "@/lib/data/reviews";
 
 export const metadata: Metadata = {
@@ -10,50 +11,29 @@ export const metadata: Metadata = {
 
 export default function ReviewsPage() {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-        <SectionHeading eyebrow="Real travellers" title="Reviews" />
-        <div className="flex items-center gap-2 rounded-xl bg-white px-4 py-2 ring-1 ring-foreground/10">
-          <Star className="size-5 fill-brand-orange text-brand-orange" />
-          <span className="font-heading text-lg font-bold text-navy">{aggregateRating.average}</span>
+    <div>
+      <PageBanner
+        eyebrow="Real travellers"
+        title="Reviews"
+        description="Honest, unedited feedback from people who've actually travelled with us."
+      />
+
+      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="mb-10 flex flex-wrap items-center justify-center gap-3 rounded-2xl bg-white px-6 py-4 shadow-sm ring-1 ring-foreground/10 sm:justify-between">
+          <div className="flex items-center gap-2">
+            <div className="flex">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Star key={i} className="size-5 fill-brand-orange text-brand-orange" />
+              ))}
+            </div>
+            <span className="font-heading text-lg font-bold text-navy">{aggregateRating.average}</span>
+          </div>
           <span className="text-sm text-muted-foreground">
-            ({aggregateRating.count.toLocaleString("en-IN")} on {aggregateRating.source})
+            Based on {aggregateRating.count.toLocaleString("en-IN")} reviews on {aggregateRating.source}
           </span>
         </div>
-      </div>
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {reviews.map((review) => (
-          <div key={review.id} className="flex flex-col gap-3 rounded-2xl bg-white p-5 ring-1 ring-foreground/10">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <span className="flex size-9 items-center justify-center rounded-full bg-brand-blue/20 font-heading text-sm font-bold text-brand-blue-dark">
-                  {review.name.charAt(0)}
-                </span>
-                <div>
-                  <p className="text-sm font-semibold text-navy">{review.name}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {review.destination} &middot; {review.tripDate}
-                  </p>
-                </div>
-              </div>
-              {review.isVideo && <PlayCircle className="size-5 text-brand-orange" />}
-            </div>
-            <div className="flex items-center justify-between">
-              <div className="flex gap-0.5">
-                {Array.from({ length: review.rating }).map((_, i) => (
-                  <Star key={i} className="size-3.5 fill-brand-orange text-brand-orange" />
-                ))}
-              </div>
-              {review.verified && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
-                  <BadgeCheck className="size-3.5" />
-                  Verified booking
-                </span>
-              )}
-            </div>
-            <p className="text-sm text-foreground/80">&ldquo;{review.text}&rdquo;</p>
-          </div>
-        ))}
+
+        <ReviewGrid reviews={reviews} />
       </div>
     </div>
   );

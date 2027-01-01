@@ -9,6 +9,7 @@ import { formatDate, formatPrice } from "@/lib/utils";
 import { RatingBadge } from "@/components/shared/rating-badge";
 import { EnquiryForm } from "@/components/shared/enquiry-form";
 import { TripCarousel } from "@/components/shared/trip-carousel";
+import { ScrollReveal } from "@/components/shared/scroll-reveal";
 import {
   Accordion,
   AccordionItem,
@@ -77,9 +78,9 @@ export default async function PackageDetailPage({
           </div>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-base">{pkg.overview}</p>
 
-          <div className="mt-8">
+          <ScrollReveal className="mt-8">
             <h2 className="font-heading text-lg font-bold text-navy">Day-wise itinerary</h2>
-            <Accordion className="mt-3 divide-y divide-border rounded-2xl bg-white px-5 ring-1 ring-foreground/10">
+            <Accordion className="mt-3 divide-y divide-border rounded-2xl bg-white px-5 shadow-sm ring-1 ring-foreground/10">
               {pkg.itinerary.map((day) => (
                 <AccordionItem key={day.day} value={`day-${day.day}`}>
                   <AccordionTrigger>
@@ -89,9 +90,9 @@ export default async function PackageDetailPage({
                 </AccordionItem>
               ))}
             </Accordion>
-          </div>
+          </ScrollReveal>
 
-          <div className="mt-8 grid gap-6 sm:grid-cols-2">
+          <ScrollReveal className="mt-8 grid gap-6 sm:grid-cols-2">
             <div>
               <h3 className="font-heading text-base font-semibold text-navy">Inclusions</h3>
               <ul className="mt-2 flex flex-col gap-1.5">
@@ -112,28 +113,28 @@ export default async function PackageDetailPage({
                 ))}
               </ul>
             </div>
-          </div>
+          </ScrollReveal>
 
-          <div className="mt-8">
+          <ScrollReveal className="mt-8">
             <h3 className="font-heading text-base font-semibold text-navy">Where you&rsquo;ll be</h3>
             <div className="mt-2 aspect-[16/7] w-full overflow-hidden rounded-2xl ring-1 ring-foreground/10">
               <iframe src={mapSrc} className="h-full w-full border-0" loading="lazy" title={`Map of ${pkg.destinationName}`} />
             </div>
-          </div>
+          </ScrollReveal>
 
           {relatedReviews.length > 0 && (
-            <div className="mt-8">
+            <ScrollReveal className="mt-8">
               <h3 className="font-heading text-base font-semibold text-navy">Traveller reviews</h3>
               <div className="mt-3 grid gap-3 sm:grid-cols-3">
                 {relatedReviews.map((review) => (
-                  <div key={review.id} className="rounded-xl bg-white p-4 text-sm ring-1 ring-foreground/10">
+                  <div key={review.id} className="rounded-xl bg-white p-4 text-sm shadow-sm ring-1 ring-foreground/10 transition-shadow hover:shadow-md">
                     <p className="font-semibold text-navy">{review.name}</p>
                     <RatingBadge rating={review.rating} className="mt-1" />
                     <p className="mt-2 line-clamp-3 text-muted-foreground">&ldquo;{review.text}&rdquo;</p>
                   </div>
                 ))}
               </div>
-            </div>
+            </ScrollReveal>
           )}
         </div>
 

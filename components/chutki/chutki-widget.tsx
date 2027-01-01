@@ -18,7 +18,7 @@ export function TripsyWidget() {
 
   return (
     <>
-      <div className="fixed bottom-20 left-4 z-40 flex flex-col items-start gap-2 sm:bottom-6 sm:left-6">
+      <div className="fixed bottom-24 left-3 z-40 flex flex-col items-start gap-2 sm:bottom-6 sm:left-6">
         <AnimatePresence>
           {teaserVisible && !teaserDismissed && !wizardOpen && (
             <motion.div
@@ -48,7 +48,7 @@ export function TripsyWidget() {
           whileHover={{ scale: 1.08 }}
           whileTap={{ scale: 0.95 }}
           aria-label="Plan a trip with Tripsy"
-          className="relative block origin-bottom-left scale-[0.8] sm:scale-100"
+          className="relative block origin-bottom-left scale-[0.68] sm:scale-100"
         >
           <span className="absolute inset-0 animate-ping rounded-full bg-brand-blue/40" />
           <TripsyAvatar size="lg" className="relative" />

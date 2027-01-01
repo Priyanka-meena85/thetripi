@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { SectionHeading } from "@/components/shared/section-heading";
+import { ArrowRight } from "lucide-react";
+import { PageBanner } from "@/components/shared/page-banner";
+import { BlogGrid } from "@/components/shared/blog-grid";
 import { blogs } from "@/lib/data/blogs";
-import { formatDate } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Travel Guides & Blogs | TheTripi",
@@ -11,36 +12,44 @@ export const metadata: Metadata = {
 };
 
 export default function BlogsPage() {
+  const [featured, ...rest] = blogs;
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <SectionHeading eyebrow="Travel guides" title="Blogs" className="mb-10" />
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {blogs.map((blog) => (
+    <div>
+      <PageBanner
+        eyebrow="Travel guides"
+        title="Blogs & Inspiration"
+        description="Destination guides, packing lists and trip-planning advice from travellers who've actually been there."
+      />
+
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        {featured && (
           <Link
-            key={blog.slug}
-            href={`/blogs/${blog.slug}`}
-            className="group flex flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-foreground/10 transition-shadow hover:shadow-lg"
+            href={`/blogs/${featured.slug}`}
+            className="group mb-10 flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-foreground/10 transition-shadow hover:shadow-xl sm:flex-row"
           >
-            <div className="relative aspect-[16/10] w-full overflow-hidden">
-              <Image src={blog.image} alt={blog.title} fill className="object-cover transition-transform duration-500 group-hover:scale-105" />
+            <div className="relative aspect-[16/10] w-full overflow-hidden sm:aspect-auto sm:w-1/2">
+              <Image
+                src={featured.image}
+                alt={featured.title}
+                fill
+                className="object-cover transition-transform duration-500 group-hover:scale-105"
+              />
             </div>
-            <div className="flex flex-1 flex-col gap-2 p-4">
-              <div className="flex flex-wrap gap-1.5">
-                {blog.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-full bg-brand-blue/15 px-2 py-0.5 text-[11px] font-medium text-brand-blue-dark"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-              <p className="text-xs text-muted-foreground">{formatDate(blog.date)} · {blog.readTime}</p>
-              <h2 className="font-heading text-base font-semibold text-navy leading-snug">{blog.title}</h2>
-              <p className="line-clamp-2 text-sm text-muted-foreground">{blog.excerpt}</p>
+            <div className="flex flex-1 flex-col justify-center gap-3 p-6 sm:p-8">
+              <span className="w-fit rounded-full bg-brand-orange/15 px-3 py-1 text-xs font-semibold text-brand-orange">
+                Featured
+              </span>
+              <h2 className="font-heading text-xl font-bold text-navy sm:text-2xl">{featured.title}</h2>
+              <p className="text-sm text-muted-foreground sm:text-base">{featured.excerpt}</p>
+              <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-navy transition-colors group-hover:text-brand-orange">
+                Read the guide <ArrowRight className="size-4" />
+              </span>
             </div>
           </Link>
-        ))}
+        )}
+
+        <BlogGrid blogs={rest} />
       </div>
     </div>
   );
