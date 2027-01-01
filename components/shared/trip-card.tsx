@@ -18,6 +18,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { EnquiryForm } from "@/components/shared/enquiry-form";
+import { TiltCard } from "@/components/shared/tilt-card";
 
 const badgeStyles: Record<string, string> = {
   "Best Seller": "bg-brand-orange text-white",
@@ -38,30 +39,32 @@ export function TripCard({
   return (
     <div
       className={cn(
-        "group flex h-full flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-foreground/10 transition-shadow hover:shadow-xl hover:shadow-navy/10",
+        "group flex h-full flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-foreground/10 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-navy/10",
         className
       )}
     >
-      <Link href={`/packages/${pkg.slug}`} className="relative aspect-[4/3] w-full overflow-hidden">
-        <Image
-          src={pkg.image}
-          alt={pkg.title}
-          fill
-          sizes="(min-width: 1024px) 320px, (min-width: 640px) 45vw, 90vw"
-          className="object-cover transition-transform duration-500 group-hover:scale-105"
-        />
-        {pkg.badge && (
-          <Badge className={cn("absolute top-3 left-3 border-0", badgeStyles[pkg.badge])}>
-            {pkg.badge}
-          </Badge>
-        )}
-        {pkg.seatsLeft !== undefined && pkg.seatsLeft <= 5 && (
-          <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
-            <Users className="size-3" />
-            {pkg.seatsLeft} seats left
-          </span>
-        )}
-      </Link>
+      <TiltCard className="aspect-[4/3] w-full overflow-hidden">
+        <Link href={`/packages/${pkg.slug}`} className="absolute inset-0">
+          <Image
+            src={pkg.image}
+            alt={pkg.title}
+            fill
+            sizes="(min-width: 1024px) 320px, (min-width: 640px) 45vw, 90vw"
+            className="object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+          {pkg.badge && (
+            <Badge className={cn("absolute top-3 left-3 border-0", badgeStyles[pkg.badge])}>
+              {pkg.badge}
+            </Badge>
+          )}
+          {pkg.seatsLeft !== undefined && pkg.seatsLeft <= 5 && (
+            <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
+              <Users className="size-3" />
+              {pkg.seatsLeft} seats left
+            </span>
+          )}
+        </Link>
+      </TiltCard>
       <div className="flex flex-1 flex-col gap-2 p-4">
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <span className="flex items-center gap-1">
@@ -105,8 +108,8 @@ export function TripCard({
             <span className="text-xs text-muted-foreground"> /person</span>
           </div>
           <div className="flex gap-2">
-            <Link href={`/packages/${pkg.slug}`} className="flex-1">
-              <Button variant="outline" size="sm" className="w-full">
+            <Link href={`/packages/${pkg.slug}`} className="min-w-0 flex-1">
+              <Button variant="outline" size="sm" className="w-full truncate">
                 View Details
               </Button>
             </Link>
@@ -115,7 +118,7 @@ export function TripCard({
                 render={
                   <Button
                     size="sm"
-                    className="flex-1 bg-brand-orange text-white hover:bg-brand-orange-dark"
+                    className="min-w-0 flex-1 shrink truncate bg-brand-orange text-white hover:bg-brand-orange-dark"
                   />
                 }
               >

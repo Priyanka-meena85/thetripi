@@ -3,6 +3,7 @@ import Link from "next/link";
 import { MapPin, Mail, Phone, ShieldAlert } from "lucide-react";
 import { SITE, FOOTER_LINKS } from "@/lib/constants";
 import { NewsletterSignup } from "@/components/layout/newsletter-signup";
+import { InstagramIcon, FacebookIcon, YoutubeIcon } from "@/components/shared/social-icons";
 
 export function SiteFooter() {
   return (
@@ -27,14 +28,26 @@ export function SiteFooter() {
             />
             <p className="mt-3 max-w-xs text-sm text-white/70">{SITE.description}</p>
             <div className="mt-4 flex items-center gap-2">
-              <a href={SITE.instagram} className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium hover:bg-white/20">
-                Instagram
+              <a
+                href={SITE.instagram}
+                aria-label="Instagram"
+                className="flex size-9 items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-white/20"
+              >
+                <InstagramIcon className="size-4" />
               </a>
-              <a href={SITE.facebook} className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium hover:bg-white/20">
-                Facebook
+              <a
+                href={SITE.facebook}
+                aria-label="Facebook"
+                className="flex size-9 items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-white/20"
+              >
+                <FacebookIcon className="size-4" />
               </a>
-              <a href={SITE.youtube} className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium hover:bg-white/20">
-                YouTube
+              <a
+                href={SITE.youtube}
+                aria-label="YouTube"
+                className="flex size-9 items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-white/20"
+              >
+                <YoutubeIcon className="size-4" />
               </a>
             </div>
           </div>

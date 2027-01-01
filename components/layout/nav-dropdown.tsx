@@ -6,10 +6,12 @@ import { cn } from "@/lib/utils";
 
 export function NavDropdown({
   label,
+  navLabel,
   href,
   items,
 }: {
   label: string;
+  navLabel?: string;
   href: string;
   items: ReadonlyArray<{ label: string; href: string }>;
 }) {
@@ -17,9 +19,9 @@ export function NavDropdown({
     <div className="group/nav relative">
       <Link
         href={href}
-        className="flex items-center gap-1 text-sm font-medium text-foreground/80 transition-colors hover:text-navy"
+        className="flex items-center gap-1 text-sm font-medium whitespace-nowrap text-foreground/80 transition-colors hover:text-navy"
       >
-        {label}
+        {navLabel ?? label}
         <ChevronDown className="size-3.5 transition-transform group-hover/nav:rotate-180" />
       </Link>
       <div

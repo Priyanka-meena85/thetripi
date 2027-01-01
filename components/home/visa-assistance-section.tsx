@@ -37,8 +37,8 @@ export function VisaAssistanceSection() {
           </div>
           <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl">
             <Image
-              src="https://picsum.photos/seed/visa-assist/900/700"
-              alt="Passport and travel documents"
+              src="https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/12-06-05-innsbruck-by-ralfr-164.jpg/1920px-12-06-05-innsbruck-by-ralfr-164.jpg"
+              alt="Airport departure terminal"
               fill
               className="object-cover"
             />

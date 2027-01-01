@@ -66,12 +66,12 @@ export const packages: TravelPackage[] = [
     seatsLeft: 4,
     categories: ["group", "trek"],
     badge: "Best Seller",
-    image: "https://picsum.photos/seed/spiti-hero/1200/800",
+    image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Chandratal_1.JPG/1920px-Chandratal_1.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     gallery: [
-      "https://picsum.photos/seed/spiti-1/900/600",
-      "https://picsum.photos/seed/spiti-2/900/600",
-      "https://picsum.photos/seed/spiti-3/900/600",
-      "https://picsum.photos/seed/spiti-4/900/600",
+      "https://upload.wikimedia.org/wikipedia/commons/4/4a/Chandratal_lake_of_Spiti_valley.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Key_Monastery%2C_Spiti_07.jpg/1920px-Key_Monastery%2C_Spiti_07.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Pin_Valley_Spiti_Himachal_Jun18_D72_7092.jpg/1920px-Pin_Valley_Spiti_Himachal_Jun18_D72_7092.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Chandratal_1.JPG/1920px-Chandratal_1.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     ],
     startDates: ["2027-01-09", "2027-01-23", "2027-02-06", "2027-02-20"],
     overview:
@@ -104,11 +104,11 @@ export const packages: TravelPackage[] = [
     seatsLeft: 8,
     categories: ["honeymoon", "family"],
     badge: "Best Seller",
-    image: "https://picsum.photos/seed/munnar-hero/1200/800",
+    image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Sunset_in_Munnar_tea_garden.jpg/1920px-Sunset_in_Munnar_tea_garden.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     gallery: [
-      "https://picsum.photos/seed/munnar-1/900/600",
-      "https://picsum.photos/seed/munnar-2/900/600",
-      "https://picsum.photos/seed/munnar-3/900/600",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Alleppey_Backwaters_%2815865969507%29.jpg/1920px-Alleppey_Backwaters_%2815865969507%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "https://upload.wikimedia.org/wikipedia/commons/9/93/Kerala_Backwaters_Sunset.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Kerala_backwaters%2C_Canal%2C_Palm_trees%2C_India.jpg/1920px-Kerala_backwaters%2C_Canal%2C_Palm_trees%2C_India.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     ],
     startDates: ["2027-01-12", "2027-01-26", "2027-02-09"],
     overview:
@@ -137,11 +137,11 @@ export const packages: TravelPackage[] = [
     reviewCount: 134,
     seatsLeft: 6,
     categories: ["honeymoon", "family", "group"],
-    image: "https://picsum.photos/seed/kashmir-hero/1200/800",
+    image: "https://upload.wikimedia.org/wikipedia/commons/8/82/Tourists_at_the_Gulmarg_Gondola_station_in_2013.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
     gallery: [
-      "https://picsum.photos/seed/kashmir-1/900/600",
-      "https://picsum.photos/seed/kashmir-2/900/600",
-      "https://picsum.photos/seed/kashmir-3/900/600",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Betaab_Valley%2C_Pehalgam%2C_Kashmir.jpg/1920px-Betaab_Valley%2C_Pehalgam%2C_Kashmir.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Empty_shikara_on_Dal_Lake%2C_Srinagar%2C_India_2013-08-23_%28flickr_9967093983%29.jpg/1920px-Empty_shikara_on_Dal_Lake%2C_Srinagar%2C_India_2013-08-23_%28flickr_9967093983%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Baisaran_Valley_Kashmir24102023.jpg/1920px-Baisaran_Valley_Kashmir24102023.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     ],
     startDates: ["2027-01-16", "2027-02-02", "2027-02-18"],
     overview:
@@ -173,10 +173,10 @@ export const packages: TravelPackage[] = [
     seatsLeft: 14,
     categories: ["religious", "group", "family"],
     badge: "Best Seller",
-    image: "https://picsum.photos/seed/vaishnodevi-hero/1200/800",
+    image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Mata_Vaishno_Devi_Mandir%2C_Katra.jpg/1920px-Mata_Vaishno_Devi_Mandir%2C_Katra.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     gallery: [
-      "https://picsum.photos/seed/vaishnodevi-1/900/600",
-      "https://picsum.photos/seed/amritsar-1/900/600",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Mata_Vaishno_Devi_Mandir%2C_Katra.jpg/1920px-Mata_Vaishno_Devi_Mandir%2C_Katra.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Hamandir_Sahib_%28Golden_Temple%29.jpg/1920px-Hamandir_Sahib_%28Golden_Temple%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     ],
     startDates: ["2027-01-13", "2027-01-29", "2027-02-14"],
     overview:
@@ -207,10 +207,10 @@ export const packages: TravelPackage[] = [
     seatsLeft: 12,
     categories: ["weekend", "group"],
     badge: "Limited Seats",
-    image: "https://picsum.photos/seed/rishikesh-hero/1200/800",
+    image: "https://upload.wikimedia.org/wikipedia/commons/e/e9/Rafting_in_rishikesh.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
     gallery: [
-      "https://picsum.photos/seed/rishikesh-1/900/600",
-      "https://picsum.photos/seed/rishikesh-2/900/600",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Laxman_Jhula_Bridge.jpg/1920px-Laxman_Jhula_Bridge.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/GANGA_AARTI_FF.jpg/1920px-GANGA_AARTI_FF.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     ],
     startDates: ["2027-01-10", "2027-01-17", "2027-01-24", "2027-01-31"],
     overview:
@@ -238,10 +238,10 @@ export const packages: TravelPackage[] = [
     seatsLeft: 5,
     categories: ["group", "trek"],
     badge: "New",
-    image: "https://picsum.photos/seed/meghalaya-hero/1200/800",
+    image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Living_root_bridges_of_Nongriat_village_in_East_Khasi_Hills_district%2C_Meghalaya_JEG7387.jpg/1920px-Living_root_bridges_of_Nongriat_village_in_East_Khasi_Hills_district%2C_Meghalaya_JEG7387.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     gallery: [
-      "https://picsum.photos/seed/meghalaya-1/900/600",
-      "https://picsum.photos/seed/meghalaya-2/900/600",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Waterfall_Gandrak_Tura_West_Garo_Oct24_A7CR_03814.jpg/1920px-Waterfall_Gandrak_Tura_West_Garo_Oct24_A7CR_03814.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Umngot_River_Waterfall_%E2%80%93_Panoramic_View.jpg/1920px-Umngot_River_Waterfall_%E2%80%93_Panoramic_View.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     ],
     startDates: ["2027-01-14", "2027-01-28"],
     overview:
@@ -273,10 +273,10 @@ export const packages: TravelPackage[] = [
     seatsLeft: 15,
     categories: ["weekend", "group"],
     badge: "Best Seller",
-    image: "https://picsum.photos/seed/goa-hero/1200/800",
+    image: "https://upload.wikimedia.org/wikipedia/commons/e/ed/Palolem_beach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
     gallery: [
-      "https://picsum.photos/seed/goa-1/900/600",
-      "https://picsum.photos/seed/goa-2/900/600",
+      "https://upload.wikimedia.org/wikipedia/commons/f/f8/Fort_Aguada_Goa.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Anjuna%2C_Goa%2C_India%2C_Sunset_on_the_beach_through_eyeglasses.jpg/1920px-Anjuna%2C_Goa%2C_India%2C_Sunset_on_the_beach_through_eyeglasses.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     ],
     startDates: ["2027-01-15", "2027-01-22", "2027-01-29", "2027-02-05"],
     overview:
@@ -305,11 +305,11 @@ export const packages: TravelPackage[] = [
     seatsLeft: 6,
     categories: ["group", "honeymoon"],
     badge: "Best Seller",
-    image: "https://picsum.photos/seed/bangkok-hero/1200/800",
+    image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Wat_Phra_Kaew_by_Ninara_TSP_edit_crop.jpg/1920px-Wat_Phra_Kaew_by_Ninara_TSP_edit_crop.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     gallery: [
-      "https://picsum.photos/seed/bangkok-1/900/600",
-      "https://picsum.photos/seed/phuket-1/900/600",
-      "https://picsum.photos/seed/phuket-2/900/600",
+      "https://upload.wikimedia.org/wikipedia/commons/3/3a/Bangkok_Temple_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Phuket_-_Kata_Beach_001.jpg/1920px-Phuket_-_Kata_Beach_001.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Krabi%2C_Limestone_landscape%2C_Thailand.jpg/1920px-Krabi%2C_Limestone_landscape%2C_Thailand.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     ],
     startDates: ["2027-01-18", "2027-02-01", "2027-02-15"],
     overview:
@@ -341,10 +341,10 @@ export const packages: TravelPackage[] = [
     seatsLeft: 4,
     categories: ["group", "honeymoon"],
     badge: "New",
-    image: "https://picsum.photos/seed/halong-hero/1200/800",
+    image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Asia_cruise_in_Halong_bay_Vietnam.JPG/1920px-Asia_cruise_in_Halong_bay_Vietnam.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     gallery: [
-      "https://picsum.photos/seed/halong-1/900/600",
-      "https://picsum.photos/seed/hanoi-1/900/600",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Tam_Coc%2C_Ninh_Binh_%2CVietnam.jpg/1920px-Tam_Coc%2C_Ninh_Binh_%2CVietnam.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Old_Quarter_street_scene%2C_Hanoi_%281%29_%2838464672752%29.jpg/1920px-Old_Quarter_street_scene%2C_Hanoi_%281%29_%2838464672752%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     ],
     startDates: ["2027-01-20", "2027-02-10"],
     overview:
@@ -376,11 +376,11 @@ export const packages: TravelPackage[] = [
     seatsLeft: 9,
     categories: ["honeymoon"],
     badge: "Best Seller",
-    image: "https://picsum.photos/seed/bali-hero/1200/800",
+    image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Sunset%2C_Kuta%2C_Bali%2C_Indonesia%2C_20220825_1755_0879.jpg/1920px-Sunset%2C_Kuta%2C_Bali%2C_Indonesia%2C_20220825_1755_0879.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     gallery: [
-      "https://picsum.photos/seed/bali-1/900/600",
-      "https://picsum.photos/seed/bali-2/900/600",
-      "https://picsum.photos/seed/bali-3/900/600",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Rice_terraces%2C_Bali.jpg/1920px-Rice_terraces%2C_Bali.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Ngaben_di_Nusa_Penida.jpg/1920px-Ngaben_di_Nusa_Penida.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Luhur_Uluwatu_Temple%2C_Bali%2C_20220826_0953_1016.jpg/1920px-Luhur_Uluwatu_Temple%2C_Bali%2C_20220826_0953_1016.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     ],
     startDates: ["2027-01-25", "2027-02-08", "2027-02-22"],
     overview:
@@ -412,10 +412,10 @@ export const packages: TravelPackage[] = [
     seatsLeft: 10,
     categories: ["group", "trek"],
     badge: "Early Bird",
-    image: "https://picsum.photos/seed/pokhara-hero/1200/800",
+    image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Phewa_Lake_of_Pokhara_city.jpg/1920px-Phewa_Lake_of_Pokhara_city.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     gallery: [
-      "https://picsum.photos/seed/pokhara-1/900/600",
-      "https://picsum.photos/seed/kathmandu-1/900/600",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Sarangkot_Pokhara.jpg/1920px-Sarangkot_Pokhara.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Saddhu_at_Durbar_Square%2C_Kathmandu_%28edited%29.jpg/1920px-Saddhu_at_Durbar_Square%2C_Kathmandu_%28edited%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     ],
     startDates: ["2027-01-11", "2027-01-27", "2027-02-12"],
     overview:
@@ -445,5 +445,5 @@ export function getBestSellers() {
 }
 
 export function getBudgetTrips(maxPrice = 25000) {
-  return packages.filter((p) => p.price <= maxPrice);
+  return packages.filter((p) => p.price <= maxPrice && p.badge !== "Best Seller");
 }

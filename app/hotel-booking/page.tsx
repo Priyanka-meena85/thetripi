@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Hotel, BadgeCheck, Wallet } from "lucide-react";
 import { PageBanner } from "@/components/shared/page-banner";
 import { EnquiryForm } from "@/components/shared/enquiry-form";
+import { FeatureCard } from "@/components/shared/feature-card";
+import { QuotePanel } from "@/components/shared/quote-panel";
 
 export const metadata: Metadata = {
   title: "Hotel Booking | TheTripi",
@@ -24,20 +26,13 @@ export default function HotelBookingPage() {
       />
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_360px] lg:px-8">
         <div className="grid gap-5 sm:grid-cols-3">
-          {POINTS.map(({ icon: Icon, title, desc }) => (
-            <div key={title} className="rounded-2xl bg-white p-5 ring-1 ring-foreground/10">
-              <Icon className="size-5 text-brand-blue-dark" />
-              <p className="mt-3 font-heading text-sm font-semibold text-navy">{title}</p>
-              <p className="mt-1 text-sm text-muted-foreground">{desc}</p>
-            </div>
+          {POINTS.map(({ icon: Icon, title, desc }, i) => (
+            <FeatureCard key={title} icon={<Icon className="size-5" />} title={title} description={desc} index={i} />
           ))}
         </div>
-        <div className="h-fit rounded-2xl bg-white p-6 ring-1 ring-foreground/10">
-          <h3 className="font-heading text-base font-semibold text-navy">Check availability</h3>
-          <div className="mt-4">
-            <EnquiryForm context="hotel-booking" />
-          </div>
-        </div>
+        <QuotePanel icon={Hotel} title="Check availability" subtitle="Reply within the hour">
+          <EnquiryForm context="hotel-booking" />
+        </QuotePanel>
       </div>
     </div>
   );

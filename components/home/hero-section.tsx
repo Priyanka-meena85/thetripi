@@ -4,8 +4,10 @@ import { useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion, useReducedMotion } from "framer-motion";
-import { Search, MapPin, Globe2, Users } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { useReducedMotion } from "@/components/shared/use-reduced-motion";
+import { Search, MapPin, Globe2, Users, SlidersHorizontal, ChevronDown, CalendarDays } from "lucide-react";
+import { CountUpStat } from "@/components/shared/count-up-stat";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -24,10 +26,11 @@ export function HeroSection() {
   const [departureCity, setDepartureCity] = useState("any");
   const [travelDate, setTravelDate] = useState("");
   const [adults, setAdults] = useState(2);
-  const [children, setChildren] = useState(0);
+  const [childrenCount, setChildrenCount] = useState(0);
   const [budgetMin, setBudgetMin] = useState("");
   const [budgetMax, setBudgetMax] = useState("");
   const [travelType, setTravelType] = useState("any");
+  const [showMoreFilters, setShowMoreFilters] = useState(false);
   const nextDeparture = getNextDeparture(TODAY_ISO);
 
   function handleSearch(e: FormEvent<HTMLFormElement>) {
@@ -37,7 +40,7 @@ export function HeroSection() {
     if (departureCity !== "any") params.set("city", departureCity);
     if (travelDate) params.set("date", travelDate);
     params.set("adults", String(adults));
-    params.set("children", String(children));
+    params.set("children", String(childrenCount));
     if (budgetMin) params.set("budgetMin", budgetMin);
     if (budgetMax) params.set("budget", budgetMax);
     if (travelType !== "any") params.set("category", travelType);
@@ -50,12 +53,16 @@ export function HeroSection() {
       <div className="absolute inset-0">
         <motion.div
           initial={{ scale: 1 }}
-          animate={prefersReducedMotion ? {} : { scale: 1.08 }}
-          transition={{ duration: 18, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" }}
+          animate={{ scale: prefersReducedMotion ? 1 : 1.08 }}
+          transition={
+            prefersReducedMotion
+              ? { duration: 0 }
+              : { duration: 18, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" }
+          }
           className="absolute inset-0"
         >
           <Image
-            src="https://picsum.photos/seed/thetripi-hero/1920/1200"
+            src="https://upload.wikimedia.org/wikipedia/commons/b/bd/Sunrise_at_the_tip_of_Mount_Everest.jpg"
             alt="Traveller overlooking mountains"
             fill
             priority
@@ -89,7 +96,7 @@ export function HeroSection() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
           onSubmit={handleSearch}
-          className="mt-8 w-full max-w-3xl rounded-2xl bg-white p-3 text-left shadow-xl sm:p-4"
+          className="mt-8 w-full max-w-3xl rounded-2xl border border-white/40 bg-white/90 p-3 text-left shadow-2xl shadow-navy/20 backdrop-blur-xl sm:p-4"
         >
           <div className="flex items-center gap-2 border-b border-border px-1 pb-3">
             <Search className="size-4 shrink-0 text-muted-foreground" />
@@ -99,112 +106,65 @@ export function HeroSection() {
               placeholder="Where do you want to go? Try Nepal, Goa, Spiti..."
               className="h-10 border-0 shadow-none focus-visible:ring-0"
             />
+            <button
+              type="button"
+              onClick={() => setShowMoreFilters((v) => !v)}
+              aria-expanded={showMoreFilters}
+              className="flex shrink-0 items-center gap-1 rounded-full border border-border px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted sm:hidden"
+            >
+              <SlidersHorizontal className="size-3.5" />
+              Filters
+              <ChevronDown className={`size-3 transition-transform ${showMoreFilters ? "rotate-180" : ""}`} />
+            </button>
           </div>
 
-          <div className="grid gap-3 pt-3 sm:grid-cols-2 lg:grid-cols-5">
-            <div className="flex flex-col gap-1">
-              <label className="px-1 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
-                Departure city
-              </label>
-              <Select value={departureCity} onValueChange={(v) => setDepartureCity(v ?? "any")}>
-                <SelectTrigger className="h-10 w-full">
-                  <SelectValue placeholder="Any city" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="any">Any city</SelectItem>
-                  {DEPARTURE_CITIES.map((city) => (
-                    <SelectItem key={city} value={city}>
-                      {city}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="flex flex-col gap-1">
-              <label htmlFor="hero-date" className="px-1 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
-                Travel date
-              </label>
-              <Input
-                id="hero-date"
-                type="date"
-                value={travelDate}
-                onChange={(e) => setTravelDate(e.target.value)}
-                className="h-10"
-              />
-            </div>
-
-            <div className="flex flex-col gap-1">
-              <label className="px-1 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
-                Travellers
-              </label>
-              <div className="flex items-center gap-1.5">
-                <div className="relative flex-1">
-                  <Users className="absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    type="number"
-                    min={1}
-                    value={adults}
-                    onChange={(e) => setAdults(Number(e.target.value))}
-                    aria-label="Adults"
-                    className="h-10 pl-7"
-                  />
-                </div>
-                <Input
-                  type="number"
-                  min={0}
-                  value={children}
-                  onChange={(e) => setChildren(Number(e.target.value))}
-                  aria-label="Children"
-                  className="h-10 flex-1"
+          <AnimatePresence initial={false}>
+            {showMoreFilters && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.25, ease: "easeInOut" }}
+                className="overflow-hidden sm:hidden"
+              >
+                <HeroFilterFields
+                  className="grid grid-cols-1 gap-3 pt-3"
+                  departureCity={departureCity}
+                  setDepartureCity={setDepartureCity}
+                  travelDate={travelDate}
+                  setTravelDate={setTravelDate}
+                  adults={adults}
+                  setAdults={setAdults}
+                  childrenCount={childrenCount}
+                  setChildrenCount={setChildrenCount}
+                  budgetMin={budgetMin}
+                  setBudgetMin={setBudgetMin}
+                  budgetMax={budgetMax}
+                  setBudgetMax={setBudgetMax}
+                  travelType={travelType}
+                  setTravelType={setTravelType}
                 />
-              </div>
-              <p className="px-1 text-[10px] text-muted-foreground">Adults / Children</p>
-            </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
-            <div className="flex flex-col gap-1">
-              <label className="px-1 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
-                Budget (per person)
-              </label>
-              <div className="flex items-center gap-1.5">
-                <Input
-                  type="number"
-                  min={0}
-                  value={budgetMin}
-                  onChange={(e) => setBudgetMin(e.target.value)}
-                  placeholder="Min"
-                  className="h-10"
-                />
-                <Input
-                  type="number"
-                  min={0}
-                  value={budgetMax}
-                  onChange={(e) => setBudgetMax(e.target.value)}
-                  placeholder="Max"
-                  className="h-10"
-                />
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-1">
-              <label className="px-1 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
-                Travel type
-              </label>
-              <Select value={travelType} onValueChange={(v) => setTravelType(v ?? "any")}>
-                <SelectTrigger className="h-10 w-full">
-                  <SelectValue placeholder="Any type" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="any">Any type</SelectItem>
-                  {TRAVEL_TYPES.map((type) => (
-                    <SelectItem key={type} value={type}>
-                      {CATEGORY_LABELS[type]}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
+          <HeroFilterFields
+            className="hidden gap-3 pt-3 sm:grid sm:grid-cols-2 lg:grid-cols-5"
+            departureCity={departureCity}
+            setDepartureCity={setDepartureCity}
+            travelDate={travelDate}
+            setTravelDate={setTravelDate}
+            adults={adults}
+            setAdults={setAdults}
+            childrenCount={childrenCount}
+            setChildrenCount={setChildrenCount}
+            budgetMin={budgetMin}
+            setBudgetMin={setBudgetMin}
+            budgetMax={budgetMax}
+            setBudgetMax={setBudgetMax}
+            travelType={travelType}
+            setTravelType={setTravelType}
+          />
 
           <Button type="submit" className="mt-3 h-11 w-full bg-brand-blue-dark text-white hover:bg-brand-blue-dark/90">
             <Search className="size-4" />
@@ -254,8 +214,9 @@ export function HeroSection() {
           className="mt-8 flex max-w-full flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-white/20 pt-5 text-xs font-medium text-white/90 sm:text-sm"
         >
           {TRUST_STATS.map((stat) => (
-            <span key={stat.label}>
-              <span className="font-heading font-bold text-white">{stat.value}</span> {stat.label}
+            <span key={stat.label} className="flex items-center gap-1">
+              <CountUpStat value={stat.value} className="font-heading font-bold text-white" />
+              {stat.label}
             </span>
           ))}
         </motion.div>
@@ -285,5 +246,149 @@ export function HeroSection() {
       )}
       <div className="h-10 sm:h-12" />
     </section>
+  );
+}
+
+function HeroFilterFields({
+  className,
+  departureCity,
+  setDepartureCity,
+  travelDate,
+  setTravelDate,
+  adults,
+  setAdults,
+  childrenCount,
+  setChildrenCount,
+  budgetMin,
+  setBudgetMin,
+  budgetMax,
+  setBudgetMax,
+  travelType,
+  setTravelType,
+}: {
+  className?: string;
+  departureCity: string;
+  setDepartureCity: (v: string) => void;
+  travelDate: string;
+  setTravelDate: (v: string) => void;
+  adults: number;
+  setAdults: (v: number) => void;
+  childrenCount: number;
+  setChildrenCount: (v: number) => void;
+  budgetMin: string;
+  setBudgetMin: (v: string) => void;
+  budgetMax: string;
+  setBudgetMax: (v: string) => void;
+  travelType: string;
+  setTravelType: (v: string) => void;
+}) {
+  return (
+    <div className={className}>
+      <div className="flex flex-col gap-1">
+        <label className="px-1 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+          Departure city
+        </label>
+        <Select value={departureCity} onValueChange={(v) => setDepartureCity(v ?? "any")}>
+          <SelectTrigger className="h-10 w-full">
+            <SelectValue placeholder="Any city" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="any">Any city</SelectItem>
+            {DEPARTURE_CITIES.map((city) => (
+              <SelectItem key={city} value={city}>
+                {city}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <label htmlFor="hero-date" className="px-1 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+          Travel date
+        </label>
+        <div className="relative">
+          <CalendarDays className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            id="hero-date"
+            type="date"
+            value={travelDate}
+            onChange={(e) => setTravelDate(e.target.value)}
+            className="h-10 pl-7 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:size-full [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0"
+          />
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <label className="px-1 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+          Travellers
+        </label>
+        <div className="flex items-center gap-1.5">
+          <div className="relative flex-1">
+            <Users className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              type="number"
+              min={1}
+              value={adults}
+              onChange={(e) => setAdults(Number(e.target.value))}
+              aria-label="Adults"
+              className="h-10 pl-6 text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+            />
+          </div>
+          <Input
+            type="number"
+            min={0}
+            value={childrenCount}
+            onChange={(e) => setChildrenCount(Number(e.target.value))}
+            aria-label="Children"
+            className="h-10 flex-1 text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+          />
+        </div>
+        <p className="px-1 text-[10px] text-muted-foreground">Adults / Children</p>
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <label className="px-1 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+          Budget (per person)
+        </label>
+        <div className="flex items-center gap-1.5">
+          <Input
+            type="number"
+            min={0}
+            value={budgetMin}
+            onChange={(e) => setBudgetMin(e.target.value)}
+            placeholder="Min"
+            className="h-10"
+          />
+          <Input
+            type="number"
+            min={0}
+            value={budgetMax}
+            onChange={(e) => setBudgetMax(e.target.value)}
+            placeholder="Max"
+            className="h-10"
+          />
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <label className="px-1 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+          Travel type
+        </label>
+        <Select value={travelType} onValueChange={(v) => setTravelType(v ?? "any")}>
+          <SelectTrigger className="h-10 w-full">
+            <SelectValue placeholder="Any type" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="any">Any type</SelectItem>
+            {TRAVEL_TYPES.map((type) => (
+              <SelectItem key={type} value={type}>
+                {CATEGORY_LABELS[type]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+    </div>
   );
 }

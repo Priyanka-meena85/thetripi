@@ -22,11 +22,19 @@ export function SectionHeading({
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between",
+        "relative flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between",
         align === "center" && "sm:flex-col sm:items-center sm:text-center",
         className
       )}
     >
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -top-10 -left-10 -z-10 size-48 rounded-full bg-brand-blue/10 blur-3xl"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -top-16 left-1/3 -z-10 size-56 rounded-full bg-brand-orange/10 blur-3xl"
+      />
       <div className={cn(align === "center" && "max-w-2xl")}>
         {eyebrow && (
           <p className="mb-2 text-xs font-semibold tracking-[0.18em] text-brand-blue-dark uppercase">

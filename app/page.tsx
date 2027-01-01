@@ -7,6 +7,7 @@ import { InternationalDestinations } from "@/components/home/international-desti
 import { BudgetWeekendTrips } from "@/components/home/budget-weekend-trips";
 import { SpecialOffers } from "@/components/home/special-offers";
 import { CustomizeTripBanner } from "@/components/home/customize-trip-banner";
+import { BookWithConfidence } from "@/components/home/book-with-confidence";
 import { WhyChooseUs } from "@/components/home/why-choose-us";
 import { HowItWorks } from "@/components/home/how-it-works";
 import { VisaAssistanceSection } from "@/components/home/visa-assistance-section";
@@ -28,6 +29,7 @@ export default function HomePage() {
       <BudgetWeekendTrips />
       <SpecialOffers />
       <CustomizeTripBanner />
+      <BookWithConfidence />
       <WhyChooseUs />
       <HowItWorks />
       <VisaAssistanceSection />

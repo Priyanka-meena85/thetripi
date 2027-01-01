@@ -18,6 +18,7 @@ export const SITE = {
 export const NAV_GROUPS = [
   {
     label: "Explore Tours",
+    navLabel: "Explore",
     href: "/packages",
     items: [
       { label: "All Packages", href: "/packages" },
@@ -30,6 +31,7 @@ export const NAV_GROUPS = [
   },
   {
     label: "Destinations",
+    navLabel: "Destinations",
     href: "/destinations",
     items: [
       { label: "India", href: "/destinations#india" },
@@ -39,6 +41,7 @@ export const NAV_GROUPS = [
   },
   {
     label: "Travel Experiences",
+    navLabel: "Experiences",
     href: "/packages",
     items: [
       { label: "Honeymoon Packages", href: "/packages?category=honeymoon" },
@@ -50,6 +53,7 @@ export const NAV_GROUPS = [
   },
   {
     label: "About TheTripi",
+    navLabel: "About",
     href: "/about",
     items: [
       { label: "About Us", href: "/about" },
@@ -61,6 +65,7 @@ export const NAV_GROUPS = [
   },
   {
     label: "Travel Services",
+    navLabel: "Services",
     href: "/visa-assistance",
     items: [
       { label: "Flight Booking", href: "/flight-booking" },
@@ -71,6 +76,7 @@ export const NAV_GROUPS = [
   },
   {
     label: "Travel Journal",
+    navLabel: "Journal",
     href: "/blogs",
     items: [
       { label: "Blog Listing", href: "/blogs" },

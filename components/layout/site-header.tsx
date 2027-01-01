@@ -44,9 +44,15 @@ export function SiteHeader() {
           <Image src="/logo.png" alt={SITE.name} width={140} height={55} priority className="h-9 w-auto" />
         </Link>
 
-        <nav className="hidden items-center gap-6 lg:flex">
+        <nav className="hidden items-center gap-4 xl:flex">
           {NAV_GROUPS.map((group) => (
-            <NavDropdown key={group.label} label={group.label} href={group.href} items={group.items} />
+            <NavDropdown
+              key={group.label}
+              label={group.label}
+              navLabel={group.navLabel}
+              href={group.href}
+              items={group.items}
+            />
           ))}
           {NAV_FLAT_LINKS.map((link) => (
             <Link
@@ -105,7 +111,7 @@ export function SiteHeader() {
             <Button
               variant="ghost"
               size="icon"
-              className="lg:hidden"
+              className="xl:hidden"
               aria-label="Open menu"
               onClick={() => setMenuOpen(true)}
             >

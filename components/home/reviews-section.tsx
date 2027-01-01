@@ -41,7 +41,12 @@ export function ReviewsSection() {
                       </p>
                     </div>
                   </div>
-                  {review.isVideo && <PlayCircle className="size-5 text-brand-orange" />}
+                  {review.isVideo && (
+                    <span className="flex items-center gap-1 rounded-full bg-brand-orange/10 px-2 py-0.5 text-[11px] font-medium text-brand-orange">
+                      <PlayCircle className="size-3.5" />
+                      Video
+                    </span>
+                  )}
                 </div>
                 <div className="flex items-center justify-between">
                   <div className="flex gap-0.5">

@@ -15,7 +15,7 @@ export const blogs: Blog[] = [
     title: "The Complete First-Timer's Guide to Spiti Valley",
     excerpt:
       "Best time to visit, how altitude sickness actually works, what to pack, and a realistic day-by-day route for your first Spiti trip.",
-    image: "https://picsum.photos/seed/blog-spiti/1200/800",
+    image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Spiti_Valley_Mountains.jpg/1920px-Spiti_Valley_Mountains.jpg",
     date: "2026-11-02",
     readTime: "7 min read",
     tags: ["Destination guides", "Best time to visit", "Travel itineraries"],
@@ -31,7 +31,7 @@ export const blogs: Blog[] = [
     title: "Bali or Thailand: Which Should You Pick for Your Honeymoon?",
     excerpt:
       "A practical comparison of cost, flight time, food, and what each destination is actually best at.",
-    image: "https://picsum.photos/seed/blog-bali-thailand/1200/800",
+    image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Railay%2C_Krabi%2C_Palms%2C_Thailand.jpg/1920px-Railay%2C_Krabi%2C_Palms%2C_Thailand.jpg",
     date: "2026-10-18",
     readTime: "6 min read",
     tags: ["Popular articles", "Destination guides"],
@@ -47,7 +47,7 @@ export const blogs: Blog[] = [
     title: "The Only Packing List You Need for a Himalayan Trek",
     excerpt:
       "What actually matters for a 5-7 day moderate trek, and the gear that's genuinely optional.",
-    image: "https://picsum.photos/seed/blog-trek-packing/1200/800",
+    image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Lassen_backpackers.jpg/1920px-Lassen_backpackers.jpg",
     date: "2026-09-30",
     readTime: "5 min read",
     tags: ["Travel tips", "Budget travel"],

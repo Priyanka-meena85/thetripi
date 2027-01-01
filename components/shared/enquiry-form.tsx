@@ -35,9 +35,9 @@ export function EnquiryForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+    <form onSubmit={handleSubmit} className="@container flex flex-col gap-3">
       {context && <input type="hidden" name="context" value={context} />}
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 @sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="name">Full name</Label>
           <Input id="name" name="name" placeholder="Your name" required />

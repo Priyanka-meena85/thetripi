@@ -11,7 +11,7 @@ export function CustomizeTripBanner() {
         <div className="relative overflow-hidden rounded-3xl bg-navy px-6 py-12 text-center sm:px-12">
           <div className="absolute inset-0 opacity-20">
             <Image
-              src="https://picsum.photos/seed/custom-trip/1600/500"
+              src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Kali_Gandaki_Valley%2C_Infinity%2C_Nepal%2C_Himalaya.jpg/1920px-Kali_Gandaki_Valley%2C_Infinity%2C_Nepal%2C_Himalaya.jpg"
               alt=""
               fill
               className="object-cover"

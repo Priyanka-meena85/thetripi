@@ -18,7 +18,7 @@ export const destinations: Destination[] = [
     name: "Himachal Pradesh",
     region: "india",
     country: "India",
-    image: "https://picsum.photos/seed/himachal/1200/900",
+    image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Pin_Valley_Spiti_Himachal_Jun18_D72_7092.jpg/1920px-Pin_Valley_Spiti_Himachal_Jun18_D72_7092.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     startingPrice: 8999,
     tagline: "Snow-clad peaks, pine trails and old British hill towns.",
     overview:
@@ -30,7 +30,7 @@ export const destinations: Destination[] = [
     name: "Kerala",
     region: "india",
     country: "India",
-    image: "https://picsum.photos/seed/kerala/1200/900",
+    image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Kerala_backwaters%2C_Canal%2C_Palm_trees%2C_India.jpg/1920px-Kerala_backwaters%2C_Canal%2C_Palm_trees%2C_India.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     startingPrice: 11999,
     tagline: "Backwaters, houseboats and green hill stations.",
     overview:
@@ -42,7 +42,7 @@ export const destinations: Destination[] = [
     name: "Jammu & Kashmir",
     region: "india",
     country: "India",
-    image: "https://picsum.photos/seed/kashmir/1200/900",
+    image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Baisaran_Valley_Kashmir24102023.jpg/1920px-Baisaran_Valley_Kashmir24102023.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     startingPrice: 14999,
     tagline: "Shikara rides, saffron fields and snow-capped valleys.",
     overview:
@@ -54,7 +54,7 @@ export const destinations: Destination[] = [
     name: "Uttarakhand",
     region: "india",
     country: "India",
-    image: "https://picsum.photos/seed/uttarakhand/1200/900",
+    image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Nainital_Lake_07.jpg/1920px-Nainital_Lake_07.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     startingPrice: 9499,
     tagline: "River rafting, Himalayan treks and riverside camps.",
     overview:
@@ -66,7 +66,7 @@ export const destinations: Destination[] = [
     name: "Meghalaya",
     region: "india",
     country: "India",
-    image: "https://picsum.photos/seed/meghalaya/1200/900",
+    image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Living_root_bridge%2C_Maghalaya%2C_India1.jpg/1920px-Living_root_bridge%2C_Maghalaya%2C_India1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     startingPrice: 15999,
     tagline: "Living root bridges and the wettest place on earth.",
     overview:
@@ -78,7 +78,7 @@ export const destinations: Destination[] = [
     name: "Goa",
     region: "india",
     country: "India",
-    image: "https://picsum.photos/seed/goa/1200/900",
+    image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Mandrem_Beach_and_Mandrem_River%2C_Mandrem%2C_Goa%2C_India_%28edit%29.jpg/1920px-Mandrem_Beach_and_Mandrem_River%2C_Mandrem%2C_Goa%2C_India_%28edit%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     startingPrice: 7999,
     tagline: "Beaches, beach shacks and weekend energy.",
     overview:
@@ -90,7 +90,7 @@ export const destinations: Destination[] = [
     name: "Thailand",
     region: "international",
     country: "Thailand",
-    image: "https://picsum.photos/seed/thailand/1200/900",
+    image: "https://upload.wikimedia.org/wikipedia/commons/3/3a/Bangkok_Temple_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
     startingPrice: 24999,
     tagline: "Temples, islands and the best street food in Southeast Asia.",
     overview:
@@ -102,7 +102,7 @@ export const destinations: Destination[] = [
     name: "Vietnam",
     region: "international",
     country: "Vietnam",
-    image: "https://picsum.photos/seed/vietnam/1200/900",
+    image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Sapa_Charm_hotel_Vietnam_%2859769%29.jpg/1920px-Sapa_Charm_hotel_Vietnam_%2859769%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     startingPrice: 32999,
     tagline: "Halong Bay cruises and a street-food capital.",
     overview:
@@ -114,7 +114,7 @@ export const destinations: Destination[] = [
     name: "Bali, Indonesia",
     region: "international",
     country: "Indonesia",
-    image: "https://picsum.photos/seed/bali/1200/900",
+    image: "https://upload.wikimedia.org/wikipedia/commons/8/86/Legong_Dance%2C_Ubud%2C_Bali_02.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
     startingPrice: 34999,
     tagline: "Rice terraces, temples and beach clubs.",
     overview:
@@ -126,7 +126,7 @@ export const destinations: Destination[] = [
     name: "Malaysia",
     region: "international",
     country: "Malaysia",
-    image: "https://picsum.photos/seed/malaysia/1200/900",
+    image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Gombak_Selangor_Batu-Caves-01.jpg/1920px-Gombak_Selangor_Batu-Caves-01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     startingPrice: 28999,
     tagline: "Twin towers, rainforests and island beaches.",
     overview:
@@ -138,7 +138,7 @@ export const destinations: Destination[] = [
     name: "Singapore",
     region: "international",
     country: "Singapore",
-    image: "https://picsum.photos/seed/singapore/1200/900",
+    image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Gardens_by_the_Bay%2C_Singapore.png/1920px-Gardens_by_the_Bay%2C_Singapore.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     startingPrice: 37999,
     tagline: "A clean, easy first international trip.",
     overview:
@@ -150,7 +150,7 @@ export const destinations: Destination[] = [
     name: "Nepal",
     region: "international",
     country: "Nepal",
-    image: "https://picsum.photos/seed/nepal/1200/900",
+    image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Phewa_Lake_of_Pokhara_city.jpg/1920px-Phewa_Lake_of_Pokhara_city.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     startingPrice: 15999,
     tagline: "Himalayan views without the long-haul flight.",
     overview:

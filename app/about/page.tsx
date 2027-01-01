@@ -13,7 +13,13 @@ export default function AboutPage() {
   return (
     <div>
       <div className="relative h-[32vh] min-h-[240px] w-full overflow-hidden">
-        <Image src="https://picsum.photos/seed/about-hero/1600/700" alt="TheTripi team on a trip" fill priority className="object-cover" />
+        <Image
+          src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Everest_Base_Camp_Trek_Nepal.jpg/1920px-Everest_Base_Camp_Trek_Nepal.jpg"
+          alt="TheTripi travellers on a trek"
+          fill
+          priority
+          className="object-cover"
+        />
         <div className="absolute inset-0 bg-navy/60" />
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-white">
           <h1 className="font-heading text-3xl font-bold sm:text-5xl">About {SITE.name}</h1>
@@ -44,8 +50,11 @@ export default function AboutPage() {
         <div className="grid gap-5 sm:grid-cols-3">
           {TEAM.map((member) => (
             <div key={member.name} className="flex flex-col items-center gap-2 rounded-2xl bg-white p-5 text-center ring-1 ring-foreground/10">
-              <div className="relative size-20 overflow-hidden rounded-full">
-                <Image src={member.photo} alt={member.name} fill className="object-cover" />
+              <div className="flex size-20 items-center justify-center rounded-full bg-gradient-to-br from-brand-blue to-navy font-heading text-xl font-bold text-white">
+                {member.name
+                  .split(" ")
+                  .map((n) => n[0])
+                  .join("")}
               </div>
               <p className="font-heading text-sm font-semibold text-navy">{member.name}</p>
               <p className="text-xs text-muted-foreground">{member.role}</p>
@@ -58,7 +67,7 @@ export default function AboutPage() {
 }
 
 const TEAM = [
-  { name: "Aarav Sharma", role: "Founder & Trip Curator", photo: "https://picsum.photos/seed/team-aarav/200/200" },
-  { name: "Ishita Kapoor", role: "Head of Operations", photo: "https://picsum.photos/seed/team-ishita/200/200" },
-  { name: "Ravi Thomas", role: "Lead Trip Captain", photo: "https://picsum.photos/seed/team-ravi/200/200" },
+  { name: "Aarav Sharma", role: "Founder & Trip Curator" },
+  { name: "Ishita Kapoor", role: "Head of Operations" },
+  { name: "Ravi Thomas", role: "Lead Trip Captain" },
 ] as const;

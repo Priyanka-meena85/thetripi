@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Users, Presentation, Trophy } from "lucide-react";
 import { PageBanner } from "@/components/shared/page-banner";
 import { EnquiryForm } from "@/components/shared/enquiry-form";
+import { FeatureCard } from "@/components/shared/feature-card";
+import { QuotePanel } from "@/components/shared/quote-panel";
 
 export const metadata: Metadata = {
   title: "Corporate Tours & Offsites | TheTripi",
@@ -25,26 +27,19 @@ export default function CorporateToursPage() {
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_360px] lg:px-8">
         <div>
           <div className="grid gap-5 sm:grid-cols-3">
-            {SERVICES.map(({ icon: Icon, title, desc }) => (
-              <div key={title} className="rounded-2xl bg-white p-5 ring-1 ring-foreground/10">
-                <Icon className="size-5 text-brand-blue-dark" />
-                <p className="mt-3 font-heading text-sm font-semibold text-navy">{title}</p>
-                <p className="mt-1 text-sm text-muted-foreground">{desc}</p>
-              </div>
+            {SERVICES.map(({ icon: Icon, title, desc }, i) => (
+              <FeatureCard key={title} icon={<Icon className="size-5" />} title={title} description={desc} index={i} />
             ))}
           </div>
-          <h2 className="mt-10 font-heading text-lg font-bold text-navy">Past events</h2>
+          <h2 className="font-heading mt-10 text-lg font-bold text-navy">Past events</h2>
           <p className="mt-2 text-sm text-muted-foreground">
             We&rsquo;ve run offsites for teams of 15 to 150 across Goa, Himachal and Southeast Asia. Case
             studies and references are shared on request once we understand your brief.
           </p>
         </div>
-        <div className="h-fit rounded-2xl bg-white p-6 ring-1 ring-foreground/10">
-          <h3 className="font-heading text-base font-semibold text-navy">Request a proposal</h3>
-          <div className="mt-4">
-            <EnquiryForm context="corporate-tours" />
-          </div>
-        </div>
+        <QuotePanel icon={Presentation} title="Request a proposal" subtitle="Reply within the hour">
+          <EnquiryForm context="corporate-tours" />
+        </QuotePanel>
       </div>
     </div>
   );
