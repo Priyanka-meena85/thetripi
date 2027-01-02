@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { MANALI_STILL } from "@/lib/media";
 import { Sparkles, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollReveal } from "@/components/shared/scroll-reveal";
@@ -11,9 +12,10 @@ export function CustomizeTripBanner() {
         <div className="grid items-center overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-foreground/10 lg:grid-cols-2">
           <div className="relative order-2 aspect-[4/3] w-full overflow-hidden lg:order-1 lg:aspect-auto lg:h-full">
             <Image
-              src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Kali_Gandaki_Valley%2C_Infinity%2C_Nepal%2C_Himalaya.jpg/1920px-Kali_Gandaki_Valley%2C_Infinity%2C_Nepal%2C_Himalaya.jpg"
+              src={MANALI_STILL}
               alt=""
               fill
+              sizes="(min-width: 1024px) 640px, 100vw"
               className="object-cover"
             />
           </div>
@@ -26,8 +28,8 @@ export function CustomizeTripBanner() {
               Can&rsquo;t find your perfect trip? Let us design one from scratch.
             </h2>
             <p className="max-w-md text-sm text-muted-foreground">
-              Tell us where, when and how many — a trip expert builds a private itinerary and
-              quotes it within a day. No group departures, no fixed dates.
+              Tell us where, when and how many, and we&rsquo;ll plan a private trip around you.
+              Your own dates, just your group.
             </p>
             <Link href="/customize-trip" className="mt-1">
               <Button size="lg" className="gap-2 bg-navy text-white hover:bg-navy-light">

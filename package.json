@@ -10,6 +10,7 @@
     "postinstall": "prisma generate",
     "db:migrate": "tsx scripts/db-migrate.ts",
     "db:seed": "tsx prisma/seed.ts",
+    "media": "tsx scripts/media.ts",
     "vercel-build": "tsx scripts/db-migrate.ts && tsx prisma/seed.ts && next build"
   },
   "dependencies": {

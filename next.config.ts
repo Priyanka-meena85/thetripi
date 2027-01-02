@@ -37,10 +37,13 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
+    loader: "custom",
+    loaderFile: "./lib/image-loader.ts",
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "picsum.photos",
+        hostname: "res.cloudinary.com",
+        pathname: "/oddk35ca/**",
       },
       {
         protocol: "https",

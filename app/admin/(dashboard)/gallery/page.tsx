@@ -6,6 +6,7 @@ import { ActionButton } from "@/components/admin/action-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { ImageUpload } from "@/components/admin/image-upload";
 
 export const dynamic = "force-dynamic";
 
@@ -21,12 +22,11 @@ export default async function GalleryPage() {
 
       <form
         action={uploadGalleryImage}
-        encType="multipart/form-data"
         className="mt-6 flex max-w-lg flex-wrap items-end gap-3 rounded-2xl border border-border bg-white p-5 shadow-sm"
       >
         <div className="flex flex-1 flex-col gap-1.5">
-          <Label htmlFor="image">Image file</Label>
-          <Input id="image" name="image" type="file" accept="image/*" required />
+          <Label>Photo</Label>
+          <ImageUpload kind="gallery" name="imageUrl" />
         </div>
         <div className="flex flex-1 flex-col gap-1.5">
           <Label htmlFor="caption">Caption (optional)</Label>
@@ -34,7 +34,7 @@ export default async function GalleryPage() {
         </div>
         <Button type="submit" size="sm" className="bg-navy text-white hover:bg-navy-light">
           <Upload className="size-3.5" />
-          Upload
+          Add to gallery
         </Button>
       </form>
 

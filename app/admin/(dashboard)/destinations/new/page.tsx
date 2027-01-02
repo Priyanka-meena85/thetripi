@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createDestination } from "@/lib/actions/destinations";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ImageUpload } from "@/components/admin/image-upload";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 
@@ -45,6 +46,7 @@ export default function NewDestinationPage() {
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="image">Image URL (optional)</Label>
           <Input id="image" name="image" placeholder="https://... (blank = photos coming soon)" />
+          <ImageUpload kind="destination" target="image" label="Upload photo" />
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="startingPrice">Starting price ₹ (optional)</Label>

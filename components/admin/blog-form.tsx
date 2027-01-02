@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ImageUpload } from "@/components/admin/image-upload";
 import Link from "next/link";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -77,21 +78,14 @@ export function BlogForm({
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="imageFile">Upload Image</Label>
-        <input
-          id="imageFile"
-          name="imageFile"
-          type="file"
-          accept="image/jpeg,image/png,image/gif,image/webp"
-          className="flex h-9 w-full rounded-md border border-input bg-transparent text-sm shadow-xs file:mr-3 file:h-full file:border-0 file:border-r file:border-input file:bg-muted file:px-3 file:text-sm file:font-medium"
-        />
-        <p className="text-xs text-muted-foreground">jpg, jpeg, png, gif or webp.</p>
+        <Label>Cover image</Label>
+        <ImageUpload kind="blog" name="imageUrl" label={defaultValues?.image ? "Replace cover" : "Upload cover"} />
         {defaultValues?.image && (
           <div className="mt-1 flex items-center gap-2">
             <div className="relative size-14 overflow-hidden rounded-lg ring-1 ring-border">
               <Image src={defaultValues.image} alt="Current cover" fill className="object-cover" />
             </div>
-            <span className="text-xs text-muted-foreground">Current image — choose a file above to replace it.</span>
+            <span className="text-xs text-muted-foreground">Current cover. Upload a new one above to replace it.</span>
           </div>
         )}
         <input type="hidden" name="existingImage" value={defaultValues?.image ?? ""} />

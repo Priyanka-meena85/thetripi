@@ -4,6 +4,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { ItineraryEditor } from "@/components/admin/itinerary-editor";
+import { ImageUpload } from "@/components/admin/image-upload";
 import { CATEGORY_LABELS, type TripCategory, type ItineraryDay } from "@/lib/data/packages";
 
 export type PackageFormValues = {
@@ -167,10 +168,12 @@ export function PackageForm({
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="image">Cover image URL (blank = &ldquo;photos coming soon&rdquo;)</Label>
             <Input id="image" name="image" defaultValue={v?.image ?? undefined} />
+            <ImageUpload kind="trip" slug={v?.slug} target="image" label="Upload cover photo" />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="gallery">Gallery image URLs (one per line)</Label>
             <Textarea id="gallery" name="gallery" rows={4} defaultValue={v?.gallery.join("\n")} />
+            <ImageUpload kind="trip" slug={v?.slug} target="gallery" multiple label="Upload gallery photos" />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="startDates">Start dates (ISO, one per line)</Label>

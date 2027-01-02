@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { logActivity } from "@/lib/db/activity";
 import { getSession, requireStaff } from "@/lib/session";
-import { saveUploadedImage } from "@/lib/uploads";
+import { destroyImage, isOurImageUrl } from "@/lib/cloudinary";
 
 function revalidateGalleryPaths() {
   revalidatePath("/admin/gallery");
@@ -14,12 +14,12 @@ function revalidateGalleryPaths() {
 export async function uploadGalleryImage(formData: FormData) {
   await requireStaff();
   const session = await getSession();
-  const file = formData.get("image");
-  if (!(file instanceof File) || file.size === 0) {
-    throw new Error("An image file is required.");
+  // The browser uploads straight to Cloudinary (components/admin/image-upload.tsx) and sends
+  // back only the URL; accept nothing but our own Cloudinary uploads.
+  const imageUrl = String(formData.get("imageUrl") ?? "").trim();
+  if (!isOurImageUrl(imageUrl)) {
+    throw new Error("Upload a photo first.");
   }
-
-  const imageUrl = await saveUploadedImage(file);
   const caption = String(formData.get("caption") ?? "").trim() || null;
   const count = await prisma.galleryImage.count();
 
@@ -52,7 +52,8 @@ export async function updateGallerySortOrder(id: string, formData: FormData) {
 export async function deleteGalleryImage(id: string) {
   await requireStaff();
   const session = await getSession();
-  await prisma.galleryImage.delete({ where: { id } });
+  const image = await prisma.galleryImage.delete({ where: { id } });
+  await destroyImage(image.imageUrl);
 
   await logActivity({
     userId: session?.userId,
