@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Plus, Pencil } from "lucide-react";
 import { prisma } from "@/lib/db";
+import { TRIP_STATUS_META, type TripStatus } from "@/lib/departures";
+import { formatDate } from "@/lib/utils";
 import { deletePackage } from "@/lib/actions/packages";
 import { DeleteButton } from "@/components/admin/delete-button";
 
@@ -10,7 +12,17 @@ export const metadata: Metadata = { title: "Packages" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminPackagesPage() {
-  const packages = await prisma.package.findMany({ orderBy: { updatedAt: "desc" } });
+  const today = new Date().toISOString().slice(0, 10);
+  const packages = await prisma.package.findMany({
+    orderBy: { updatedAt: "desc" },
+    include: {
+      departures: {
+        where: { startDate: { gte: today }, status: { not: "CANCELLED" } },
+        orderBy: { startDate: "asc" },
+        select: { startDate: true },
+      },
+    },
+  });
 
   return (
     <div>
@@ -37,14 +49,15 @@ export default async function AdminPackagesPage() {
               <th className="px-4 py-3 font-medium">Title</th>
               <th className="px-4 py-3 font-medium">Destination</th>
               <th className="px-4 py-3 font-medium">Price</th>
-              <th className="px-4 py-3 font-medium">Region</th>
+              <th className="px-4 py-3 font-medium">Status</th>
+              <th className="px-4 py-3 font-medium">Next departure</th>
               <th className="px-4 py-3 font-medium text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
             {packages.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">
+                <td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">
                   No packages yet. Create your first one.
                 </td>
               </tr>
@@ -54,7 +67,23 @@ export default async function AdminPackagesPage() {
                 <td className="max-w-xs truncate px-4 py-3 font-medium text-foreground">{pkg.title}</td>
                 <td className="px-4 py-3 text-muted-foreground">{pkg.destinationName}</td>
                 <td className="px-4 py-3 text-muted-foreground">{pkg.price === null ? "On request" : `₹${pkg.price.toLocaleString("en-IN")}`}</td>
-                <td className="px-4 py-3 text-muted-foreground capitalize">{pkg.region}</td>
+                <td className="px-4 py-3">
+                  <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${TRIP_STATUS_META[pkg.status as TripStatus]?.badgeClass ?? ""}`}>
+                    {TRIP_STATUS_META[pkg.status as TripStatus]?.label ?? pkg.status}
+                  </span>
+                </td>
+                <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
+                  {pkg.departures[0] ? (
+                    <>
+                      {formatDate(pkg.departures[0].startDate)}
+                      {pkg.departures.length > 1 && <span className="text-xs"> +{pkg.departures.length - 1} more</span>}
+                    </>
+                  ) : (
+                    <Link href={`/admin/packages/${pkg.id}#departures`} className="text-xs text-brand-blue-dark hover:underline">
+                      Add dates
+                    </Link>
+                  )}
+                </td>
                 <td className="px-4 py-3">
                   <div className="flex items-center justify-end gap-1">
                     <Link

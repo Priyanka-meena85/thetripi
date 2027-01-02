@@ -5,7 +5,8 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { parseInput, requiredText } from "@/lib/validation";
+import { oneOf, parseInput, requiredText } from "@/lib/validation";
+import { TRIP_STATUSES } from "@/lib/departures";
 import { isAllowedImageRef } from "@/lib/cloudinary";
 
 const packageDataSchema = z.object({
@@ -14,9 +15,7 @@ const packageDataSchema = z.object({
   price: z.number().positive("Price must be greater than zero").nullable(),
   nights: z.number().int().min(0, "Nights cannot be negative"),
   days: z.number().int().min(1, "Days must be at least 1").nullable(),
-  rating: z.number().min(0).max(5, "Rating is out of 5").nullable(),
   oldPrice: z.number().positive("Old price must be greater than zero").nullable(),
-  reviewCount: z.number().int().min(0, "Review count cannot be negative"),
   seatsLeft: z.number().int().min(0, "Seats left cannot be negative").nullable(),
   image: z.string().refine(isAllowedImageRef, "Cover image must be uploaded here").nullable(),
   gallery: z.string().refine(
@@ -91,14 +90,11 @@ function parsePackageForm(formData: FormData) {
     days: optionalNumber(formData.get("days")),
     price: optionalNumber(formData.get("price")),
     oldPrice: oldPriceRaw ? Number(oldPriceRaw) : null,
-    rating: optionalNumber(formData.get("rating")),
-    reviewCount: Number(formData.get("reviewCount") ?? 0),
     seatsLeft: seatsLeftRaw ? Number(seatsLeftRaw) : null,
     categories: JSON.stringify(categories),
     badge: badgeRaw || null,
     image: optionalText(formData.get("image")),
     gallery: JSON.stringify(lines(formData.get("gallery"))),
-    startDates: JSON.stringify(lines(formData.get("startDates"))),
     overview: optionalText(formData.get("overview")),
     itinerary: JSON.stringify(itinerary),
     inclusions: JSON.stringify(lines(formData.get("inclusions"))),
@@ -107,6 +103,9 @@ function parsePackageForm(formData: FormData) {
     pricingTiers: JSON.stringify(pairs(formData.get("pricingTiers")).map(({ key, n }) => ({ label: key, price: n }))),
     addOns: JSON.stringify(pairs(formData.get("addOns")).map(({ key, n }) => ({ label: key, price: n }))),
     termsSlug: optionalText(formData.get("termsSlug")),
+    status: oneOf(TRIP_STATUSES, formData.get("status"), "Status", "DRAFT"),
+    travellerNotes: JSON.stringify(lines(formData.get("travellerNotes"))),
+    internalNotes: optionalText(formData.get("internalNotes")),
   };
 }
 
@@ -126,9 +125,10 @@ export async function createPackage(formData: FormData) {
   const data = parsePackageForm(formData);
   parseInput(packageDataSchema, data);
 
-  await prisma.package.create({ data });
+  // Dates are added as departures on the edit page, which this sends the admin to next.
+  const created = await prisma.package.create({ data: { ...data, startDates: "[]" } });
   revalidatePackagePaths(data.slug);
-  redirect("/admin/packages");
+  redirect(`/admin/packages/${created.id}#departures`);
 }
 
 export async function updatePackage(id: string, formData: FormData) {

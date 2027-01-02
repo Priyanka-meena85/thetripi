@@ -387,9 +387,31 @@ model Faq {
   createdAt DateTime @default(now())
 }
 
+/// One fixed departure of a trip. Package.startDates mirrors the open and sold-out dates here.
+model Departure {
+  id            String   @id @default(cuid())
+  packageId     String
+  package       Package  @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  startDate     String // yyyy-mm-dd
+  reportingTime String? // e.g. "7:00 PM"
+  pickupPoints  String   @default("[]") // JSON-encoded { place, time }[]
+  seatsLeft     Int? // null = not shown
+  priceOverride Int? // per person; null = the trip's price
+  status        String   @default("OPEN") // OPEN | SOLD_OUT | CANCELLED
+  captainName   String? // team only
+  captainPhone  String? // team only
+  publicNote    String? // shown with the date, e.g. "Holi special"
+  internalNote  String? // team only
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @default(now()) @updatedAt
+
+  @@unique([packageId, startDate])
+  @@index([startDate])
+}
+
 model Package {
-  id              String   @id @default(cuid())
-  slug            String   @unique
+  id              String      @id @default(cuid())
+  slug            String      @unique
   title           String
   destinationSlug String
   destinationName String
@@ -401,7 +423,7 @@ model Package {
   price           Int? // lowest per-person price; null = "Price on request"
   oldPrice        Int?
   rating          Float? // only from real reviews; null hides the rating
-  reviewCount     Int      @default(0)
+  reviewCount     Int         @default(0)
   seatsLeft       Int?
   categories      String // JSON-encoded TripCategory[]
   badge           String?
@@ -412,12 +434,16 @@ model Package {
   itinerary       String // JSON-encoded ItineraryDay[]
   inclusions      String // JSON-encoded string[]
   exclusions      String // JSON-encoded string[]
-  stays           String   @default("[]") // JSON-encoded { place, nights }[]
-  pricingTiers    String   @default("[]") // JSON-encoded { label, price }[] per person, e.g. room sharing
-  addOns          String   @default("[]") // JSON-encoded { label, price }[] optional upgrades, per person
+  status          String      @default("PUBLISHED") // DRAFT | PUBLISHED | ARCHIVED; only PUBLISHED shows on the site
+  travellerNotes  String      @default("[]") // JSON-encoded string[]: "good to know" notes shown on the trip page
+  internalNotes   String? // team-only notes, never shown on the site
+  departures      Departure[]
+  stays           String      @default("[]") // JSON-encoded { place, nights }[]
+  pricingTiers    String      @default("[]") // JSON-encoded { label, price }[] per person, e.g. room sharing
+  addOns          String      @default("[]") // JSON-encoded { label, price }[] optional upgrades, per person
   termsSlug       String? // which cancellation/terms set applies, e.g. "himachal"
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
 }
 
 /// One-time login codes for customers (mobile OTP). Only a hash of the code is stored.

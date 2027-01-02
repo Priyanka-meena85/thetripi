@@ -22,11 +22,17 @@ export function DepartureCard({ departure }: { departure: UpcomingDeparture }) {
         <p className="flex items-center gap-1 text-xs text-muted-foreground">
           <MapPin className="size-3" /> {departure.destination} &middot; {departure.nights}N
         </p>
-        <p className="text-xs text-muted-foreground">Departs from {departure.departureCity}</p>
+        <p className="text-xs text-muted-foreground">
+          Departs from {departure.departureCity}
+          {departure.reportingTime && <> &middot; reporting {departure.reportingTime}</>}
+        </p>
+        {departure.note && <p className="truncate text-xs font-medium text-brand-orange-ink">{departure.note}</p>}
         <div className="mt-1 flex items-center justify-between gap-2">
           <div className="flex items-center gap-3">
             <span className="text-sm font-bold text-navy">{formatPriceOrRequest(departure.price)}</span>
-            {departure.seatsLeft !== undefined && (
+            {departure.soldOut ? (
+              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">Sold out</span>
+            ) : departure.seatsLeft !== undefined && (
               <span className="flex items-center gap-1 text-xs text-muted-foreground">
                 <Users className="size-3" /> {departure.seatsLeft} left
               </span>

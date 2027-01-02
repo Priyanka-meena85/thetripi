@@ -3,7 +3,7 @@ import Image from "next/image";
 import { TripImage } from "@/components/shared/trip-image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarDays, Check, Download, MapPin, Users, X } from "lucide-react";
+import { CalendarDays, Check, Clock, Download, Info, MapPin, Users, X } from "lucide-react";
 import type { TravelPackage } from "@/lib/data/packages";
 import { getAllPackages, getPackageBySlug } from "@/lib/db/packages";
 import { TERMS } from "@/lib/data/terms";
@@ -177,6 +177,64 @@ export default async function PackageDetailPage({
             </ScrollReveal>
           )}
 
+          {pkg.departures && pkg.departures.length > 0 && (
+            <ScrollReveal className="mt-8">
+              <h2 className="font-heading text-lg font-bold text-navy">Departures</h2>
+              <ul className="mt-3 flex flex-col gap-3">
+                {pkg.departures.map((d) => (
+                  <li key={d.date} className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-foreground/10">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className={`font-heading font-semibold text-navy ${d.status === "SOLD_OUT" ? "line-through decoration-navy/40" : ""}`}>
+                        {formatDate(d.date)}
+                      </p>
+                      <div className="flex items-center gap-2 text-sm">
+                        {d.status === "SOLD_OUT" ? (
+                          <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">Sold out</span>
+                        ) : (
+                          d.seatsLeft !== undefined && (
+                            <span className="flex items-center gap-1 text-xs font-medium text-destructive">
+                              <Users className="size-3.5" /> {d.seatsLeft} seats left
+                            </span>
+                          )
+                        )}
+                        {d.price !== undefined && <span className="font-semibold text-navy">{formatPrice(d.price)}</span>}
+                      </div>
+                    </div>
+                    {d.note && <p className="mt-1 text-sm font-medium text-brand-orange-ink">{d.note}</p>}
+                    {(d.reportingTime || d.pickupPoints.length > 0) && (
+                      <div className="mt-2 flex flex-col gap-1 text-sm text-foreground/80">
+                        {d.reportingTime && (
+                          <p className="flex items-center gap-1.5">
+                            <Clock className="size-3.5 text-brand-blue-dark" /> Reporting time {d.reportingTime}
+                          </p>
+                        )}
+                        {d.pickupPoints.map((p) => (
+                          <p key={p.place} className="flex items-center gap-1.5">
+                            <MapPin className="size-3.5 text-brand-blue-dark" /> {p.place}
+                            {p.time && <span className="text-muted-foreground">· {p.time}</span>}
+                          </p>
+                        ))}
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </ScrollReveal>
+          )}
+
+          {pkg.travellerNotes && pkg.travellerNotes.length > 0 && (
+            <ScrollReveal className="mt-8">
+              <h2 className="font-heading text-lg font-bold text-navy">Good to know</h2>
+              <ul className="mt-3 flex flex-col gap-1.5 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-foreground/10">
+                {pkg.travellerNotes.map((note) => (
+                  <li key={note} className="flex items-start gap-2 text-sm text-foreground/80">
+                    <Info className="mt-0.5 size-4 shrink-0 text-brand-blue-dark" /> {note}
+                  </li>
+                ))}
+              </ul>
+            </ScrollReveal>
+          )}
+
           {terms && (
             <ScrollReveal className="mt-8">
               <h2 className="font-heading text-lg font-bold text-navy">Policies</h2>
@@ -268,11 +326,18 @@ function PriceBox({ pkg }: { pkg: TravelPackage; mapSrc: string | null }) {
         </p>
         {pkg.startDates.length > 0 ? (
           <div className="flex flex-wrap gap-1.5">
-            {pkg.startDates.map((date) => (
-              <span key={date} className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-navy">
-                {formatDate(date)}
-              </span>
-            ))}
+            {pkg.startDates.map((date) => {
+              const soldOut = pkg.departures?.some((d) => d.date === date && d.status === "SOLD_OUT");
+              return (
+                <span
+                  key={date}
+                  className={`rounded-full px-2.5 py-1 text-xs font-medium ${soldOut ? "bg-amber-50 text-amber-800 line-through" : "bg-muted text-navy"}`}
+                  title={soldOut ? "Sold out" : undefined}
+                >
+                  {formatDate(date)}
+                </span>
+              );
+            })}
           </div>
         ) : (
           <p className="text-sm text-muted-foreground">Dates coming soon</p>

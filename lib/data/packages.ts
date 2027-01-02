@@ -1,3 +1,4 @@
+import type { DepartureInfo } from "@/lib/departures";
 import type { Region } from "./destinations";
 
 export type TripCategory =
@@ -67,6 +68,10 @@ export type TravelPackage = {
   addOns: PriceLine[];
   /** Which terms set applies (see lib/data/terms.ts). */
   termsSlug?: string;
+  /** Departures set up in the admin (open and sold out). Empty/undefined = only `startDates`. */
+  departures?: DepartureInfo[];
+  /** "Good to know" notes for travellers, shown on the trip page. */
+  travellerNotes?: string[];
 };
 
 // Lines every client inclusion/exclusion sheet shares, kept in the client's own wording.
