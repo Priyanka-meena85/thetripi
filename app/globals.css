@@ -177,8 +177,17 @@
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
 }
+/* Footer plains: glints of light travel downstream, and the sea's wave rows slide by one period. */
+.footer-river-flow { animation: river-flow 2.6s linear infinite; }
+@keyframes river-flow {
+  to { stroke-dashoffset: -29; }
+}
+.footer-wave { animation: wave-slide 16s linear infinite; }
+@keyframes wave-slide {
+  to { transform: translateX(-90px); }
+}
 @media (prefers-reduced-motion: reduce) {
-  .footer-clouds { animation: none !important; }
+  .footer-clouds, .footer-river-flow, .footer-wave { animation: none !important; }
 }
 
 /* Homepage rhythm: alternate band grounds so neighbouring sections read as separate stops.
