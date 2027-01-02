@@ -23,6 +23,8 @@ export function NotificationsBell({ items, count }: { items: NotificationItem[];
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
+        aria-label={count > 0 ? `Notifications (${count})` : "Notifications"}
+        aria-expanded={open}
         className="relative flex size-9 items-center justify-center rounded-full text-foreground/70 transition-colors hover:bg-muted"
       >
         <Bell className="size-5" />

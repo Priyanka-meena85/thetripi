@@ -6,15 +6,18 @@ import { Trash2 } from "lucide-react";
 export function DeleteButton({
   action,
   label = "item",
+  confirmText,
 }: {
   action: () => Promise<void>;
   label?: string;
+  /** Replaces the default "Delete this …? This cannot be undone." question. */
+  confirmText?: string;
 }) {
   return (
     <form
       action={action}
       onSubmit={(e) => {
-        if (!window.confirm(`Delete this ${label}? This cannot be undone.`)) {
+        if (!window.confirm(confirmText ?? `Delete this ${label}? This cannot be undone.`)) {
           e.preventDefault();
         }
       }}

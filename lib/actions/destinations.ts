@@ -59,7 +59,7 @@ export async function createDestination(formData: FormData) {
   });
 
   revalidateDestinationPaths(destination.slug);
-  redirect("/admin/destinations");
+  redirect("/admin/destinations?saved=1");
 }
 
 export async function updateDestination(id: string, formData: FormData) {
@@ -84,7 +84,7 @@ export async function updateDestination(id: string, formData: FormData) {
   });
 
   revalidateDestinationPaths(destination.slug);
-  redirect("/admin/destinations");
+  redirect("/admin/destinations?saved=1");
 }
 
 export async function deleteDestination(id: string) {

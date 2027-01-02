@@ -4,11 +4,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import Link from "next/link";
+import { prisma } from "@/lib/db";
 
 import { SubmitButton } from "@/components/admin/submit-button";
 
 export const metadata: Metadata = { title: "New lead" };
-export default function NewLeadPage() {
+export default async function NewLeadPage() {
+  const trips = await prisma.package.findMany({ orderBy: { title: "asc" }, select: { slug: true, title: true } });
   return (
     <div>
       <h1 className="font-heading text-2xl font-bold text-navy">Add lead</h1>
@@ -30,8 +32,20 @@ export default function NewLeadPage() {
           </div>
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="packageSlug">Package slug (optional)</Label>
-          <Input id="packageSlug" name="packageSlug" placeholder="e.g. spiti-valley-circuit" />
+          <Label htmlFor="packageSlug">Trip they asked about (optional)</Label>
+          <select
+            id="packageSlug"
+            name="packageSlug"
+            defaultValue=""
+            className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          >
+            <option value="">Not sure yet</option>
+            {trips.map((t) => (
+              <option key={t.slug} value={t.slug}>
+                {t.title}
+              </option>
+            ))}
+          </select>
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="message">Notes</Label>

@@ -9,7 +9,7 @@ import {
   type DepartureStatus,
 } from "@/lib/departures";
 import { DeleteButton } from "@/components/admin/delete-button";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/admin/submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -139,9 +139,9 @@ export function DeparturesPanel({
                 <form action={updateDeparture.bind(null, d.id)} className="flex flex-col gap-4">
                   <DepartureFields d={d} idPrefix={d.id} />
                   <div className="flex items-center justify-between gap-2">
-                    <Button type="submit" size="sm" className="bg-navy text-white hover:bg-navy-light">
+                    <SubmitButton size="sm" className="bg-navy text-white hover:bg-navy-light">
                       Save departure
-                    </Button>
+                    </SubmitButton>
                   </div>
                 </form>
                 <div className="mt-2 flex justify-end">
@@ -159,9 +159,9 @@ export function DeparturesPanel({
         </summary>
         <form action={createDeparture.bind(null, packageId)} className="mt-4 flex flex-col gap-4">
           <DepartureFields idPrefix="new" />
-          <Button type="submit" size="sm" className="self-start bg-navy text-white hover:bg-navy-light">
+          <SubmitButton size="sm" className="self-start bg-navy text-white hover:bg-navy-light">
             Add departure
-          </Button>
+          </SubmitButton>
         </form>
       </details>
     </section>

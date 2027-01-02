@@ -73,7 +73,8 @@ export default async function FaqsPage() {
                 size="sm"
                 confirmMessage="Delete this FAQ?"
               >
-                <Trash2 className="size-3.5" />
+                <Trash2 className="size-3.5" aria-hidden />
+                <span className="sr-only">Delete FAQ</span>
               </ActionButton>
             </div>
             <details className="group mt-3">

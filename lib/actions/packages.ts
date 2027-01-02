@@ -128,7 +128,7 @@ export async function createPackage(formData: FormData) {
   // Dates are added as departures on the edit page, which this sends the admin to next.
   const created = await prisma.package.create({ data: { ...data, startDates: "[]" } });
   revalidatePackagePaths(data.slug);
-  redirect(`/admin/packages/${created.id}#departures`);
+  redirect(`/admin/packages/${created.id}?saved=1#departures`);
 }
 
 export async function updatePackage(id: string, formData: FormData) {
@@ -138,7 +138,7 @@ export async function updatePackage(id: string, formData: FormData) {
 
   await prisma.package.update({ where: { id }, data });
   revalidatePackagePaths(data.slug);
-  redirect("/admin/packages");
+  redirect(`/admin/packages/${id}?saved=1`);
 }
 
 export async function deletePackage(id: string) {

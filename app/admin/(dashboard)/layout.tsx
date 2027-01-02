@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { AdminSidebar } from "@/components/admin/admin-sidebar";
 import { NotificationsBell } from "@/components/admin/notifications-bell";
+import { SavedNotice } from "@/components/admin/saved-notice";
 import { getSession } from "@/lib/session";
 import { getNotifications } from "@/lib/db/notifications";
 
@@ -25,6 +26,9 @@ export default async function AdminDashboardLayout({ children }: { children: Rea
           <NotificationsBell items={notifications.items} count={notifications.count} />
           <div className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-navy via-brand-blue to-brand-orange" />
         </div>
+        <Suspense>
+          <SavedNotice />
+        </Suspense>
         <div className="mx-auto max-w-6xl px-6 py-8">{children}</div>
       </main>
     </div>
