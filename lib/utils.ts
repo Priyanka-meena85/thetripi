@@ -31,5 +31,7 @@ export function formatPriceOrRequest(amount?: number | null) {
 
 /** "6N/7D", or "6N" until the client confirms the day count. */
 export function formatDuration(nights: number, days?: number) {
-  return days ? `${nights}N/${days}D` : `${nights}N`;
+  // The client's own wording, e.g. "7 Days & 8 Nights".
+  const n = `${nights} ${nights === 1 ? "Night" : "Nights"}`;
+  return days ? `${days} ${days === 1 ? "Day" : "Days"} & ${n}` : n;
 }
