@@ -48,8 +48,6 @@ export const FOOTER_LINKS = {
     { label: "Reviews", href: "/reviews" },
   ],
   services: [
-    { label: "Flight Booking", href: "/flight-booking" },
-    { label: "Hotel Booking", href: "/hotel-booking" },
     { label: "Visa Assistance", href: "/visa-assistance" },
     { label: "Travel Insurance", href: "/travel-insurance" },
   ],

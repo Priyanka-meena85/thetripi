@@ -18,8 +18,6 @@ const STATIC_ROUTES = [
   "/corporate-tours",
   "/customize-trip",
   "/personal-trip",
-  "/flight-booking",
-  "/hotel-booking",
   "/visa-assistance",
   "/travel-insurance",
   "/policies/privacy",
