@@ -3,10 +3,15 @@ import { prisma } from "@/lib/db";
 import { updatePackage } from "@/lib/actions/packages";
 import { PackageForm } from "@/components/admin/package-form";
 import type { TripCategory, ItineraryDay } from "@/lib/data/packages";
+import { DeparturesPanel } from "@/components/admin/departures-panel";
+import { TRIP_STATUS_META, type TripStatus } from "@/lib/departures";
 
 export default async function EditPackagePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const pkg = await prisma.package.findUnique({ where: { id } });
+  const pkg = await prisma.package.findUnique({
+    where: { id },
+    include: { departures: { orderBy: { startDate: "asc" } } },
+  });
 
   if (!pkg) notFound();
 
@@ -15,7 +20,15 @@ export default async function EditPackagePage({ params }: { params: Promise<{ id
   return (
     <div>
       <h1 className="font-heading text-2xl font-bold text-navy">Edit package</h1>
-      <p className="mt-1 text-sm text-muted-foreground">{pkg.title}</p>
+      <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+        {pkg.title}
+        <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${TRIP_STATUS_META[pkg.status as TripStatus]?.badgeClass ?? ""}`}>
+          {TRIP_STATUS_META[pkg.status as TripStatus]?.label ?? pkg.status}
+        </span>
+        <a href="#departures" className="text-xs font-medium text-brand-blue-dark hover:underline">
+          Jump to departures ({pkg.departures.length})
+        </a>
+      </p>
       <PackageForm
         action={updatePackageWithId}
         submitLabel="Save changes"
@@ -47,8 +60,12 @@ export default async function EditPackagePage({ params }: { params: Promise<{ id
           pricingTiers: JSON.parse(pkg.pricingTiers),
           addOns: JSON.parse(pkg.addOns),
           termsSlug: pkg.termsSlug,
+          status: pkg.status,
+          travellerNotes: JSON.parse(pkg.travellerNotes) as string[],
+          internalNotes: pkg.internalNotes,
         }}
       />
+      <DeparturesPanel packageId={pkg.id} departures={pkg.departures} tripPrice={pkg.price} />
     </div>
   );
 }

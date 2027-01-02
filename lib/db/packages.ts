@@ -13,6 +13,38 @@ function jsonArray(value: string, field: string, slug: string): never[] {
   return [];
 }
 import type { Region } from "@/lib/data/destinations";
+import { parsePickupPoints, type DepartureInfo } from "@/lib/departures";
+
+type DepartureRow = {
+  startDate: string;
+  status: string;
+  reportingTime: string | null;
+  pickupPoints: string;
+  seatsLeft: number | null;
+  priceOverride: number | null;
+  publicNote: string | null;
+};
+
+/** Only published trips reach the website; drafts and archived trips stay in the admin. */
+const PUBLISHED = { status: "PUBLISHED" } as const;
+
+/** Departures in date order, with the fields the website may show (no captain or team notes). */
+const WITH_DEPARTURES = {
+  include: {
+    departures: {
+      orderBy: { startDate: "asc" as const },
+      select: {
+        startDate: true,
+        status: true,
+        reportingTime: true,
+        pickupPoints: true,
+        seatsLeft: true,
+        priceOverride: true,
+        publicNote: true,
+      },
+    },
+  },
+};
 
 type PackageRow = {
   slug: string;
@@ -42,9 +74,28 @@ type PackageRow = {
   pricingTiers: string;
   addOns: string;
   termsSlug: string | null;
+  travellerNotes?: string;
+  departures?: DepartureRow[];
 };
 
+function toDepartureInfo(d: DepartureRow): DepartureInfo[] {
+  if (d.status !== "OPEN" && d.status !== "SOLD_OUT") return [];
+  return [
+    {
+      date: d.startDate,
+      status: d.status,
+      reportingTime: d.reportingTime ?? undefined,
+      pickupPoints: parsePickupPoints(d.pickupPoints),
+      seatsLeft: d.seatsLeft ?? undefined,
+      price: d.priceOverride ?? undefined,
+      note: d.publicNote ?? undefined,
+    },
+  ];
+}
+
 function toPackage(row: PackageRow): TravelPackage {
+  // Once a trip has departures in the admin, they are the source of its dates.
+  const departures = row.departures?.length ? row.departures.flatMap(toDepartureInfo) : undefined;
   return {
     slug: row.slug,
     title: row.title,
@@ -64,7 +115,7 @@ function toPackage(row: PackageRow): TravelPackage {
     badge: (row.badge ?? undefined) as TravelPackage["badge"],
     image: row.image ?? undefined,
     gallery: jsonArray(row.gallery, "gallery", row.slug),
-    startDates: jsonArray(row.startDates, "startDates", row.slug),
+    startDates: departures ? departures.map((d) => d.date) : jsonArray(row.startDates, "startDates", row.slug),
     overview: row.overview ?? undefined,
     itinerary: jsonArray(row.itinerary, "itinerary", row.slug),
     inclusions: jsonArray(row.inclusions, "inclusions", row.slug),
@@ -73,38 +124,41 @@ function toPackage(row: PackageRow): TravelPackage {
     pricingTiers: jsonArray(row.pricingTiers, "pricingTiers", row.slug),
     addOns: jsonArray(row.addOns, "addOns", row.slug),
     termsSlug: row.termsSlug ?? undefined,
+    departures,
+    travellerNotes: row.travellerNotes ? jsonArray(row.travellerNotes, "travellerNotes", row.slug) : [],
   };
 }
 
 export async function getAllPackages(): Promise<TravelPackage[]> {
-  const rows = await prisma.package.findMany({ orderBy: { createdAt: "asc" } });
+  const rows = await prisma.package.findMany({ where: PUBLISHED, orderBy: { createdAt: "asc" }, ...WITH_DEPARTURES });
   return rows.map(toPackage);
 }
 
 export async function getPackageBySlug(slug: string): Promise<TravelPackage | undefined> {
-  const row = await prisma.package.findUnique({ where: { slug } });
+  const row = await prisma.package.findFirst({ where: { slug, ...PUBLISHED }, ...WITH_DEPARTURES });
   return row ? toPackage(row) : undefined;
 }
 
 export async function getPackagesByDestination(destinationSlug: string): Promise<TravelPackage[]> {
-  const rows = await prisma.package.findMany({ where: { destinationSlug } });
+  const rows = await prisma.package.findMany({ where: { destinationSlug, ...PUBLISHED }, ...WITH_DEPARTURES });
   return rows.map(toPackage);
 }
 
 export async function getPackageCountsByDestination(): Promise<Record<string, number>> {
-  const rows = await prisma.package.groupBy({ by: ["destinationSlug"], _count: { _all: true } });
+  const rows = await prisma.package.groupBy({ by: ["destinationSlug"], where: PUBLISHED, _count: { _all: true } });
   return Object.fromEntries(rows.map((r) => [r.destinationSlug, r._count._all]));
 }
 
 export async function getBestSellers(): Promise<TravelPackage[]> {
-  const rows = await prisma.package.findMany({ where: { badge: "Best Seller" } });
+  const rows = await prisma.package.findMany({ where: { badge: "Best Seller", ...PUBLISHED }, ...WITH_DEPARTURES });
   return rows.map(toPackage);
 }
 
 export async function getBudgetTrips(maxPrice = 25000): Promise<TravelPackage[]> {
   const rows = await prisma.package.findMany({
     // `NOT badge = x` drops rows whose badge is NULL in SQL, so spell the null case out.
-    where: { price: { lte: maxPrice }, OR: [{ badge: null }, { badge: { not: "Best Seller" } }] },
+    where: { price: { lte: maxPrice }, OR: [{ badge: null }, { badge: { not: "Best Seller" } }], ...PUBLISHED },
+    ...WITH_DEPARTURES,
   });
   return rows.map(toPackage);
 }

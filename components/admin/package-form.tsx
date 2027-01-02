@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ItineraryEditor } from "@/components/admin/itinerary-editor";
 import { ImageUpload } from "@/components/admin/image-upload";
 import { CATEGORY_LABELS, type TripCategory, type ItineraryDay } from "@/lib/data/packages";
+import { TRIP_STATUSES, TRIP_STATUS_META } from "@/lib/departures";
 
 export type PackageFormValues = {
   slug: string;
@@ -35,6 +36,9 @@ export type PackageFormValues = {
   pricingTiers: { label: string; price: number }[];
   addOns: { label: string; price: number }[];
   termsSlug: string | null;
+  status: string;
+  travellerNotes: string[];
+  internalNotes: string | null;
 };
 
 const ALL_CATEGORIES = Object.keys(CATEGORY_LABELS) as TripCategory[];
@@ -56,6 +60,21 @@ export function PackageForm({
       <section className="rounded-2xl border border-border bg-white p-5 shadow-sm">
         <h2 className="font-heading text-base font-semibold text-navy">Basics</h2>
         <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <div className="flex flex-col gap-1.5 sm:col-span-2">
+            <Label htmlFor="status">Status</Label>
+            <select
+              id="status"
+              name="status"
+              defaultValue={v?.status ?? "DRAFT"}
+              className="h-9 max-w-md rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            >
+              {TRIP_STATUSES.map((s) => (
+                <option key={s} value={s}>
+                  {TRIP_STATUS_META[s].label}: {TRIP_STATUS_META[s].hint}
+                </option>
+              ))}
+            </select>
+          </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="title">Title</Label>
             <Input id="title" name="title" required defaultValue={v?.title} />
@@ -96,7 +115,7 @@ export function PackageForm({
       </section>
 
       <section className="rounded-2xl border border-border bg-white p-5 shadow-sm">
-        <h2 className="font-heading text-base font-semibold text-navy">Pricing & ratings</h2>
+        <h2 className="font-heading text-base font-semibold text-navy">Length & pricing</h2>
         <div className="mt-4 grid grid-cols-2 gap-5 sm:grid-cols-4">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="nights">Nights</Label>
@@ -115,15 +134,7 @@ export function PackageForm({
             <Input id="oldPrice" name="oldPrice" type="number" min={0} defaultValue={v?.oldPrice ?? undefined} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="rating">Rating (real reviews only)</Label>
-            <Input id="rating" name="rating" type="number" step="0.1" min={0} max={5} defaultValue={v?.rating ?? undefined} />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="reviewCount">Review count</Label>
-            <Input id="reviewCount" name="reviewCount" type="number" min={0} required defaultValue={v?.reviewCount ?? 0} />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="seatsLeft">Seats left (optional)</Label>
+            <Label htmlFor="seatsLeft">Seats left (only for trips without departures)</Label>
             <Input id="seatsLeft" name="seatsLeft" type="number" min={0} defaultValue={v?.seatsLeft ?? undefined} />
           </div>
           <div className="flex flex-col gap-1.5">
@@ -174,10 +185,6 @@ export function PackageForm({
             <Label htmlFor="gallery">Gallery image URLs (one per line)</Label>
             <Textarea id="gallery" name="gallery" rows={4} defaultValue={v?.gallery.join("\n")} />
             <ImageUpload kind="trip" slug={v?.slug} target="gallery" multiple label="Upload gallery photos" />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="startDates">Start dates (ISO, one per line)</Label>
-            <Textarea id="startDates" name="startDates" rows={3} placeholder="2027-03-14" defaultValue={v?.startDates.join("\n")} />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="overview">Overview (optional)</Label>
@@ -236,6 +243,29 @@ export function PackageForm({
             <Textarea id="exclusions" name="exclusions" rows={5} defaultValue={v?.exclusions.join("\n")} />
           </div>
         </div>
+      </section>
+
+      <section className="rounded-2xl border border-border bg-white p-5 shadow-sm">
+        <h2 className="font-heading text-base font-semibold text-navy">Notes</h2>
+        <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="travellerNotes">Good to know, for travellers (one per line, shown on the trip page)</Label>
+            <Textarea
+              id="travellerNotes"
+              name="travellerNotes"
+              rows={5}
+              placeholder={"Carry a valid photo ID\nWarm clothes for the nights"}
+              defaultValue={v?.travellerNotes.join("\n")}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="internalNotes">Team notes (never shown on the website)</Label>
+            <Textarea id="internalNotes" name="internalNotes" rows={5} defaultValue={v?.internalNotes ?? undefined} />
+          </div>
+        </div>
+        <p className="mt-3 text-xs text-muted-foreground">
+          Dates, reporting times and pickup points are set per departure, in the Departures section below the form.
+        </p>
       </section>
 
       <div className="flex items-center gap-3">

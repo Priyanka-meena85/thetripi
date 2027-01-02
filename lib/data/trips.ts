@@ -14,12 +14,19 @@ export type UpcomingDeparture = {
   /** Only when the client has given a real seat count. */
   seatsLeft?: number;
   image?: string;
+  soldOut?: boolean;
+  reportingTime?: string;
+  note?: string;
 };
 
 export function buildDepartures(packages: TravelPackage[]): UpcomingDeparture[] {
   const departures: UpcomingDeparture[] = [];
   for (const pkg of packages) {
-    pkg.startDates.forEach((date) => {
+    // Admin-managed departures when the trip has them, otherwise the plain date list.
+    const list = pkg.departures ?? pkg.startDates.map((date) => ({ date, status: "OPEN" as const }));
+    list.forEach((dep) => {
+      const date = dep.date;
+      const info = "pickupPoints" in dep ? dep : undefined;
       departures.push({
         id: `${pkg.slug}-${date}`,
         date,
@@ -28,10 +35,13 @@ export function buildDepartures(packages: TravelPackage[]): UpcomingDeparture[] 
         title: pkg.title,
         destination: pkg.destinationName,
         departureCity: pkg.departureCity,
-        price: pkg.price,
+        price: info?.price ?? pkg.price,
         nights: pkg.nights,
-        seatsLeft: pkg.seatsLeft,
+        seatsLeft: info ? info.seatsLeft : pkg.seatsLeft,
         image: pkg.image,
+        soldOut: dep.status === "SOLD_OUT" || undefined,
+        reportingTime: info?.reportingTime,
+        note: info?.note,
       });
     });
   }
