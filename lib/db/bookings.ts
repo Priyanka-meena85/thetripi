@@ -1,5 +1,8 @@
 import { prisma } from "@/lib/db";
-import type { BookingStatus } from "@/lib/sales";
+import { revalidatePath } from "next/cache";
+import { logActivity } from "@/lib/db/activity";
+import { formatSequence, yearPrefix } from "@/lib/numbering";
+import type { BookingStatus, BookingType } from "@/lib/sales";
 import { paginationArgs, pageCount, type PageResult } from "@/lib/pagination";
 
 function bookingsWhere(filter?: { status?: BookingStatus; search?: string }) {
@@ -121,4 +124,61 @@ export async function getRevenueTrend(days = 30) {
 export async function getBookingCountByStatus() {
   const rows = await prisma.booking.groupBy({ by: ["status"], _count: { _all: true } });
   return Object.fromEntries(rows.map((r) => [r.status, r._count._all])) as Record<string, number>;
+}
+
+async function nextBookingNumber() {
+  const count = await prisma.booking.count({ where: { bookingNumber: { startsWith: yearPrefix("BK") } } });
+  return formatSequence("BK", count + 1);
+}
+
+/**
+ * Creates a booking row. Server-only helper: callers (server actions) must check
+ * the session first. It lives here rather than in lib/actions so it isn't exposed
+ * as a callable server action.
+ */
+export async function createBookingRecord(input: {
+  customerId: string;
+  leadId?: string | null;
+  quotationId?: string | null;
+  packageSlug?: string | null;
+  packageTitle: string;
+  type?: BookingType;
+  referenceNumber?: string | null;
+  travelers: number;
+  departureDate?: Date | null;
+  serviceEndDate?: Date | null;
+  totalAmount: number;
+  notes?: string | null;
+  createdByName?: string;
+  createdByUserId?: string;
+}) {
+  const bookingNumber = await nextBookingNumber();
+
+  const booking = await prisma.booking.create({
+    data: {
+      bookingNumber,
+      customerId: input.customerId,
+      leadId: input.leadId ?? null,
+      quotationId: input.quotationId ?? null,
+      packageSlug: input.packageSlug ?? null,
+      packageTitle: input.packageTitle,
+      type: input.type ?? "PACKAGE",
+      referenceNumber: input.referenceNumber ?? null,
+      travelers: input.travelers,
+      departureDate: input.departureDate ?? null,
+      serviceEndDate: input.serviceEndDate ?? null,
+      totalAmount: input.totalAmount,
+      notes: input.notes ?? null,
+    },
+  });
+
+  await logActivity({
+    userId: input.createdByUserId,
+    action: "booking.created",
+    detail: `${input.createdByName ?? "Someone"} created booking ${booking.bookingNumber}`,
+  });
+
+  revalidatePath("/admin");
+  revalidatePath("/admin/bookings");
+  return booking;
 }

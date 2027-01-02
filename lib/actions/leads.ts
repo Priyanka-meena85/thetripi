@@ -7,7 +7,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { logActivity } from "@/lib/db/activity";
-import { getSession, requireStaff } from "@/lib/session";
+import { getSession, requireOwner, requireStaff } from "@/lib/session";
 import { assertWithinRateLimit } from "@/lib/rate-limit";
 import type { LeadStatus } from "@/lib/leads";
 import { LEAD_STATUSES } from "@/lib/leads";
@@ -52,8 +52,11 @@ export async function createLeadPublic(input: {
   message?: string;
   source: string;
   packageSlug?: string;
+  /** Hidden spam-trap field: people never see it, so any value means a bot. */
+  website?: string;
 }) {
   await assertWithinRateLimit("lead", 5, 10 * 60 * 1000); // 5 enquiries / 10 min / IP
+  if (input.website?.trim()) return; // pretend success so the bot moves on
   const data = parseInput(leadPublicSchema, input);
 
   await prisma.lead.create({
@@ -167,6 +170,7 @@ export async function addLeadNote(id: string, formData: FormData) {
 export async function deleteLead(id: string) {
   await requireStaff();
   const session = await getSession();
+  if (!(await requireOwner())) throw new Error("Only the owner can delete a lead.");
   const lead = await prisma.lead.delete({ where: { id } });
 
   await logActivity({

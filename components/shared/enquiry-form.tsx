@@ -39,6 +39,7 @@ export function EnquiryForm({
         message: String(formData.get("message") ?? "") || undefined,
         source: context ?? "unknown",
         packageSlug: extractPackageSlug(context),
+        website: String(formData.get("website") ?? ""),
       });
       setSubmitted(true);
     } catch {
@@ -61,7 +62,9 @@ export function EnquiryForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="@container flex flex-col gap-3">
+    <form onSubmit={handleSubmit} className="@container relative flex flex-col gap-3">
+      {/* Spam trap: hidden from people, filled in by bots. */}
+      <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-px w-px opacity-0" />
       <div className="grid gap-3 @sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="name">Full name</Label>

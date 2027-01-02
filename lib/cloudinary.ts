@@ -56,6 +56,14 @@ export function isOurImageUrl(url: string) {
   return ourPublicId(url) !== null;
 }
 
+/**
+ * An image reference the site may store and render: one of our Cloudinary uploads or a
+ * file shipped in /public (a single leading slash, so "//evil.example" doesn't count).
+ */
+export function isAllowedImageRef(url: string) {
+  return isOurImageUrl(url) || /^\/(?!\/)[\w./-]+$/.test(url);
+}
+
 /** Remove an uploaded image (and its CDN copies). Best effort: a failure is logged, not thrown. */
 export async function destroyImage(url: string) {
   const cfg = cloudinaryConfig();

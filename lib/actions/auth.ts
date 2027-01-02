@@ -24,9 +24,6 @@ export async function loginAction(formData: FormData) {
 
   const result = await attemptLogin(email, password);
   if (!result.ok) {
-    if (result.reason === "locked") {
-      redirect(`/admin/login?error=locked&retry=${result.retryAfterMinutes}&next=${encodeURIComponent(next)}`);
-    }
     redirect(`/admin/login?error=1&next=${encodeURIComponent(next)}`);
   }
   const user = result.user;

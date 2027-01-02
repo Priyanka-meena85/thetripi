@@ -73,11 +73,14 @@ export async function approveRefund(id: string) {
   const owner = await requireOwner();
   if (!owner) throw new Error("Only the owner can approve a refund.");
 
-  const refund = await prisma.refund.update({
-    where: { id },
+  // Only move the refund on from the expected step, so a double click or a stale
+  // page can't approve a rejected refund or process one twice.
+  const { count } = await prisma.refund.updateMany({
+    where: { id, status: "REQUESTED" },
     data: { status: "APPROVED", approvedById: owner.userId },
-    include: { booking: true },
   });
+  if (count !== 1) throw new Error("This refund has already moved on. Refresh the page.");
+  const refund = await prisma.refund.findUniqueOrThrow({ where: { id }, include: { booking: true } });
 
   await logActivity({
     userId: owner.userId,
@@ -93,11 +96,14 @@ export async function rejectRefund(id: string) {
   const owner = await requireOwner();
   if (!owner) throw new Error("Only the owner can reject a refund.");
 
-  const refund = await prisma.refund.update({
-    where: { id },
+  // Only move the refund on from the expected step, so a double click or a stale
+  // page can't approve a rejected refund or process one twice.
+  const { count } = await prisma.refund.updateMany({
+    where: { id, status: "REQUESTED" },
     data: { status: "REJECTED", approvedById: owner.userId },
-    include: { booking: true },
   });
+  if (count !== 1) throw new Error("This refund has already moved on. Refresh the page.");
+  const refund = await prisma.refund.findUniqueOrThrow({ where: { id }, include: { booking: true } });
 
   await logActivity({
     userId: owner.userId,
@@ -113,15 +119,18 @@ export async function markRefundProcessed(id: string) {
   const owner = await requireOwner();
   if (!owner) throw new Error("Only the owner can mark a refund as processed.");
 
-  const refund = await prisma.refund.update({
-    where: { id },
+  // Only move the refund on from the expected step, so a double click or a stale
+  // page can't approve a rejected refund or process one twice.
+  const { count } = await prisma.refund.updateMany({
+    where: { id, status: "APPROVED" },
     data: { status: "PROCESSED", processedAt: new Date() },
-    include: { booking: true },
   });
+  if (count !== 1) throw new Error("This refund has already moved on. Refresh the page.");
+  const refund = await prisma.refund.findUniqueOrThrow({ where: { id }, include: { booking: true } });
 
   await prisma.booking.update({
     where: { id: refund.bookingId },
-    data: { amountPaid: Math.max(refund.booking.amountPaid - refund.amount, 0) },
+    data: { amountPaid: { decrement: Math.min(refund.amount, refund.booking.amountPaid) } },
   });
 
   await logActivity({

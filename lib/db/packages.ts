@@ -1,5 +1,17 @@
 import { prisma } from "@/lib/db";
 import type { TravelPackage, TripCategory } from "@/lib/data/packages";
+
+/** Reads a JSON list column; a damaged value shows as an empty list instead of breaking the page. */
+function jsonArray(value: string, field: string, slug: string): never[] {
+  try {
+    const parsed: unknown = JSON.parse(value);
+    if (Array.isArray(parsed)) return parsed as never[];
+  } catch {
+    // fall through
+  }
+  console.warn(`[packages] ${slug}.${field} is not a JSON list; showing it as empty`);
+  return [];
+}
 import type { Region } from "@/lib/data/destinations";
 
 type PackageRow = {
@@ -48,18 +60,18 @@ function toPackage(row: PackageRow): TravelPackage {
     rating: row.rating ?? undefined,
     reviewCount: row.reviewCount,
     seatsLeft: row.seatsLeft ?? undefined,
-    categories: JSON.parse(row.categories) as TripCategory[],
+    categories: jsonArray(row.categories, "categories", row.slug) as TripCategory[],
     badge: (row.badge ?? undefined) as TravelPackage["badge"],
     image: row.image ?? undefined,
-    gallery: JSON.parse(row.gallery),
-    startDates: JSON.parse(row.startDates),
+    gallery: jsonArray(row.gallery, "gallery", row.slug),
+    startDates: jsonArray(row.startDates, "startDates", row.slug),
     overview: row.overview ?? undefined,
-    itinerary: JSON.parse(row.itinerary),
-    inclusions: JSON.parse(row.inclusions),
-    exclusions: JSON.parse(row.exclusions),
-    stays: JSON.parse(row.stays),
-    pricingTiers: JSON.parse(row.pricingTiers),
-    addOns: JSON.parse(row.addOns),
+    itinerary: jsonArray(row.itinerary, "itinerary", row.slug),
+    inclusions: jsonArray(row.inclusions, "inclusions", row.slug),
+    exclusions: jsonArray(row.exclusions, "exclusions", row.slug),
+    stays: jsonArray(row.stays, "stays", row.slug),
+    pricingTiers: jsonArray(row.pricingTiers, "pricingTiers", row.slug),
+    addOns: jsonArray(row.addOns, "addOns", row.slug),
     termsSlug: row.termsSlug ?? undefined,
   };
 }
