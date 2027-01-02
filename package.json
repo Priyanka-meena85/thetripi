@@ -8,11 +8,15 @@
     "start": "next start",
     "lint": "eslint",
     "postinstall": "prisma generate",
-    "vercel-build": "prisma migrate deploy && tsx prisma/seed.ts && next build"
+    "db:migrate": "tsx scripts/db-migrate.ts",
+    "db:seed": "tsx prisma/seed.ts",
+    "vercel-build": "tsx scripts/db-migrate.ts && tsx prisma/seed.ts && next build"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
+    "@libsql/client": "^0.18.0",
     "@prisma/adapter-better-sqlite3": "^7.10.1",
+    "@prisma/adapter-libsql": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@tiptap/extension-image": "^3.35.4",
     "@tiptap/extension-link": "^3.35.4",

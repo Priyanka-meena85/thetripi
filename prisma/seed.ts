@@ -1,9 +1,9 @@
 import bcrypt from "bcryptjs";
-import { PrismaClient } from "@prisma/client";
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { packages } from "../lib/data/packages";
 import { faqs } from "../lib/data/faqs";
 import { destinations } from "../lib/data/destinations";
+import { createPrismaClient } from "../lib/db-client";
+import { dbTarget } from "../lib/db-target";
 
 try {
   process.loadEnvFile(".env");
@@ -11,7 +11,10 @@ try {
   // .env not present, or already loaded by the caller
 }
 
-const prisma = new PrismaClient({ adapter: new PrismaBetterSqlite3({ url: "file:./dev.db" }) });
+// Created after .env is loaded, so DATABASE_TARGET / TURSO_* from the file are seen.
+const target = dbTarget();
+const prisma = createPrismaClient();
+
 
 function cheapestTrip(destinationSlug: string) {
   const prices = packages.flatMap((p) => (p.destinationSlug === destinationSlug && p.price !== undefined ? [p.price] : []));
@@ -123,7 +126,7 @@ async function main() {
   }
 
   console.log(
-    `Seeded ${packages.length} trips, ${destinations.length} destinations and the FAQs; owner "${owner?.email ?? "(none: set OWNER_PASSWORD)"}", staff "${staff?.email ?? "(none: set DEMO_STAFF_PASSWORD)"}".`
+    `[${target.kind}] Seeded ${packages.length} trips, ${destinations.length} destinations and the FAQs; owner "${owner?.email ?? "(none: set OWNER_PASSWORD)"}", staff "${staff?.email ?? "(none: set DEMO_STAFF_PASSWORD)"}".`
 );
 }
 
