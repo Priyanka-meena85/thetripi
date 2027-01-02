@@ -45,10 +45,11 @@ const travelAgencyJsonLd = {
   url: SITE.url,
   logo: `${SITE.url}/logo.png`,
   description: SITE.description,
-  telephone: SITE.phone,
-  email: SITE.email,
-  address: { "@type": "PostalAddress", streetAddress: SITE.address },
-  sameAs: [SITE.instagram, SITE.facebook, SITE.youtube],
+  // Contact fields are left out while the client's details are pending (undefined keys are dropped).
+  telephone: SITE.phone ?? undefined,
+  email: SITE.email ?? undefined,
+  address: SITE.address ? { "@type": "PostalAddress", streetAddress: SITE.address } : undefined,
+  sameAs: [SITE.instagram, SITE.facebook, SITE.youtube].filter(Boolean),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

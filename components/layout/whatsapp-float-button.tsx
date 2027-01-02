@@ -6,6 +6,7 @@ import { useFooterVisible } from "@/components/shared/use-footer-visible";
 
 export function WhatsAppFloatButton() {
   const footerVisible = useFooterVisible();
+  if (!SITE.whatsapp) return null;
 
   return (
     <a

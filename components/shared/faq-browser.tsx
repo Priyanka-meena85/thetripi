@@ -94,12 +94,14 @@ export function FaqBrowser({
         )}
       </div>
 
+      {(SITE.whatsapp || SITE.phone) && (
       <div className="rounded-2xl bg-gradient-to-br from-navy to-brand-blue-dark p-6 text-white lg:sticky lg:top-24">
         <p className="font-heading text-base font-bold">Still have questions?</p>
         <p className="mt-1.5 text-sm text-white/70">
-          A trip expert replies on WhatsApp or call within the hour — no bots, no hold music.
+          Our team will get back to you.
         </p>
         <div className="mt-5 flex flex-col gap-2.5">
+          {SITE.whatsapp && (
           <a
             href={`https://wa.me/${SITE.whatsapp}`}
             target="_blank"
@@ -109,15 +111,19 @@ export function FaqBrowser({
             <MessageCircle className="size-4" />
             WhatsApp us
           </a>
+          )}
+          {SITE.phone && (
           <a
-            href={`tel:${SITE.phone}`}
+            href={`tel:${SITE.phone.replace(/\s/g, "")}`}
             className="flex items-center justify-center gap-2 rounded-full bg-white/10 px-4 py-2.5 text-sm font-semibold text-white ring-1 ring-white/20 transition-colors hover:bg-white/20"
           >
             <Phone className="size-4" />
-            {SITE.phoneDisplay}
+            {SITE.phoneDisplay ?? SITE.phone}
           </a>
+          )}
         </div>
       </div>
+      )}
     </div>
   );
 }

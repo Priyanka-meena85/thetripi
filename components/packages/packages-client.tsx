@@ -105,7 +105,9 @@ export function PackagesClient({ packages }: { packages: TravelPackage[] }) {
           Region
         </Label>
         <div className="flex flex-col gap-1.5">
-          {(["all", "india", "international"] as const).map((r) => (
+          {(["all", "india", "international"] as const)
+            .filter((r) => r === "all" || packages.some((p) => p.region === r))
+            .map((r) => (
             <button
               key={r}
               onClick={() => setRegion(r)}

@@ -25,8 +25,8 @@ export function formatDateShort(iso: string) {
 
 
 /** "₹12,999", or "Price on request" while the client has not priced the trip. */
-export function formatPriceOrRequest(amount?: number) {
-  return amount === undefined ? "Price on request" : formatPrice(amount);
+export function formatPriceOrRequest(amount?: number | null) {
+  return amount === undefined || amount === null ? "Price on request" : formatPrice(amount);
 }
 
 /** "6N/7D", or "6N" until the client confirms the day count. */

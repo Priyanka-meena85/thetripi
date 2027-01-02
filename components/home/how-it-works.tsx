@@ -7,9 +7,9 @@ import { ScrollReveal } from "@/components/shared/scroll-reveal";
 import { useReducedMotion } from "@/components/shared/use-reduced-motion";
 
 const STEPS = [
-  { icon: Search, title: "Pick a trip", description: "Browse group departures or tell us your dates and budget." },
-  { icon: CalendarCheck, title: "Share dates & confirm", description: "Pay a small deposit to lock your seat — balance due before departure." },
-  { icon: PlaneTakeoff, title: "Travel", description: "Meet your trip captain and enjoy a fully planned itinerary." },
+  { icon: Search, title: "Pick a trip", description: "Browse our group trips from Delhi, or tell us your dates and budget." },
+  { icon: CalendarCheck, title: "Share dates & confirm", description: "Register to book your seat. Full payment is due 7 days before the trip begins." },
+  { icon: PlaneTakeoff, title: "Travel", description: "Board in Delhi and travel with your trip captain." },
 ] as const;
 
 export function HowItWorks() {

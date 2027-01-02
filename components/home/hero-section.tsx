@@ -7,13 +7,13 @@ import { useRouter } from "next/navigation";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import { EASE_OUT_SOFT } from "@/components/shared/scroll-reveal";
 import { useReducedMotion } from "@/components/shared/use-reduced-motion";
-import { Search, MapPin, Globe2, Users, SlidersHorizontal, ChevronDown, CalendarDays } from "lucide-react";
+import { Search, MapPin, Compass, Users, SlidersHorizontal, ChevronDown, CalendarDays } from "lucide-react";
 import { CountUpStat } from "@/components/shared/count-up-stat";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { HERO_CHIPS, TRUST_STATS, DEPARTURE_CITIES } from "@/lib/constants";
-import { CATEGORY_LABELS, type TripCategory } from "@/lib/data/packages";
+import { HERO_CHIPS, DEPARTURE_CITIES } from "@/lib/constants";
+import { CATEGORY_LABELS, TRIP_STATS, type TripCategory } from "@/lib/data/packages";
 import { getNextDeparture, type UpcomingDeparture } from "@/lib/data/trips";
 import { formatDate } from "@/lib/utils";
 
@@ -99,7 +99,7 @@ export function HeroSection({ departures }: { departures: UpcomingDeparture[] })
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Where do you want to go? Try Nepal, Goa, Spiti..."
+              placeholder="Where do you want to go? Try Manali, Kedarnath, Nainital..."
               className="h-10 border-0 shadow-none focus-visible:ring-0"
             />
             <button
@@ -176,11 +176,11 @@ export function HeroSection({ departures }: { departures: UpcomingDeparture[] })
         >
           {HERO_CHIPS.map((chip) => (
             <Link
-              key={chip}
-              href={`/packages?q=${encodeURIComponent(chip.replace(/^🔥\s*/, ""))}`}
+              key={chip.label}
+              href={chip.href}
               className="rounded-full border border-white/30 bg-white/10 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition-colors hover:bg-white/20"
             >
-              {chip}
+              {chip.label}
             </Link>
           ))}
         </motion.div>
@@ -191,14 +191,14 @@ export function HeroSection({ departures }: { departures: UpcomingDeparture[] })
           transition={{ duration: 0.6, delay: 0.35 }}
           className="mt-5 flex flex-wrap items-center justify-center gap-3"
         >
-          <Link href="/packages?region=india">
+          <Link href="/packages">
             <Button variant="secondary" size="lg" className="gap-1.5 bg-white text-navy hover:bg-white/90">
-              <MapPin className="size-4" /> India Tours
+              <MapPin className="size-4" /> All Trips
             </Button>
           </Link>
-          <Link href="/packages?region=international">
+          <Link href="/customize-trip">
             <Button size="lg" className="gap-1.5 bg-navy text-white hover:bg-navy-light">
-              <Globe2 className="size-4" /> International Tours
+              <Compass className="size-4" /> Customise a Trip
             </Button>
           </Link>
         </motion.div>
@@ -209,7 +209,7 @@ export function HeroSection({ departures }: { departures: UpcomingDeparture[] })
           transition={{ duration: 0.6, delay: 0.45 }}
           className="mt-8 flex max-w-full flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-white/20 pt-5 text-xs font-medium text-white/90 sm:text-sm"
         >
-          {TRUST_STATS.map((stat) => (
+          {TRIP_STATS.map((stat) => (
             <span key={stat.label} className="flex items-center gap-1">
               <CountUpStat value={stat.value} className="font-heading font-bold text-white" />
               {stat.label}

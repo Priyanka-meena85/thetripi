@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Image from "next/image";
+import { TripImage } from "@/components/shared/trip-image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { format, parseISO } from "date-fns";
@@ -342,6 +342,7 @@ export function TripsyWizard({ open, onOpenChange }: { open: boolean; onOpenChan
                       Not quite right? A trip expert can build a fully custom itinerary around this.
                     </p>
                     <div className="flex shrink-0 flex-wrap gap-2">
+                      {SITE.whatsapp && (
                       <a
                         href={`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(
                           "Hi! I just used Tripsy to plan a trip and want to talk to an expert."
@@ -354,6 +355,7 @@ export function TripsyWizard({ open, onOpenChange }: { open: boolean; onOpenChan
                           WhatsApp an expert
                         </Button>
                       </a>
+                      )}
                       <Link href={packagesHref} onClick={() => handleClose(false)}>
                         <Button size="sm" className="bg-brand-orange-ink text-white hover:bg-brand-orange-dark">
                           View all matching trips
@@ -536,7 +538,7 @@ function StepContent({
                 answers.destinationSlug === d.slug ? "ring-emerald-500" : "ring-transparent hover:ring-foreground/10"
               )}
             >
-              <Image src={d.image} alt={d.name} fill sizes="200px" className="object-cover transition-transform duration-300 group-hover:scale-105" />
+              <TripImage src={d.image} alt={d.name} fill sizes="200px" className="object-cover transition-transform duration-300 group-hover:scale-105" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
               <span className="absolute bottom-2 left-2 font-heading text-sm font-semibold text-white">{d.name}</span>
               {answers.destinationSlug === d.slug && (

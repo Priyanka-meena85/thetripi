@@ -31,34 +31,34 @@ export default async function SettingsPage() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="phone">Phone</Label>
-            <Input id="phone" name="phone" defaultValue={settings?.phone || SITE.phoneDisplay} />
+            <Input id="phone" name="phone" defaultValue={settings?.phone || SITE.phoneDisplay || undefined} />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="whatsapp">WhatsApp number (digits only)</Label>
-            <Input id="whatsapp" name="whatsapp" defaultValue={settings?.whatsapp || SITE.whatsapp} />
+            <Input id="whatsapp" name="whatsapp" defaultValue={settings?.whatsapp || SITE.whatsapp || undefined} />
           </div>
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="email">Email</Label>
-          <Input id="email" name="email" type="email" defaultValue={settings?.email || SITE.email} />
+          <Input id="email" name="email" type="email" defaultValue={settings?.email || SITE.email || undefined} />
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="address">Address</Label>
-          <Textarea id="address" name="address" rows={2} defaultValue={settings?.address || SITE.address} />
+          <Textarea id="address" name="address" rows={2} defaultValue={settings?.address || SITE.address || undefined} />
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="instagram">Instagram URL</Label>
-            <Input id="instagram" name="instagram" defaultValue={settings?.instagram || SITE.instagram} />
+            <Input id="instagram" name="instagram" defaultValue={settings?.instagram || SITE.instagram || undefined} />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="facebook">Facebook URL</Label>
-            <Input id="facebook" name="facebook" defaultValue={settings?.facebook || SITE.facebook} />
+            <Input id="facebook" name="facebook" defaultValue={settings?.facebook || SITE.facebook || undefined} />
           </div>
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="mapEmbedUrl">Google Maps embed URL</Label>
-          <Input id="mapEmbedUrl" name="mapEmbedUrl" defaultValue={settings?.mapEmbedUrl || SITE.mapEmbedSrc} />
+          <Input id="mapEmbedUrl" name="mapEmbedUrl" defaultValue={settings?.mapEmbedUrl || SITE.mapEmbedSrc || undefined} />
         </div>
         <div className="mt-2">
           <Button type="submit" className="bg-navy text-white hover:bg-navy-light">

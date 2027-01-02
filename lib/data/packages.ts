@@ -140,8 +140,8 @@ export const packages: TravelPackage[] = [
   }),
   trip({
     ...HIMACHAL,
-    slug: "chalo-phadon-mein",
-    title: "Chalo Phadon Mein",
+    slug: "chalo-pahadon-mein",
+    title: "Chalo Pahadon Mein",
     mapQuery: "Kasol, Himachal Pradesh",
     categories: ["group"],
     stays: [{ place: "Manali", nights: 2 }, { place: "Kasol", nights: 1 }, { place: "Jibhi", nights: 1 }],
@@ -240,4 +240,14 @@ export const packages: TravelPackage[] = [
     ],
     exclusions: [...COMMON_EXCLUSIONS, "Anything not mentioned in Inclusions"],
   }),
+];
+
+const priced = packages.map((p) => p.price).filter((n): n is number => n != null);
+
+/** Hero / About figures, all counted from the trips above — nothing typed in by hand. */
+export const TRIP_STATS = [
+  { label: "group trips", value: String(packages.length) },
+  { label: "states", value: String(new Set(packages.map((p) => p.destinationSlug)).size) },
+  ...(priced.length ? [{ label: "trips from", value: `₹${Math.min(...priced).toLocaleString("en-IN")}` }] : []),
+  { label: "departures from", value: "Delhi" },
 ];

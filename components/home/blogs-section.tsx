@@ -7,6 +7,8 @@ import { formatDate } from "@/lib/utils";
 
 export async function BlogsSection() {
   const blogs = await getAllBlogs();
+  // No guides yet: leave the section out of the home page rather than show an empty band.
+  if (blogs.length === 0) return null;
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">

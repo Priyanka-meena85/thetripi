@@ -119,7 +119,7 @@ export default function HotelBookingPage() {
           </div>
         </div>
 
-        <QuotePanel icon={Hotel} title="Check availability" subtitle="Reply within the hour">
+        <QuotePanel icon={Hotel} title="Check availability" subtitle="We'll get back to you">
           <EnquiryForm context="hotel-booking" />
         </QuotePanel>
       </div>

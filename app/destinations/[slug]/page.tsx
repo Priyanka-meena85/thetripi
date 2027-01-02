@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { TripImage } from "@/components/shared/trip-image";
 import Link from "next/link";
 import { CalendarRange } from "lucide-react";
 import { getDestinationBySlug } from "@/lib/db/destinations";
@@ -57,7 +57,7 @@ export default async function DestinationPage({
   return (
     <div>
       <div className="relative h-[42vh] min-h-[320px] w-full overflow-hidden">
-        <Image src={destination.image} alt={destination.name} fill priority className="object-cover" />
+        <TripImage src={destination.image} alt={destination.name} fill priority className="object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-navy/80 via-navy/20 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
           <p className="text-xs font-semibold tracking-widest text-brand-blue uppercase">
@@ -106,7 +106,7 @@ export default async function DestinationPage({
             <div className="flex items-center gap-2 text-sm font-semibold text-navy">
               <CalendarRange className="size-4" /> Best time to visit
             </div>
-            <p className="mt-1 text-sm text-muted-foreground">{destination.bestTimeToVisit}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{destination.bestTimeToVisit ?? "Coming soon"}</p>
             <Link href="/customize-trip" className="mt-4 block">
               <Button className="w-full bg-brand-orange-ink text-white hover:bg-brand-orange-dark">
                 Customise a trip here

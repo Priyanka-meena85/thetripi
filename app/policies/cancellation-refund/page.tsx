@@ -1,45 +1,55 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageBanner } from "@/components/shared/page-banner";
+import { TERMS } from "@/lib/data/terms";
+import { packages } from "@/lib/data/packages";
 
-export const metadata: Metadata = { title: "Cancellation & Refund Policy" };
-
-const SLABS = [
-  { window: "30+ days before departure", refund: "Full refund minus ₹1,000 processing fee" },
-  { window: "15–29 days before departure", refund: "75% refund" },
-  { window: "7–14 days before departure", refund: "50% refund" },
-  { window: "Less than 7 days before departure", refund: "No refund" },
-];
+export const metadata: Metadata = {
+  title: "Cancellation & Refund Policy",
+  description: "Cancellation charges, credit shell and trip terms for TheTripi group trips.",
+  alternates: { canonical: "/policies/cancellation-refund" },
+};
 
 export default function CancellationRefundPage() {
   return (
     <div>
       <PageBanner title="Cancellation & Refund Policy" />
       <div className="mx-auto max-w-2xl px-4 py-12 text-sm leading-relaxed text-foreground/80 sm:px-6">
-        <p className="text-xs text-muted-foreground">Last updated: 1 January 2027</p>
-        <p className="mt-4">
-          Cancellation refunds are calculated based on how far ahead of the departure date you cancel:
-        </p>
-        <div className="mt-4 overflow-hidden rounded-xl ring-1 ring-foreground/10">
-          <table className="w-full text-sm">
-            <thead className="bg-muted text-left">
-              <tr>
-                <th className="px-4 py-2.5 font-semibold text-navy">Cancellation window</th>
-                <th className="px-4 py-2.5 font-semibold text-navy">Refund</th>
-              </tr>
-            </thead>
-            <tbody>
-              {SLABS.map((slab) => (
-                <tr key={slab.window} className="border-t border-border">
-                  <td className="px-4 py-2.5">{slab.window}</td>
-                  <td className="px-4 py-2.5">{slab.refund}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="mt-4">
-          Refunds are processed to the original payment method within 7–10 business days. Visa fees,
-          train/flight tickets and non-refundable hotel bookings are excluded from all refund slabs.
+        {Object.entries(TERMS).map(([slug, set]) => {
+          const trips = packages.filter((p) => p.termsSlug === slug);
+          return (
+            <section key={slug} className="mb-10">
+              <h2 className="font-heading text-lg font-bold text-navy">{set.title}</h2>
+              {trips.length > 0 && (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Applies to:{" "}
+                  {trips.map((p, i) => (
+                    <span key={p.slug}>
+                      {i > 0 && ", "}
+                      <Link href={`/packages/${p.slug}`} className="underline underline-offset-2 hover:text-navy">
+                        {p.title}
+                      </Link>
+                    </span>
+                  ))}
+                </p>
+              )}
+              <h3 className="mt-5 font-semibold text-navy">Cancellation policy</h3>
+              <ul className="mt-2 list-disc space-y-2 pl-5">
+                {set.cancellation.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+              <h3 className="mt-6 font-semibold text-navy">Terms &amp; conditions</h3>
+              <ul className="mt-2 list-disc space-y-2 pl-5">
+                {set.terms.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
+        <p className="rounded-xl bg-muted px-4 py-3 text-xs text-muted-foreground">
+          Policies for our Uttarakhand trips are coming soon.
         </p>
       </div>
     </div>

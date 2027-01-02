@@ -123,7 +123,7 @@ export default function FlightBookingPage() {
           </div>
         </div>
 
-        <QuotePanel icon={Plane} title="Get a flight quote" subtitle="Reply within the hour">
+        <QuotePanel icon={Plane} title="Get a flight quote" subtitle="We'll get back to you">
           <EnquiryForm context="flight-booking" />
         </QuotePanel>
       </div>

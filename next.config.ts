@@ -12,6 +12,10 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async redirects() {
+    // The client's spelling is "Chalo Pahadon Mein"; keep the old link working.
+    return [{ source: "/packages/chalo-phadon-mein", destination: "/packages/chalo-pahadon-mein", permanent: true }];
+  },
   async headers() {
     return [
       {

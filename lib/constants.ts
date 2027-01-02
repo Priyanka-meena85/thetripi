@@ -2,18 +2,18 @@ export const SITE = {
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://thetripi.com",
   name: "TheTripi",
   tagline: "Making travel goated",
-  description:
-    "TheTripi plans handpicked group trips, honeymoons and custom itineraries across India and abroad — real trip captains, transparent pricing, 24x7 support.",
-  phone: "+91 98765 43210",
-  phoneDisplay: "+91 98765 43210",
-  whatsapp: "919876543210",
-  email: "hello@thetripi.com",
-  address: "4th Floor, Prestige Arcade, Indiranagar, Bengaluru, Karnataka 560038",
-  instagram: "https://instagram.com",
-  facebook: "https://facebook.com",
-  youtube: "https://youtube.com",
-  mapEmbedSrc:
-    "https://maps.google.com/maps?q=Indiranagar%2C%20Bengaluru&t=&z=13&ie=UTF8&iwloc=&output=embed",
+  description: "TheTripi runs group trips from Delhi to Himachal Pradesh and Uttarakhand.",
+  // PENDING-CLIENT: the client's real contact details. While a value is null, every link,
+  // button and line that uses it stays hidden (no placeholder numbers on the live site).
+  phone: null as string | null, // e.g. "+919812345678"
+  phoneDisplay: null as string | null, // e.g. "+91 98123 45678"
+  whatsapp: null as string | null, // digits only, e.g. "919812345678"
+  email: null as string | null,
+  address: null as string | null,
+  instagram: null as string | null,
+  facebook: null as string | null,
+  youtube: null as string | null,
+  mapEmbedSrc: null as string | null,
 } as const;
 
 export const NAV_GROUPS = [
@@ -91,24 +91,13 @@ export const NAV_FLAT_LINKS = [
   { label: "Contact", href: "/contact" },
 ] as const;
 
-export const DEPARTURE_CITIES = [
-  "Delhi",
-  "Mumbai",
-  "Bengaluru",
-  "Kochi",
-  "Guwahati",
-  "Kolkata",
-  "Hyderabad",
-  "Ahmedabad",
-] as const;
+/** Every client trip so far leaves from Delhi. */
+export const DEPARTURE_CITIES = ["Delhi"] as const;
 
 export const FOOTER_LINKS = {
   destinations: [
     { label: "Himachal Pradesh", href: "/destinations/himachal-pradesh" },
-    { label: "Kerala", href: "/destinations/kerala" },
-    { label: "Jammu & Kashmir", href: "/destinations/jammu-and-kashmir" },
-    { label: "Thailand", href: "/destinations/thailand" },
-    { label: "Vietnam", href: "/destinations/vietnam" },
+    { label: "Uttarakhand", href: "/destinations/uttarakhand" },
   ],
   company: [
     { label: "About Us", href: "/about" },
@@ -136,13 +125,9 @@ export const FOOTER_LINKS = {
   ],
 } as const;
 
-export const TRUST_STATS = [
-  { label: "rated by travellers", value: "4.9★" },
-  { label: "travellers hosted", value: "10K+" },
-  { label: "on Instagram", value: "268K" },
-  { label: "destinations", value: "20" },
-  { label: "support on trip", value: "24×7" },
-  { label: "trips from", value: "₹7,999" },
+export const HERO_CHIPS = [
+  { label: "Himachal Pradesh", href: "/destinations/himachal-pradesh" },
+  { label: "Uttarakhand", href: "/destinations/uttarakhand" },
+  { label: "Weekend trips", href: "/packages?category=weekend" },
+  { label: "Upcoming trips", href: "/upcoming-trips" },
 ] as const;
-
-export const HERO_CHIPS = ["🔥 Nepal", "Vietnam", "Long weekends", "Upcoming trips"] as const;

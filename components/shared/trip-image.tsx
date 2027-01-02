@@ -3,7 +3,7 @@ import { Mountain } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /** A trip photo, or a plain "photos coming soon" panel until the client sends real ones. */
-export function TripImage({ src, alt, className, ...rest }: Omit<ImageProps, "src"> & { src?: string }) {
+export function TripImage({ src, alt, className, ...rest }: Omit<ImageProps, "src"> & { src?: string | null }) {
   if (src) return <Image src={src} alt={alt} className={className} {...rest} />;
   return (
     <div

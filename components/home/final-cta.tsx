@@ -27,7 +27,7 @@ export function FinalCta() {
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-brand-blue ring-1 ring-white/10">
                 <Sparkles className="size-3.5" />
-                Reply within the hour
+                We&rsquo;ll call you back
               </span>
               <h2 className="font-heading mt-3 text-2xl font-bold text-white sm:text-3xl lg:text-4xl">
                 Not sure where to go?
@@ -36,6 +36,7 @@ export function FinalCta() {
                 Tell us your rough dates and budget — a trip expert will call you back with 2-3
                 tailored options, no pressure, no spam.
               </p>
+              {SITE.whatsapp && (
               <motion.div
                 whileHover={prefersReducedMotion ? undefined : { scale: 1.03 }}
                 whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
@@ -51,13 +52,16 @@ export function FinalCta() {
                   WhatsApp us directly
                 </a>
               </motion.div>
+              )}
+              {SITE.phone && (
               <a
-                href={`tel:${SITE.phone}`}
+                href={`tel:${SITE.phone.replace(/\s/g, "")}`}
                 className="mt-3 flex items-center gap-2 text-sm font-medium text-white/70 transition-colors hover:text-white"
               >
                 <Phone className="size-3.5" />
-                Or call {SITE.phoneDisplay}
+                Or call {SITE.phoneDisplay ?? SITE.phone}
               </a>
+              )}
             </div>
 
             <div className="w-full rounded-2xl bg-white p-5 shadow-xl sm:p-6 lg:w-[360px]">
