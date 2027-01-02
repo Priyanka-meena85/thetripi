@@ -76,8 +76,8 @@ export function FooterMountains() {
       {[
         { d: FAR, y: yFar, fill: "#9db3cf", snow: true },
         { d: MID, y: yMid, fill: "#5b7ca5" },
-        { d: MID2, y: yMid2, fill: "#2f507c" },
-        { d: NEAR, y: yNear, fill: "var(--navy)" },
+        { d: MID2, y: yMid2, fill: "#2b4f5e" },
+        { d: NEAR, y: yNear, fill: "#1d4636" },
       ].map((layer, i) => (
         <motion.svg
           key={i}

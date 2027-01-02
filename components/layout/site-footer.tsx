@@ -8,6 +8,7 @@ import { buildDepartures } from "@/lib/data/trips";
 import { NewsletterSignup } from "@/components/layout/newsletter-signup";
 import { InstagramIcon, FacebookIcon, YoutubeIcon } from "@/components/shared/social-icons";
 import { FooterMountains } from "@/components/layout/footer-mountains";
+import { FooterLandscape } from "@/components/layout/footer-landscape";
 import { NextDepartureLine } from "@/components/layout/next-departure-line";
 
 export async function SiteFooter() {
@@ -25,8 +26,9 @@ export async function SiteFooter() {
   return (
     <footer className="mt-auto text-white">
       <FooterMountains />
-      <div className="bg-navy pb-24 sm:pb-10">
-      <div className="mx-auto max-w-7xl px-4 pt-6 pb-12 sm:px-6 lg:px-8">
+      <div className="relative isolate overflow-hidden bg-[#1d4636] pb-24 sm:pb-10">
+      <FooterLandscape />
+      <div className="relative mx-auto max-w-7xl px-4 pt-6 pb-12 sm:px-6 lg:px-8">
         <div className="mb-12 flex flex-col gap-6 border-b border-white/10 pb-10 lg:flex-row lg:items-end lg:justify-between">
           <NextDepartureLine departures={departures} />
           <div className="flex flex-col gap-2 lg:items-end">
@@ -141,7 +143,7 @@ function FooterColumn({
 }) {
   return (
     <div>
-      <p className="text-xs font-semibold tracking-[0.14em] text-white/50 uppercase">{title}</p>
+      <p className="text-xs font-semibold tracking-[0.14em] text-white/65 uppercase">{title}</p>
       <ul className="mt-3 flex flex-col">
         {links.map((link) => (
           <li key={link.href}>
