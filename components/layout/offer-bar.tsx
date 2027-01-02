@@ -25,7 +25,7 @@ export function OfferBar() {
   if (storedDismissed || forceDismissed) return null;
 
   return (
-    <div className="relative bg-navy px-4 py-2 text-center text-xs font-medium text-white sm:text-sm">
+    <div className="relative bg-navy py-2 pr-10 pl-4 sm:px-10 text-center text-xs font-medium text-white sm:text-sm">
       {/* Only ever advertise a trip and price the client has actually given us. */}
       <Link href="/packages/full-on-himachal" className="inline-flex items-center gap-1.5 hover:underline">
         ✦ Full on Himachal: Manali, Shimla &amp; Kangra from ₹12,999 per person, leaving from Delhi

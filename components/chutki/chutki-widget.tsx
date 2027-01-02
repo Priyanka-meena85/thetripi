@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { TripsyAvatar } from "@/components/chutki/chutki-avatar";
 import { TripsyWizard } from "@/components/chutki/chutki-wizard";
@@ -13,6 +14,20 @@ export function TripsyWidget() {
   const [waving, setWaving] = useState(false);
   const prefersReducedMotion = useReducedMotion();
   const footerVisible = useFooterVisible();
+  // On the home page the hero's search sits where Tripsy floats, so Tripsy waits until the hero is scrolled past.
+  const onHome = usePathname() === "/";
+  const [pastHero, setPastHero] = useState(false);
+  useEffect(() => {
+    if (!onHome) return;
+    const update = () => setPastHero(window.scrollY > window.innerHeight * 0.7);
+    window.addEventListener("scroll", update, { passive: true });
+    const id = requestAnimationFrame(update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      cancelAnimationFrame(id);
+    };
+  }, [onHome]);
+  const hidden = footerVisible || (onHome && !pastHero);
 
   useEffect(() => {
     if (prefersReducedMotion) return;
@@ -31,7 +46,7 @@ export function TripsyWidget() {
     <>
       <div
         className={`fixed bottom-24 left-3 z-40 flex flex-col items-start gap-2 transition-opacity duration-300 sm:bottom-6 sm:left-6 ${
-          footerVisible ? "pointer-events-none opacity-0" : "opacity-100"
+          hidden ? "pointer-events-none opacity-0" : "opacity-100"
         }`}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
@@ -75,7 +90,7 @@ export function TripsyWidget() {
             )}
           </AnimatePresence>
         </motion.button>
-        <span className="pl-1 text-xs font-semibold text-navy/70">Tripsy</span>
+        <span className="ml-1 rounded-full bg-white/95 px-2 py-0.5 text-xs font-semibold text-navy shadow-sm ring-1 ring-foreground/10">Tripsy</span>
       </div>
 
       <TripsyWizard open={wizardOpen} onOpenChange={setWizardOpen} />

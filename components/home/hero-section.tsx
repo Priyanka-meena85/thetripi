@@ -1,390 +1,232 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
-import Image from "next/image";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
+import { motion } from "framer-motion";
+import { ArrowRight, CalendarDays, MapPin, Mountain, Search, Users } from "lucide-react";
 import { EASE_OUT_SOFT } from "@/components/shared/scroll-reveal";
 import { useReducedMotion } from "@/components/shared/use-reduced-motion";
-import { Search, MapPin, Compass, Users, SlidersHorizontal, ChevronDown, CalendarDays } from "lucide-react";
-import { CountUpStat } from "@/components/shared/count-up-stat";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { HERO_CHIPS, DEPARTURE_CITIES } from "@/lib/constants";
-import { CATEGORY_LABELS, TRIP_STATS, type TripCategory } from "@/lib/data/packages";
-import { getNextDeparture, type UpcomingDeparture } from "@/lib/data/trips";
-import { formatDate } from "@/lib/utils";
+import { packages } from "@/lib/data/packages";
+import { destinations } from "@/lib/data/destinations";
+import { HERO_VIDEO } from "@/lib/media";
+import { formatPriceOrRequest } from "@/lib/utils";
 
-const TODAY_ISO = "2027-01-01";
-const TRAVEL_TYPES = Object.keys(CATEGORY_LABELS) as TripCategory[];
+const priced = packages.map((p) => p.price).filter((n): n is number => n != null);
+const FROM_PRICE = priced.length ? Math.min(...priced) : null;
 
-export function HeroSection({ departures }: { departures: UpcomingDeparture[] }) {
+/** The India destinations strip: every destination the client has trips for, counted from the data. */
+const STRIP = destinations.map((d) => {
+  const trips = packages.filter((p) => p.destinationSlug === d.slug);
+  const prices = trips.map((p) => p.price).filter((n): n is number => n != null);
+  return { ...d, tripCount: trips.length, from: prices.length ? Math.min(...prices) : null };
+});
+
+export function HeroSection() {
   const router = useRouter();
   const prefersReducedMotion = useReducedMotion();
   const [query, setQuery] = useState("");
-  const [departureCity, setDepartureCity] = useState("any");
   const [travelDate, setTravelDate] = useState("");
-  const [adults, setAdults] = useState(2);
-  const [childrenCount, setChildrenCount] = useState(0);
-  const [budgetMin, setBudgetMin] = useState("");
-  const [budgetMax, setBudgetMax] = useState("");
-  const [travelType, setTravelType] = useState("any");
-  const [showMoreFilters, setShowMoreFilters] = useState(false);
-  const nextDeparture = getNextDeparture(departures, TODAY_ISO);
-  const heroRef = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
-  const still = prefersReducedMotion ? 0 : 1;
-  const photoY = useTransform(scrollYProgress, [0, 1], ["0%", `${22 * still}%`]);
-  const photoScale = useTransform(scrollYProgress, [0, 1], [1.04, 1.04 + 0.08 * still]);
+  const [adults, setAdults] = useState("2");
   const enter = (delay: number) => ({
-    initial: prefersReducedMotion ? false : { opacity: 0, y: 14, filter: "blur(6px)" },
-    animate: { opacity: 1, y: 0, filter: "blur(0px)" },
-    transition: { duration: 0.9, delay, ease: EASE_OUT_SOFT },
+    initial: prefersReducedMotion ? false : { opacity: 0, y: 14 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.8, delay, ease: EASE_OUT_SOFT },
   });
 
   function handleSearch(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const params = new URLSearchParams();
-    if (query) params.set("q", query);
-    if (departureCity !== "any") params.set("city", departureCity);
+    if (query.trim()) params.set("q", query.trim());
     if (travelDate) params.set("date", travelDate);
-    params.set("adults", String(adults));
-    params.set("children", String(childrenCount));
-    if (budgetMin) params.set("budgetMin", budgetMin);
-    if (budgetMax) params.set("budget", budgetMax);
-    if (travelType !== "any") params.set("category", travelType);
-    const qs = params.toString();
-    router.push(`/packages${qs ? `?${qs}` : ""}`);
+    params.set("adults", adults);
+    router.push(`/packages?${params.toString()}`);
   }
 
   return (
-    <section ref={heroRef} className="relative overflow-hidden">
-      <div className="absolute inset-0">
-        <motion.div style={{ y: photoY, scale: photoScale }} className="absolute inset-0 will-change-transform">
-          <Image
-            src="https://upload.wikimedia.org/wikipedia/commons/b/bd/Sunrise_at_the_tip_of_Mount_Everest.jpg"
-            alt="Traveller overlooking mountains"
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover"
-          />
-        </motion.div>
-        <div className="absolute inset-0 bg-gradient-to-b from-navy/70 via-navy/50 to-navy/80" />
+    <section className="relative">
+      <div className="relative isolate flex min-h-[74svh] items-end overflow-hidden bg-navy sm:min-h-[82svh]">
+        <HeroVideo still={prefersReducedMotion} />
+        {/* The footage is bright snow: a strong scrim keeps white type readable on every frame. */}
+        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-navy via-navy/55 to-navy/40" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-navy/70 via-navy/25 to-transparent" />
+
+        <div className="mx-auto w-full max-w-7xl px-4 pt-28 pb-24 sm:px-6 sm:pb-28 lg:px-8">
+          <motion.p
+            {...enter(0)}
+            className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide text-white backdrop-blur-sm"
+          >
+            <Mountain className="size-3.5" /> Group trips from Delhi
+          </motion.p>
+          <motion.h1
+            {...enter(0.1)}
+            className="mt-4 max-w-3xl font-heading text-5xl leading-[0.95] font-extrabold tracking-tight text-white uppercase sm:text-7xl lg:text-8xl"
+          >
+            Making travel <span className="text-brand-orange">goated</span>
+          </motion.h1>
+          <motion.p {...enter(0.2)} className="mt-5 max-w-xl text-base text-white/85 sm:text-lg">
+            Himachal and Uttarakhand with stays, meals and an AC Traveller from Delhi
+            {FROM_PRICE != null && <>, from {formatPriceOrRequest(FROM_PRICE)} per person</>}.
+          </motion.p>
+          <motion.div {...enter(0.3)} className="mt-7 flex flex-wrap gap-3">
+            <Link href="/packages?category=group">
+              <Button size="lg" className="h-12 gap-2 bg-brand-orange-ink px-6 text-white hover:bg-brand-orange-dark">
+                Explore group trips <ArrowRight className="size-4" />
+              </Button>
+            </Link>
+            <Link href="/customize-trip">
+              <Button
+                size="lg"
+                variant="outline"
+                className="h-12 border-white/60 bg-white/5 px-6 text-white backdrop-blur-sm hover:bg-white hover:text-navy"
+              >
+                Customise a trip
+              </Button>
+            </Link>
+          </motion.div>
+        </div>
       </div>
 
-      <div className="relative mx-auto flex max-w-5xl flex-col items-center px-4 pt-20 pb-10 text-center sm:px-6 sm:pt-28 sm:pb-14 lg:pt-32">
-        <motion.h1
-          {...enter(0)}
-          className="font-heading text-5xl font-extrabold tracking-tight text-white sm:text-6xl md:text-7xl"
-        >
-          TheTripi
-        </motion.h1>
-        <motion.p
-          {...enter(0.12)}
-          className="mt-2 font-heading text-lg font-bold tracking-wide text-white sm:text-xl"
-        >
-          MAKING TRAVEL <span className="text-brand-orange">GOATED</span>
-        </motion.p>
-
+      {/* Slim search, overlapping the bottom edge of the video. */}
+      <div className="relative z-10 mx-auto -mt-12 max-w-5xl px-4 sm:-mt-10 sm:px-6">
         <motion.form
-          {...enter(0.24)}
+          {...enter(0.4)}
           onSubmit={handleSearch}
-          className="mt-8 w-full max-w-3xl rounded-2xl border border-white/40 bg-white/90 p-3 text-left shadow-2xl shadow-navy/20 backdrop-blur-xl sm:p-4"
+          aria-label="Search trips"
+          className="grid gap-2 rounded-2xl bg-white p-2 shadow-2xl shadow-navy/20 ring-1 ring-foreground/5 sm:grid-cols-[1.5fr_1fr_0.8fr_auto] sm:items-stretch sm:gap-0 sm:divide-x sm:divide-border sm:rounded-full"
         >
-          <div className="flex items-center gap-2 border-b border-border px-1 pb-3">
-            <Search className="size-4 shrink-0 text-muted-foreground" />
-            <Input
+          <SearchField icon={MapPin} label="Where to">
+            <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Where do you want to go? Try Manali, Kedarnath, Nainital..."
-              className="h-10 border-0 shadow-none focus-visible:ring-0"
+              placeholder="Manali, Kedarnath, Nainital…"
+              className="w-full bg-transparent text-sm text-navy outline-none placeholder:text-muted-foreground"
             />
-            <button
-              type="button"
-              onClick={() => setShowMoreFilters((v) => !v)}
-              aria-expanded={showMoreFilters}
-              className="flex shrink-0 items-center gap-1 rounded-full border border-border px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted sm:hidden"
+          </SearchField>
+          <SearchField icon={CalendarDays} label="When">
+            <input
+              type="date"
+              value={travelDate}
+              onChange={(e) => setTravelDate(e.target.value)}
+              className="w-full bg-transparent text-sm text-navy outline-none"
+            />
+          </SearchField>
+          <SearchField icon={Users} label="Travellers">
+            <select
+              value={adults}
+              onChange={(e) => setAdults(e.target.value)}
+              className="w-full bg-transparent text-sm text-navy outline-none"
             >
-              <SlidersHorizontal className="size-3.5" />
-              Filters
-              <ChevronDown className={`size-3 transition-transform ${showMoreFilters ? "rotate-180" : ""}`} />
-            </button>
+              {Array.from({ length: 12 }, (_, i) => String(i + 1)).map((n) => (
+                <option key={n} value={n}>
+                  {n} {n === "1" ? "traveller" : "travellers"}
+                </option>
+              ))}
+            </select>
+          </SearchField>
+          <div className="flex items-center sm:pl-2">
+            <Button
+              type="submit"
+              className="h-12 w-full gap-2 rounded-xl bg-navy px-6 text-white hover:bg-navy-light sm:rounded-full"
+            >
+              <Search className="size-4" /> Search
+            </Button>
           </div>
-
-          <AnimatePresence initial={false}>
-            {showMoreFilters && (
-              <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.25, ease: "easeInOut" }}
-                className="overflow-hidden sm:hidden"
-              >
-                <HeroFilterFields
-                  className="grid grid-cols-1 gap-3 pt-3"
-                  departureCity={departureCity}
-                  setDepartureCity={setDepartureCity}
-                  travelDate={travelDate}
-                  setTravelDate={setTravelDate}
-                  adults={adults}
-                  setAdults={setAdults}
-                  childrenCount={childrenCount}
-                  setChildrenCount={setChildrenCount}
-                  budgetMin={budgetMin}
-                  setBudgetMin={setBudgetMin}
-                  budgetMax={budgetMax}
-                  setBudgetMax={setBudgetMax}
-                  travelType={travelType}
-                  setTravelType={setTravelType}
-                />
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          <HeroFilterFields
-            className="hidden gap-3 pt-3 sm:grid sm:grid-cols-2 lg:grid-cols-5"
-            departureCity={departureCity}
-            setDepartureCity={setDepartureCity}
-            travelDate={travelDate}
-            setTravelDate={setTravelDate}
-            adults={adults}
-            setAdults={setAdults}
-            childrenCount={childrenCount}
-            setChildrenCount={setChildrenCount}
-            budgetMin={budgetMin}
-            setBudgetMin={setBudgetMin}
-            budgetMax={budgetMax}
-            setBudgetMax={setBudgetMax}
-            travelType={travelType}
-            setTravelType={setTravelType}
-          />
-
-          <Button type="submit" className="mt-3 h-11 w-full bg-brand-blue-dark text-white hover:bg-brand-blue-dark/90">
-            <Search className="size-4" />
-            Search Packages
-          </Button>
         </motion.form>
-
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          className="mt-4 flex flex-wrap items-center justify-center gap-2"
-        >
-          {HERO_CHIPS.map((chip) => (
-            <Link
-              key={chip.label}
-              href={chip.href}
-              className="rounded-full border border-white/30 bg-white/10 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition-colors hover:bg-white/20"
-            >
-              {chip.label}
-            </Link>
-          ))}
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.35 }}
-          className="mt-5 flex flex-wrap items-center justify-center gap-3"
-        >
-          <Link href="/packages">
-            <Button variant="secondary" size="lg" className="gap-1.5 bg-white text-navy hover:bg-white/90">
-              <MapPin className="size-4" /> All Trips
-            </Button>
-          </Link>
-          <Link href="/customize-trip">
-            <Button size="lg" className="gap-1.5 bg-navy text-white hover:bg-navy-light">
-              <Compass className="size-4" /> Customise a Trip
-            </Button>
-          </Link>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.45 }}
-          className="mt-8 flex max-w-full flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-white/20 pt-5 text-xs font-medium text-white/90 sm:text-sm"
-        >
-          {TRIP_STATS.map((stat) => (
-            <span key={stat.label} className="flex items-center gap-1">
-              <CountUpStat value={stat.value} className="font-heading font-bold text-white" />
-              {stat.label}
-            </span>
-          ))}
-        </motion.div>
       </div>
 
-      {nextDeparture && (
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.5 }}
-          className="relative mx-auto mb-0 flex max-w-xl translate-y-1/2 items-center justify-between gap-3 rounded-2xl bg-white px-5 py-4 text-sm shadow-xl"
-        >
-          <span className="flex items-center gap-2">
-            <span className="size-2 animate-pulse rounded-full bg-brand-blue-dark" />
-            Next departure: <strong className="text-navy">{nextDeparture.destination}</strong>
-            <span className="hidden text-muted-foreground sm:inline">
-              · {formatDate(nextDeparture.date)}
-            </span>
-          </span>
-          <Link
-            href={`/packages/${nextDeparture.packageSlug}`}
-            className="font-semibold text-brand-blue-dark hover:underline"
-          >
-            See it →
+      {/* India destinations strip */}
+      <div className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
+        <div className="mb-3 flex items-baseline justify-between gap-3">
+          <h2 className="text-xs font-semibold tracking-[0.16em] text-brand-blue-dark uppercase">India destinations</h2>
+          <Link href="/destinations" className="text-xs font-semibold text-navy hover:underline">
+            All destinations →
           </Link>
-        </motion.div>
-      )}
-      <div className="h-10 sm:h-12" />
+        </div>
+        <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
+          {STRIP.map((d) => (
+            <Link
+              key={d.slug}
+              href={`/destinations/${d.slug}`}
+              className="group flex min-w-[78%] snap-start items-center gap-4 rounded-2xl bg-white p-4 ring-1 ring-foreground/10 transition-shadow hover:shadow-lg sm:min-w-0"
+            >
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-navy to-brand-blue-dark text-white">
+                <Mountain className="size-5" />
+              </span>
+              <span className="min-w-0">
+                <span className="block font-heading text-base font-bold text-navy group-hover:underline">{d.name}</span>
+                <span className="block text-xs text-muted-foreground">
+                  {d.tripCount} {d.tripCount === 1 ? "trip" : "trips"} · {d.from != null ? `from ${formatPriceOrRequest(d.from)}` : "price on request"}
+                </span>
+              </span>
+            </Link>
+          ))}
+          <Link
+            href="/customize-trip"
+            className="group flex min-w-[78%] snap-start items-center gap-4 rounded-2xl border border-dashed border-border p-4 transition-colors hover:bg-white sm:min-w-0"
+          >
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-brand-orange/15 text-brand-orange-ink">
+              <ArrowRight className="size-5" />
+            </span>
+            <span>
+              <span className="block font-heading text-base font-bold text-navy group-hover:underline">Somewhere else?</span>
+              <span className="block text-xs text-muted-foreground">Tell us and we&rsquo;ll plan it</span>
+            </span>
+          </Link>
+        </div>
+      </div>
     </section>
   );
 }
 
-function HeroFilterFields({
-  className,
-  departureCity,
-  setDepartureCity,
-  travelDate,
-  setTravelDate,
-  adults,
-  setAdults,
-  childrenCount,
-  setChildrenCount,
-  budgetMin,
-  setBudgetMin,
-  budgetMax,
-  setBudgetMax,
-  travelType,
-  setTravelType,
-}: {
-  className?: string;
-  departureCity: string;
-  setDepartureCity: (v: string) => void;
-  travelDate: string;
-  setTravelDate: (v: string) => void;
-  adults: number;
-  setAdults: (v: number) => void;
-  childrenCount: number;
-  setChildrenCount: (v: number) => void;
-  budgetMin: string;
-  setBudgetMin: (v: string) => void;
-  budgetMax: string;
-  setBudgetMax: (v: string) => void;
-  travelType: string;
-  setTravelType: (v: string) => void;
-}) {
+function SearchField({ icon: Icon, label, children }: { icon: typeof MapPin; label: string; children: React.ReactNode }) {
   return (
-    <div className={className}>
-      <div className="flex flex-col gap-1">
-        <label className="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-          Departure city
-        </label>
-        <Select value={departureCity} onValueChange={(v) => setDepartureCity(v ?? "any")}>
-          <SelectTrigger className="h-10 w-full">
-            <SelectValue placeholder="Any city" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="any">Any city</SelectItem>
-            {DEPARTURE_CITIES.map((city) => (
-              <SelectItem key={city} value={city}>
-                {city}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+    <label className="flex cursor-text items-center gap-3 rounded-xl px-4 py-2 hover:bg-muted/60 sm:rounded-full">
+      <Icon className="size-4 shrink-0 text-brand-blue-dark" />
+      <span className="min-w-0 flex-1">
+        <span className="block text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">{label}</span>
+        {children}
+      </span>
+    </label>
+  );
+}
 
-      <div className="flex flex-col gap-1">
-        <label htmlFor="hero-date" className="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-          Travel date
-        </label>
-        <div className="relative">
-          <CalendarDays className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            id="hero-date"
-            type="date"
-            value={travelDate}
-            onChange={(e) => setTravelDate(e.target.value)}
-            className="h-10 pl-7 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:size-full [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0"
-          />
-        </div>
-      </div>
+/**
+ * Plays only when it can help: not for reduced-motion or Save-Data users (they get the still
+ * frame), and it pauses while scrolled out of view. Nothing downloads until play() is called.
+ */
+function HeroVideo({ still }: { still: boolean }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const video = ref.current;
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (!video || still || saveData) return;
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) video.play().catch(() => {});
+      else video.pause();
+    });
+    io.observe(video);
+    return () => io.disconnect();
+  }, [still]);
 
-      <div className="flex flex-col gap-1">
-        <label className="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-          Travellers
-        </label>
-        <div className="flex items-center gap-1.5">
-          <div className="relative flex-1">
-            <Users className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              type="number"
-              min={1}
-              value={adults}
-              onChange={(e) => setAdults(Number(e.target.value))}
-              aria-label="Adults"
-              className="h-10 pl-6 text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-            />
-          </div>
-          <Input
-            type="number"
-            min={0}
-            value={childrenCount}
-            onChange={(e) => setChildrenCount(Number(e.target.value))}
-            aria-label="Children"
-            className="h-10 flex-1 text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-          />
-        </div>
-        <p className="px-1 text-xs text-muted-foreground">Adults / Children</p>
-      </div>
-
-      <div className="flex flex-col gap-1">
-        <label className="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-          Budget (per person)
-        </label>
-        <div className="flex items-center gap-1.5">
-          <Input
-            type="number"
-            min={0}
-            value={budgetMin}
-            onChange={(e) => setBudgetMin(e.target.value)}
-            placeholder="Min"
-            className="h-10"
-          />
-          <Input
-            type="number"
-            min={0}
-            value={budgetMax}
-            onChange={(e) => setBudgetMax(e.target.value)}
-            placeholder="Max"
-            className="h-10"
-          />
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-1">
-        <label className="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-          Travel type
-        </label>
-        <Select value={travelType} onValueChange={(v) => setTravelType(v ?? "any")}>
-          <SelectTrigger className="h-10 w-full">
-            <SelectValue placeholder="Any type" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="any">Any type</SelectItem>
-            {TRAVEL_TYPES.map((type) => (
-              <SelectItem key={type} value={type}>
-                {CATEGORY_LABELS[type]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+  return (
+    <div aria-hidden className="absolute inset-0 -z-20">
+      <picture>
+        <source media="(max-width: 767px)" srcSet={HERO_VIDEO.posterSmall} />
+        <img src={HERO_VIDEO.poster} alt="" fetchPriority="high" className="absolute inset-0 size-full object-cover" />
+      </picture>
+      <video
+        ref={ref}
+        muted
+        loop
+        playsInline
+        preload="none"
+        className="absolute inset-0 size-full object-cover"
+      >
+        <source media="(max-width: 767px)" src={HERO_VIDEO.mobile} type="video/mp4" />
+        <source src={HERO_VIDEO.desktop} type="video/mp4" />
+      </video>
     </div>
   );
 }
