@@ -17,9 +17,9 @@ export const metadata: Metadata = { title: "New booking" };
 export default async function NewBookingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ customerId?: string }>;
+  searchParams: Promise<{ customerId?: string; packageSlug?: string }>;
 }) {
-  const { customerId } = await searchParams;
+  const { customerId, packageSlug } = await searchParams;
   const [customers, packages] = await Promise.all([getAllCustomers(), getAllPackages()]);
 
   return (
@@ -69,7 +69,7 @@ export default async function NewBookingPage({
           <select
             id="packageSlug"
             name="packageSlug"
-            defaultValue=""
+            defaultValue={packages.some((p) => p.slug === packageSlug) ? packageSlug : ""}
             className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             <option value="">Custom trip (type a title below)</option>
@@ -87,8 +87,8 @@ export default async function NewBookingPage({
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="referenceNumber">Reference / PNR / confirmation number (optional)</Label>
-          <Input id="referenceNumber" name="referenceNumber" placeholder="e.g. airline PNR, hotel confirmation #, visa application ref" />
+          <Label htmlFor="referenceNumber">Reference (optional)</Label>
+          <Input id="referenceNumber" name="referenceNumber" placeholder="e.g. a payment or hotel confirmation number" />
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -105,9 +105,6 @@ export default async function NewBookingPage({
             <Input id="serviceEndDate" name="serviceEndDate" type="date" />
           </div>
         </div>
-        <p className="-mt-2 text-xs text-muted-foreground">
-          For a hotel: check-in / check-out. For a flight: departure / return. For a visa: travel date / validity end.
-        </p>
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="totalAmount">Total amount (₹)</Label>

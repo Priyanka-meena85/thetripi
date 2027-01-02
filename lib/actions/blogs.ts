@@ -56,7 +56,7 @@ export async function createBlog(formData: FormData) {
 
   await prisma.blog.create({ data });
   revalidateBlogPaths(data.slug);
-  redirect("/admin/blogs");
+  redirect("/admin/blogs?saved=1");
 }
 
 export async function updateBlog(id: string, formData: FormData) {
@@ -66,7 +66,7 @@ export async function updateBlog(id: string, formData: FormData) {
 
   await prisma.blog.update({ where: { id }, data });
   revalidateBlogPaths(data.slug);
-  redirect("/admin/blogs");
+  redirect("/admin/blogs?saved=1");
 }
 
 export async function deleteBlog(id: string) {

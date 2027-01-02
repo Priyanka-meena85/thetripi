@@ -11,6 +11,7 @@ import { formatDate } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 
 import { PhoneLinks } from "@/components/admin/phone-links";
+import { prisma } from "@/lib/db";
 
 export const metadata: Metadata = { title: "Leads" };
 export const dynamic = "force-dynamic";
@@ -18,17 +19,18 @@ export const dynamic = "force-dynamic";
 export default async function AdminLeadsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string; category?: string; page?: string }>;
+  searchParams: Promise<{ status?: string; category?: string; q?: string; page?: string }>;
 }) {
-  const { status, category, page: pageParam } = await searchParams;
+  const { status, category, q, page: pageParam } = await searchParams;
   const activeStatus = LEAD_STATUSES.includes(status as LeadStatus) ? (status as LeadStatus) : undefined;
   const activeCategory = LEAD_CATEGORIES.includes(category as LeadCategory) ? (category as LeadCategory) : undefined;
   const page = parsePage(pageParam);
 
-  const { items: leads, total, pageCount } = await getLeadsPage(
-    { status: activeStatus, category: activeCategory },
-    page
-  );
+  const [{ items: leads, total, pageCount }, trips] = await Promise.all([
+    getLeadsPage({ status: activeStatus, category: activeCategory, search: q }, page),
+    prisma.package.findMany({ select: { slug: true, title: true } }),
+  ]);
+  const tripTitle = new Map(trips.map((t) => [t.slug, t.title]));
 
   return (
     <div>
@@ -85,6 +87,24 @@ export default async function AdminLeadsPage({
         ))}
       </div>
 
+      <form className="mt-3 flex items-center gap-2">
+        {activeStatus && <input type="hidden" name="status" value={activeStatus} />}
+        {activeCategory && <input type="hidden" name="category" value={activeCategory} />}
+        <input
+          type="search"
+          name="q"
+          defaultValue={q}
+          aria-label="Search leads"
+          placeholder="Search name, phone or email…"
+          className="h-9 w-full max-w-72 rounded-md border border-input bg-white px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        />
+        {q && (
+          <Link href="/admin/leads" className="text-xs font-medium text-muted-foreground hover:text-navy">
+            Clear
+          </Link>
+        )}
+      </form>
+
       <div className="mt-2 flex flex-wrap gap-2">
         <Link
           href={activeStatus ? `/admin/leads?status=${activeStatus}` : "/admin/leads"}
@@ -125,7 +145,7 @@ export default async function AdminLeadsPage({
             {leads.length === 0 && (
               <tr>
                 <td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">
-                  No leads here yet.
+                  {q ? `No leads match "${q}".` : "No leads here yet."}
                 </td>
               </tr>
             )}
@@ -138,7 +158,7 @@ export default async function AdminLeadsPage({
                 </td>
                 <td className="px-4 py-3 whitespace-nowrap"><PhoneLinks phone={lead.phone} compact /></td>
                 <td className="px-4 py-3 text-muted-foreground">
-                  {lead.packageSlug ?? lead.source}
+                  {lead.packageSlug ? (tripTitle.get(lead.packageSlug) ?? lead.packageSlug) : lead.source}
                   <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-foreground/60">
                     {LEAD_CATEGORY_META[deriveLeadCategory(lead.source)].label}
                   </span>
@@ -156,7 +176,7 @@ export default async function AdminLeadsPage({
           basePath="/admin/leads"
           page={page}
           pageCount={pageCount}
-          searchParams={{ status: activeStatus, category: activeCategory }}
+          searchParams={{ status: activeStatus, category: activeCategory, q }}
         />
       </div>
     </div>

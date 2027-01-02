@@ -5,8 +5,35 @@ import { paginationArgs, pageCount, type PageResult } from "@/lib/pagination";
 export { LEAD_STATUSES } from "@/lib/leads";
 export type { LeadStatus } from "@/lib/leads";
 
-function leadsWhere(filter?: { status?: LeadStatus; assignedToId?: string; category?: LeadCategory }) {
+type LeadFilter = { status?: LeadStatus; assignedToId?: string; category?: LeadCategory; search?: string };
+
+/**
+ * Phones are stored as typed ("+91 98765 43210"), so match on digits alone: "9876543210" and
+ * "98765 43210" both find it. Done in SQL because Prisma can't strip characters in a filter.
+ */
+async function leadIdsByPhoneDigits(search?: string): Promise<string[]> {
+  const digits = search?.replace(/\D/g, "").slice(-10) ?? "";
+  if (digits.length < 4) return [];
+  const rows = await prisma.$queryRaw<{ id: string }[]>`
+    SELECT id FROM Lead
+    WHERE replace(replace(replace(replace(replace(phone, ' ', ''), '-', ''), '+', ''), '(', ''), ')', '') LIKE ${`%${digits}%`}
+    LIMIT 200`;
+  return rows.map((r) => r.id);
+}
+
+function leadsWhere(filter?: LeadFilter, phoneIds: string[] = []) {
+  const q = filter?.search?.trim();
   return {
+    ...(q
+      ? {
+          OR: [
+            { name: { contains: q } },
+            { email: { contains: q } },
+            { phone: { contains: q } },
+            ...(phoneIds.length ? [{ id: { in: phoneIds } }] : []),
+          ],
+        }
+      : {}),
     ...(filter?.status ? { status: filter.status } : {}),
     ...(filter?.assignedToId ? { assignedToId: filter.assignedToId } : {}),
     ...(filter?.category ? leadCategoryWhere(filter.category) : {}),
@@ -22,10 +49,10 @@ export async function getAllLeads(filter?: { status?: LeadStatus; assignedToId?:
 }
 
 export async function getLeadsPage(
-  filter: { status?: LeadStatus; assignedToId?: string; category?: LeadCategory } | undefined,
+  filter: LeadFilter | undefined,
   page: number
 ): Promise<PageResult<Awaited<ReturnType<typeof getAllLeads>>[number]>> {
-  const where = leadsWhere(filter);
+  const where = leadsWhere(filter, await leadIdsByPhoneDigits(filter?.search));
   const [items, total] = await Promise.all([
     prisma.lead.findMany({
       where,

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Users, TrendingUp, Percent, Newspaper, Package, ArrowRight, Clock3, Wallet, AlertCircle, CalendarCheck, Undo2 } from "lucide-react";
+import { Users, TrendingUp, Percent, ArrowRight, Clock3, Wallet, AlertCircle, CalendarCheck, Undo2 } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { getLeadStats, getLeadsTrend, getTopPackagesByLeads, getAllLeads } from "@/lib/db/leads";
 import { getBookingStats, getRevenueTrend, getBookingCountByStatus } from "@/lib/db/bookings";
@@ -16,6 +16,8 @@ import { TopPackagesChart } from "@/components/admin/charts/top-packages-chart";
 import { RevenueTrendChart } from "@/components/admin/charts/revenue-trend-chart";
 import { BookingStatusChart } from "@/components/admin/charts/booking-status-chart";
 import { formatDate, formatPrice } from "@/lib/utils";
+import { getTodayTasks } from "@/lib/db/today";
+import { TodayCard } from "@/components/admin/today-card";
 
 
 export const metadata: Metadata = { title: { absolute: "Dashboard · TheTripi admin" } };
@@ -30,8 +32,7 @@ export default async function AdminDashboardPage() {
     topPackageRows,
     recentLeads,
     recentActivity,
-    blogCount,
-    packageCount,
+    todayTasks,
     allPackages,
     myOpenLeads,
     bookingStats,
@@ -43,8 +44,7 @@ export default async function AdminDashboardPage() {
     getTopPackagesByLeads(5),
     getAllLeads(),
     getRecentActivity(8),
-    prisma.blog.count(),
-    prisma.package.count(),
+    getTodayTasks(),
     getAllPackages(),
     session
       ? prisma.lead.count({ where: { assignedToId: session.userId, status: { in: ["NEW", "CONTACTED"] } } })
@@ -81,11 +81,13 @@ export default async function AdminDashboardPage() {
           <h1 className="font-heading text-2xl font-bold text-white">
             Welcome back{session ? `, ${session.name.split(" ")[0]}` : ""}
           </h1>
-          <p className="mt-1 text-sm text-white/70">Here&apos;s how your leads and content are doing.</p>
+          <p className="mt-1 text-sm text-white/70">Here&apos;s what needs you today, then how things are going.</p>
         </div>
       </div>
 
-      <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-5">
+      <TodayCard tasks={todayTasks} />
+
+      <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-3">
         <KpiCard
           label="Total Leads"
           value={stats.total}
@@ -103,18 +105,6 @@ export default async function AdminDashboardPage() {
           value={`${stats.conversionRate}%`}
           icon={Percent}
           iconClassName="bg-brand-orange/10 text-brand-orange"
-        />
-        <KpiCard
-          label="Blog Posts"
-          value={blogCount}
-          icon={Newspaper}
-          iconClassName="bg-violet-100 text-violet-700"
-        />
-        <KpiCard
-          label="Packages"
-          value={packageCount}
-          icon={Package}
-          iconClassName="bg-slate-100 text-slate-700"
         />
       </div>
 

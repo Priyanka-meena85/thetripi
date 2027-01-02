@@ -6,6 +6,7 @@ import { TRIP_STATUS_META, type TripStatus } from "@/lib/departures";
 import { formatDate } from "@/lib/utils";
 import { deletePackage } from "@/lib/actions/packages";
 import { DeleteButton } from "@/components/admin/delete-button";
+import { getSession } from "@/lib/session";
 
 
 export const metadata: Metadata = { title: "Packages" };
@@ -13,6 +14,8 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminPackagesPage() {
   const today = new Date().toISOString().slice(0, 10);
+  const session = await getSession();
+  const isOwner = session?.role === "OWNER";
   const packages = await prisma.package.findMany({
     orderBy: { updatedAt: "desc" },
     include: {
@@ -64,7 +67,11 @@ export default async function AdminPackagesPage() {
             )}
             {packages.map((pkg) => (
               <tr key={pkg.id}>
-                <td className="max-w-xs truncate px-4 py-3 font-medium text-foreground">{pkg.title}</td>
+                <td className="max-w-xs truncate px-4 py-3 font-medium text-foreground">
+                  <Link href={`/admin/packages/${pkg.id}`} className="hover:text-brand-blue-dark hover:underline">
+                    {pkg.title}
+                  </Link>
+                </td>
                 <td className="px-4 py-3 text-muted-foreground">{pkg.destinationName}</td>
                 <td className="px-4 py-3 text-muted-foreground">{pkg.price === null ? "On request" : `₹${pkg.price.toLocaleString("en-IN")}`}</td>
                 <td className="px-4 py-3">
@@ -93,7 +100,12 @@ export default async function AdminPackagesPage() {
                       <Pencil className="size-4" />
                       Edit
                     </Link>
-                    <DeleteButton action={deletePackage.bind(null, pkg.id)} label="package" />
+                    {isOwner && (
+                      <DeleteButton
+                        action={deletePackage.bind(null, pkg.id)}
+                        confirmText={`Delete "${pkg.title}" and all its departure dates? This cannot be undone. To just hide it from the website, set it to Draft instead.`}
+                      />
+                    )}
                   </div>
                 </td>
               </tr>

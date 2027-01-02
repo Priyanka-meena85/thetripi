@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Mail, Tag, CalendarClock } from "lucide-react";
+import { Mail, Tag, CalendarClock, CalendarPlus } from "lucide-react";
+import { prisma } from "@/lib/db";
 import { getLeadById } from "@/lib/db/leads";
 import { getAllUsers } from "@/lib/db/users";
 import { getAllCampaigns } from "@/lib/db/campaigns";
@@ -31,6 +32,10 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
 
   if (!lead) notFound();
 
+  const trip = lead.packageSlug
+    ? await prisma.package.findUnique({ where: { slug: lead.packageSlug }, select: { title: true } })
+    : null;
+
   const addLeadNoteWithId = addLeadNote.bind(null, id);
   const setFollowUpDateWithId = setFollowUpDate.bind(null, id);
 
@@ -42,6 +47,15 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
           <p className="mt-1 text-sm text-muted-foreground">Lead details and activity</p>
         </div>
         <div className="flex items-center gap-2">
+          {lead.customerId && (
+            <Link
+              href={`/admin/bookings/new?customerId=${lead.customerId}${lead.packageSlug ? `&packageSlug=${encodeURIComponent(lead.packageSlug)}` : ""}`}
+              className="flex items-center gap-1.5 rounded-lg bg-navy px-3 py-1.5 text-sm font-semibold text-white hover:bg-navy-light"
+            >
+              <CalendarPlus className="size-4" />
+              New booking
+            </Link>
+          )}
           {lead.customerId ? (
             <Link
               href={`/admin/customers/${lead.customerId}`}
@@ -72,7 +86,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
                 </p>
               )}
               <p className="flex items-center gap-2 text-foreground/80">
-                <Tag className="size-4 text-brand-blue-dark" /> {lead.packageSlug ?? lead.source}
+                <Tag className="size-4 text-brand-blue-dark" /> {trip?.title ?? lead.packageSlug ?? lead.source}
               </p>
             </div>
             {lead.message && (

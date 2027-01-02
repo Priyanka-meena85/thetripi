@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Mail, MapPin, Archive, ArchiveRestore, MessageSquare } from "lucide-react";
+import { Mail, MapPin, Archive, ArchiveRestore, MessageSquare, CalendarPlus } from "lucide-react";
 import { getCustomerById } from "@/lib/db/customers";
 import { getAllUsers } from "@/lib/db/users";
 import {
@@ -42,6 +42,13 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
           <h1 className="font-heading text-2xl font-bold text-navy">{customer.name}</h1>
           <p className="mt-1 text-sm text-muted-foreground">Customer profile and history</p>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+        {!customer.isArchived && (
+          <Link href={`/admin/bookings/new?customerId=${id}`} className="flex items-center gap-1.5 rounded-lg bg-navy px-3 py-1.5 text-sm font-semibold text-white hover:bg-navy-light">
+            <CalendarPlus className="size-4" />
+            New booking
+          </Link>
+        )}
         {customer.isArchived ? (
           <ActionButton action={restoreCustomer.bind(null, id)} variant="success">
             <ArchiveRestore className="size-4" />
@@ -57,6 +64,7 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
             Archive
           </ActionButton>
         )}
+        </div>
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
