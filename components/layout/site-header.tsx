@@ -9,10 +9,10 @@ import {
   Phone,
   MessageCircle,
   Compass,
-  MapPin,
+  Users,
+  HeartHandshake,
   Sparkles,
   Info,
-  Briefcase,
   Newspaper,
   UserCircle2,
   type LucideIcon,
@@ -39,18 +39,16 @@ import {
   AccordionContent,
 } from "@/components/ui/accordion";
 import { EnquiryForm } from "@/components/shared/enquiry-form";
-import { NavDropdown } from "@/components/layout/nav-dropdown";
 import { AccountMenu } from "@/components/layout/account-menu";
-import { NAV_GROUPS, NAV_FLAT_LINKS, SITE } from "@/lib/constants";
+import { NAV_LINKS, SITE, isNavActive } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
-const NAV_GROUP_ICONS: Record<string, LucideIcon> = {
-  "Explore Tours": Compass,
-  "Destinations": MapPin,
-  "Travel Experiences": Sparkles,
-  "About TheTripi": Info,
-  "Travel Services": Briefcase,
-  "Travel Journal": Newspaper,
+const NAV_ICONS: Record<(typeof NAV_LINKS)[number]["label"], LucideIcon> = {
+  Group: Users,
+  Personal: HeartHandshake,
+  Customised: Sparkles,
+  Blogs: Newspaper,
+  "About Us": Info,
 };
 
 export function SiteHeader() {
@@ -65,28 +63,24 @@ export function SiteHeader() {
           <Image src="/logo.png" alt={SITE.name} width={140} height={55} priority className="h-9 w-auto" />
         </Link>
 
-        <nav className="hidden items-center gap-4 xl:flex">
-          {NAV_GROUPS.map((group) => (
-            <NavDropdown
-              key={group.label}
-              label={group.label}
-              navLabel={group.navLabel}
-              href={group.href}
-              items={group.items}
-            />
-          ))}
-          {NAV_FLAT_LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={cn(
-                "text-sm font-medium text-foreground/80 transition-colors hover:text-navy",
-                pathname === link.href && "text-navy font-semibold"
-              )}
-            >
-              {link.label}
-            </Link>
-          ))}
+        <nav aria-label="Main" className="hidden items-center gap-7 lg:flex">
+          {NAV_LINKS.map((link) => {
+            const active = isNavActive(pathname, link.match);
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "relative py-1 text-sm font-medium text-foreground/80 transition-colors hover:text-navy",
+                  "after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-brand-orange-ink after:transition-transform hover:after:scale-x-100",
+                  active && "font-semibold text-navy after:scale-x-100"
+                )}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="flex items-center gap-2">
@@ -136,7 +130,7 @@ export function SiteHeader() {
             <Button
               variant="ghost"
               size="icon"
-              className="xl:hidden"
+              className="lg:hidden"
               aria-label="Open menu"
               onClick={() => setMenuOpen(true)}
             >
@@ -158,36 +152,25 @@ export function SiteHeader() {
                     Home
                   </span>
                 </SheetClose>
+                {NAV_LINKS.map((link) => {
+                  const Icon = NAV_ICONS[link.label];
+                  const active = isNavActive(pathname, link.match);
+                  return (
+                    <SheetClose key={link.href} nativeButton={false} render={<Link href={link.href} />}>
+                      <span
+                        aria-current={active ? "page" : undefined}
+                        className={cn(
+                          "flex items-center gap-2.5 rounded-lg px-2 py-2.5 text-sm font-medium hover:bg-muted",
+                          active ? "bg-brand-blue/10 font-semibold text-navy" : "text-foreground"
+                        )}
+                      >
+                        <Icon className="size-4 text-brand-blue-dark" />
+                        {link.label}
+                      </span>
+                    </SheetClose>
+                  );
+                })}
                 <Accordion>
-                  {NAV_GROUPS.map((group, i) => {
-                    const GroupIcon = NAV_GROUP_ICONS[group.label] ?? Compass;
-                    return (
-                      <AccordionItem key={group.label} value={`group-${i}`}>
-                        <AccordionTrigger className="px-2 text-sm font-medium text-foreground">
-                          <span className="flex items-center gap-2.5">
-                            <GroupIcon className="size-4 text-brand-blue-dark" />
-                            {group.label}
-                          </span>
-                        </AccordionTrigger>
-                        <AccordionContent>
-                          <div className="flex flex-col gap-0.5 pl-8 [&_a]:no-underline!">
-                            {group.items.map((item) => (
-                              <SheetClose key={item.label} nativeButton={false} render={<Link href={item.href} />}>
-                                <span
-                                  className={cn(
-                                    "block rounded-lg px-2 py-2 text-sm hover:bg-muted",
-                                    pathname === item.href ? "font-semibold text-navy" : "text-foreground/80"
-                                  )}
-                                >
-                                  {item.label}
-                                </span>
-                              </SheetClose>
-                            ))}
-                          </div>
-                        </AccordionContent>
-                      </AccordionItem>
-                    );
-                  })}
                   <AccordionItem value="account">
                     <AccordionTrigger className="px-2 text-sm font-medium text-foreground">
                       <span className="flex items-center gap-2.5">
@@ -215,19 +198,6 @@ export function SiteHeader() {
                     </AccordionContent>
                   </AccordionItem>
                 </Accordion>
-                {NAV_FLAT_LINKS.map((link) => (
-                  <SheetClose key={link.href} nativeButton={false} render={<Link href={link.href} />}>
-                    <span
-                      className={cn(
-                        "flex items-center gap-2.5 rounded-lg px-2 py-2.5 text-sm font-medium hover:bg-muted",
-                        pathname === link.href ? "text-navy" : "text-foreground"
-                      )}
-                    >
-                      <Phone className="size-4 text-brand-blue-dark" />
-                      {link.label}
-                    </span>
-                  </SheetClose>
-                ))}
               </nav>
               {(SITE.phone || SITE.whatsapp) && (
                 <div className="mt-auto flex flex-col gap-2 border-t border-border p-4">
