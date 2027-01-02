@@ -10,7 +10,8 @@ import { formatSequence, yearPrefix } from "@/lib/numbering";
 import { sendEmail } from "@/lib/integrations/email";
 import { sendWhatsAppMessage } from "@/lib/integrations/whatsapp";
 import { createPaymentLink } from "@/lib/integrations/payments-gateway";
-import type { BookingStatus, BookingType } from "@/lib/sales";
+import { createBookingRecord } from "@/lib/db/bookings";
+import type { BookingStatus } from "@/lib/sales";
 import { parseForm, requiredText, optionalText, positiveNumber } from "@/lib/validation";
 import { BOOKING_STATUSES, BOOKING_TYPES, PAYMENT_METHODS } from "@/lib/sales";
 import { oneOf, escapeHtml } from "@/lib/validation";
@@ -20,59 +21,6 @@ function revalidateBookingPaths(id?: string) {
   revalidatePath("/admin/bookings");
   revalidatePath("/admin/payments");
   if (id) revalidatePath(`/admin/bookings/${id}`);
-}
-
-export async function nextBookingNumber() {
-  await requireStaff();
-  const count = await prisma.booking.count({ where: { bookingNumber: { startsWith: yearPrefix("BK") } } });
-  return formatSequence("BK", count + 1);
-}
-
-export async function createBookingRecord(input: {
-  customerId: string;
-  leadId?: string | null;
-  quotationId?: string | null;
-  packageSlug?: string | null;
-  packageTitle: string;
-  type?: BookingType;
-  referenceNumber?: string | null;
-  travelers: number;
-  departureDate?: Date | null;
-  serviceEndDate?: Date | null;
-  totalAmount: number;
-  notes?: string | null;
-  createdByName?: string;
-  createdByUserId?: string;
-}) {
-  await requireStaff();
-  const bookingNumber = await nextBookingNumber();
-
-  const booking = await prisma.booking.create({
-    data: {
-      bookingNumber,
-      customerId: input.customerId,
-      leadId: input.leadId ?? null,
-      quotationId: input.quotationId ?? null,
-      packageSlug: input.packageSlug ?? null,
-      packageTitle: input.packageTitle,
-      type: input.type ?? "PACKAGE",
-      referenceNumber: input.referenceNumber ?? null,
-      travelers: input.travelers,
-      departureDate: input.departureDate ?? null,
-      serviceEndDate: input.serviceEndDate ?? null,
-      totalAmount: input.totalAmount,
-      notes: input.notes ?? null,
-    },
-  });
-
-  await logActivity({
-    userId: input.createdByUserId,
-    action: "booking.created",
-    detail: `${input.createdByName ?? "Someone"} created booking ${booking.bookingNumber}`,
-  });
-
-  revalidateBookingPaths();
-  return booking;
 }
 
 const createBookingSchema = z.object({
@@ -172,21 +120,34 @@ export async function recordPayment(id: string, formData: FormData) {
   const reference = String(formData.get("reference") ?? "").trim();
   const note = String(formData.get("note") ?? "").trim();
 
-  const booking = await prisma.booking.findUnique({ where: { id } });
-  if (!booking) throw new Error("Booking not found.");
-
-  await prisma.payment.create({
-    data: {
-      bookingId: id,
-      amount,
-      method,
-      reference: reference || null,
-      note: note || null,
-      recordedById: session?.userId ?? null,
-    },
+  // Only raise amountPaid if it stays within the booking total; the conditional update
+  // makes a double-submitted form or two staff recording at once unable to overpay.
+  const booking = await prisma.$transaction(async (tx) => {
+    const current = await tx.booking.findUnique({ where: { id } });
+    if (!current) throw new Error("Booking not found.");
+    const outstanding = current.totalAmount - current.amountPaid;
+    if (amount > outstanding) {
+      throw new Error(
+        `Amount is more than the ₹${Math.max(outstanding, 0).toLocaleString("en-IN")} still due on this booking.`,
+      );
+    }
+    const { count } = await tx.booking.updateMany({
+      where: { id, amountPaid: current.amountPaid },
+      data: { amountPaid: { increment: amount } },
+    });
+    if (count !== 1) throw new Error("This booking was just updated. Refresh and try again.");
+    await tx.payment.create({
+      data: {
+        bookingId: id,
+        amount,
+        method,
+        reference: reference || null,
+        note: note || null,
+        recordedById: session?.userId ?? null,
+      },
+    });
+    return current;
   });
-
-  await prisma.booking.update({ where: { id }, data: { amountPaid: booking.amountPaid + amount } });
 
   await logActivity({
     userId: session?.userId,

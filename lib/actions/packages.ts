@@ -1,11 +1,12 @@
 "use server";
 
-import { requireStaff } from "@/lib/session";
+import { requireOwner, requireStaff } from "@/lib/session";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { parseInput, requiredText } from "@/lib/validation";
+import { isAllowedImageRef } from "@/lib/cloudinary";
 
 const packageDataSchema = z.object({
   slug: requiredText("Slug").regex(/^[a-z0-9-]+$/, "Slug can only contain lowercase letters, numbers and hyphens"),
@@ -14,7 +15,23 @@ const packageDataSchema = z.object({
   nights: z.number().int().min(0, "Nights cannot be negative"),
   days: z.number().int().min(1, "Days must be at least 1").nullable(),
   rating: z.number().min(0).max(5, "Rating is out of 5").nullable(),
+  oldPrice: z.number().positive("Old price must be greater than zero").nullable(),
+  reviewCount: z.number().int().min(0, "Review count cannot be negative"),
+  seatsLeft: z.number().int().min(0, "Seats left cannot be negative").nullable(),
+  image: z.string().refine(isAllowedImageRef, "Cover image must be uploaded here").nullable(),
+  gallery: z.string().refine(
+    (json) => (JSON.parse(json) as string[]).every(isAllowedImageRef),
+    "Gallery images must be uploaded here",
+  ),
 });
+
+const itinerarySchema = z.array(
+  z.object({
+    day: z.coerce.number().int().min(1),
+    title: z.string().trim().max(200),
+    description: z.string().trim().max(5000),
+  }),
+);
 
 function lines(value: FormDataEntryValue | null) {
   return String(value ?? "")
@@ -47,12 +64,15 @@ function pairs(value: FormDataEntryValue | null) {
 function parsePackageForm(formData: FormData) {
   const categories = formData.getAll("categories").map(String);
 
-  let itinerary: { day: number; title: string; description: string }[] = [];
+  let rawItinerary: unknown = [];
   try {
-    itinerary = JSON.parse(String(formData.get("itineraryJson") ?? "[]"));
+    rawItinerary = JSON.parse(String(formData.get("itineraryJson") ?? "[]"));
   } catch {
-    itinerary = [];
+    throw new Error("itinerary: The itinerary could not be read. Reload the page and try again.");
   }
+  const parsedItinerary = itinerarySchema.safeParse(rawItinerary);
+  if (!parsedItinerary.success) throw new Error("itinerary: Each itinerary day needs a day number and a title.");
+  const itinerary = parsedItinerary.data;
 
   const oldPriceRaw = String(formData.get("oldPrice") ?? "").trim();
   const seatsLeftRaw = String(formData.get("seatsLeft") ?? "").trim();
@@ -123,6 +143,7 @@ export async function updatePackage(id: string, formData: FormData) {
 
 export async function deletePackage(id: string) {
   await requireStaff();
+  if (!(await requireOwner())) throw new Error("Only the owner can delete a package.");
   const pkg = await prisma.package.delete({ where: { id } });
   revalidatePackagePaths(pkg.slug);
 }

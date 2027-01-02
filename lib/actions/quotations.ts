@@ -10,10 +10,10 @@ import { formatSequence, yearPrefix } from "@/lib/numbering";
 import { sendEmail } from "@/lib/integrations/email";
 import { sendWhatsAppMessage } from "@/lib/integrations/whatsapp";
 import { computeTotals, type QuotationItem, type BookingType } from "@/lib/sales";
-import { createBookingRecord } from "@/lib/actions/bookings";
+import { createBookingRecord } from "@/lib/db/bookings";
 import { parseForm, requiredText, optionalText, nonNegativeNumber } from "@/lib/validation";
 import { BOOKING_TYPES } from "@/lib/sales";
-import { oneOf } from "@/lib/validation";
+import { oneOf, escapeHtml } from "@/lib/validation";
 
 function revalidateQuotationPaths(id?: string) {
   revalidatePath("/admin");
@@ -108,7 +108,7 @@ export async function sendQuotation(id: string) {
     await sendEmail({
       to: quotation.customer.email,
       subject: `Your quotation ${quotation.quotationNumber} from TheTripi`,
-      html: `<p>Hi ${quotation.customer.name}, please find your quotation for ${quotation.title} — total ₹${quotation.total.toLocaleString("en-IN")}.</p>`,
+      html: `<p>Hi ${escapeHtml(quotation.customer.name)}, please find your quotation for ${escapeHtml(quotation.title)} — total ₹${quotation.total.toLocaleString("en-IN")}.</p>`,
       customerId: quotation.customerId,
     });
   }

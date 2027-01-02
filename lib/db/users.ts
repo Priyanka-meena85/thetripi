@@ -6,11 +6,11 @@ import type { User } from "@prisma/client";
 const MAX_LOGIN_ATTEMPTS = 5;
 const DUMMY_HASH = bcrypt.hashSync("timing-equaliser-not-a-password", 10);
 const LOCKOUT_MINUTES = 15;
+const LOCKED_DELAY_MS = 3_000;
 
 export type LoginAttemptResult =
   | { ok: true; user: User }
-  | { ok: false; reason: "invalid" }
-  | { ok: false; reason: "locked"; retryAfterMinutes: number };
+  | { ok: false; reason: "invalid" };
 
 export async function attemptLogin(email: string, password: string): Promise<LoginAttemptResult> {
   const user = await prisma.user.findUnique({ where: { email: email.trim().toLowerCase() } });
@@ -21,29 +21,29 @@ export async function attemptLogin(email: string, password: string): Promise<Log
     return { ok: false, reason: "invalid" };
   }
 
-  if (user.lockedUntil && user.lockedUntil > new Date()) {
-    return {
-      ok: false,
-      reason: "locked",
-      retryAfterMinutes: Math.ceil((user.lockedUntil.getTime() - Date.now()) / 60_000),
-    };
-  }
+  // After repeated failures the account is "locked": every attempt on it is slowed
+  // down, but the right password still gets in. A hard lock would let anyone keep the
+  // owner out just by typing wrong passwords. Per-IP guessing is also capped in loginAction.
+  const locked = Boolean(user.lockedUntil && user.lockedUntil > new Date());
+  if (locked) await new Promise((r) => setTimeout(r, LOCKED_DELAY_MS));
 
   const valid = await bcrypt.compare(password, user.passwordHash);
   if (!valid) {
-    // Atomic increment: parallel wrong guesses can't all read the same old count.
-    const { failedLoginCount } = await prisma.user.update({
-      where: { id: user.id },
-      data: { failedLoginCount: { increment: 1 } },
-      select: { failedLoginCount: true },
-    });
-    if (failedLoginCount >= MAX_LOGIN_ATTEMPTS) {
-      await prisma.user.update({
+    if (!locked) {
+      // Atomic increment: parallel wrong guesses can't all read the same old count.
+      const { failedLoginCount } = await prisma.user.update({
         where: { id: user.id },
-        data: { lockedUntil: new Date(Date.now() + LOCKOUT_MINUTES * 60_000), failedLoginCount: 0 },
+        data: { failedLoginCount: { increment: 1 } },
+        select: { failedLoginCount: true },
       });
-      return { ok: false, reason: "locked", retryAfterMinutes: LOCKOUT_MINUTES };
+      if (failedLoginCount >= MAX_LOGIN_ATTEMPTS) {
+        await prisma.user.update({
+          where: { id: user.id },
+          data: { lockedUntil: new Date(Date.now() + LOCKOUT_MINUTES * 60_000), failedLoginCount: 0 },
+        });
+      }
     }
+    // Same answer whether or not the account exists or is locked: no account discovery.
     return { ok: false, reason: "invalid" };
   }
 

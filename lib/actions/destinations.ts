@@ -5,7 +5,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { logActivity } from "@/lib/db/activity";
-import { getSession, requireStaff } from "@/lib/session";
+import { getSession, requireOwner, requireStaff } from "@/lib/session";
+import { isAllowedImageRef } from "@/lib/cloudinary";
 import { parseForm, requiredText } from "@/lib/validation";
 
 function revalidateDestinationPaths(slug?: string) {
@@ -29,7 +30,9 @@ const destinationSchema = z.object({
   name: requiredText("Name"),
   region: z.enum(["india", "international"]),
   country: requiredText("Country"),
-  image: blankToNull(z.string().trim().nullable()),
+  image: blankToNull(
+    z.string().trim().refine(isAllowedImageRef, "Image must be uploaded here").nullable(),
+  ),
   startingPrice: blankToNull(z.coerce.number().positive("Starting price must be more than 0").nullable()),
   tagline: requiredText("Tagline"),
   overview: requiredText("Overview"),
@@ -87,6 +90,7 @@ export async function updateDestination(id: string, formData: FormData) {
 export async function deleteDestination(id: string) {
   await requireStaff();
   const session = await getSession();
+  if (!(await requireOwner())) throw new Error("Only the owner can delete a destination.");
   const destination = await prisma.destination.delete({ where: { id } });
 
   await logActivity({

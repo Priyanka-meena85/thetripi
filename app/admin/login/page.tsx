@@ -12,9 +12,9 @@ export const metadata: Metadata = {
 export default async function AdminLoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; error?: string; retry?: string }>;
+  searchParams: Promise<{ next?: string; error?: string }>;
 }) {
-  const { next, error, retry } = await searchParams;
+  const { next, error } = await searchParams;
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-navy px-4">
@@ -23,11 +23,6 @@ export default async function AdminLoginPage({
         <h1 className="mt-4 font-heading text-xl font-bold text-navy">Admin sign in</h1>
         <p className="mt-1 text-sm text-muted-foreground">Sign in to manage leads and content.</p>
 
-        {error === "locked" && (
-          <p className="mt-4 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
-            Too many failed attempts. Try again in {retry ?? "15"} minute{retry === "1" ? "" : "s"}.
-          </p>
-        )}
         {error === "throttled" && (
           <p className="mt-4 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
             Too many sign-in attempts from this network. Wait 15 minutes and try again.

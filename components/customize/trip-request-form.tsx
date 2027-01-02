@@ -73,6 +73,7 @@ export function TripRequestForm({ kind }: { kind: TripRequestKind }) {
         email: String(formData.get("email") ?? "") || undefined,
         message: messageParts.join(" · "),
         source: "customize-trip",
+        website: String(formData.get("website") ?? ""),
       });
       setDone(true);
     } catch {
@@ -260,7 +261,10 @@ export function TripRequestForm({ kind }: { kind: TripRequestKind }) {
                 exit={{ opacity: 0, x: prefersReducedMotion ? 0 : -16 }}
                 transition={{ duration: prefersReducedMotion ? 0 : 0.3 }}
                 onSubmit={handleFinalSubmit}
+                className="relative"
               >
+                {/* Spam trap: hidden from people, filled in by bots. */}
+                <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-px w-px opacity-0" />
                 <h2 className="font-heading text-lg font-semibold text-navy">Where should we reach you?</h2>
                 <div className="mt-4 grid gap-4 sm:grid-cols-2">
                   <div className="flex flex-col gap-1.5">
