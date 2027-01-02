@@ -12,7 +12,7 @@ export function DepartureCard({ departure }: { departure: UpcomingDeparture }) {
       className="group flex gap-3 overflow-hidden rounded-2xl bg-white p-3 ring-1 ring-foreground/10 transition-shadow hover:shadow-lg"
     >
       <div className="relative size-24 shrink-0 overflow-hidden rounded-xl">
-        <TripImage src={departure.image} alt={departure.title} fill className="object-cover" />
+        <TripImage src={departure.image} alt={departure.title} fallbackSlug={departure.packageSlug} fill className="object-cover" />
       </div>
       <div className="min-w-0 flex-1">
         <p className="text-xs font-semibold text-brand-blue-dark">

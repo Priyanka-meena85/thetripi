@@ -1,10 +1,35 @@
 import Image, { type ImageProps } from "next/image";
 import { Mountain } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { placeholderPhotos } from "@/lib/placeholder-photos";
+import { PhotoCrossfade } from "@/components/shared/photo-crossfade";
 
-/** A trip photo, or a plain "photos coming soon" panel until the client sends real ones. */
-export function TripImage({ src, alt, className, ...rest }: Omit<ImageProps, "src"> & { src?: string | null }) {
+/**
+ * A trip or destination photo. Without one, it falls back to the temporary placeholder
+ * photos for `fallbackSlug` (see lib/placeholder-photos.ts): a 2-second crossfade with
+ * `slideshow`, otherwise the first photo. With no placeholder either, a plain
+ * "photos coming soon" panel.
+ */
+export function TripImage({
+  src,
+  alt,
+  className,
+  fallbackSlug,
+  slideshow = false,
+  ...rest
+}: Omit<ImageProps, "src"> & { src?: string | null; fallbackSlug?: string; slideshow?: boolean }) {
   if (src) return <Image src={src} alt={alt} className={className} {...rest} />;
+
+  const photos = placeholderPhotos(fallbackSlug);
+  if (photos.length > 0 && rest.fill) {
+    if (slideshow && photos.length > 1) {
+      return (
+        <PhotoCrossfade photos={photos} alt={alt} className={className} sizes={rest.sizes} priority={rest.priority} />
+      );
+    }
+    return <Image src={photos[0].src} alt={`${alt}: ${photos[0].place}`} className={className} {...rest} />;
+  }
+
   return (
     <div
       role="img"

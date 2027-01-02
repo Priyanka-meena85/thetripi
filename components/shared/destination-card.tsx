@@ -19,6 +19,7 @@ export function DestinationCard({
         <TripImage
           src={destination.image}
           alt={destination.name}
+          fallbackSlug={destination.slug}
           fill
           sizes="(min-width: 1024px) 260px, (min-width: 640px) 40vw, 80vw"
           className="object-cover transition-transform duration-500 group-hover:scale-110"

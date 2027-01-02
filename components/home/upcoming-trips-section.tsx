@@ -189,6 +189,7 @@ function TripPhotoCard({ trip }: { trip: TripCard }) {
       <TripImage
         src={trip.image}
         alt={`${trip.title}, ${trip.destination}`}
+        fallbackSlug={trip.slug}
         fill
         sizes="(min-width: 640px) 300px, 78vw"
         className="object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.06]"

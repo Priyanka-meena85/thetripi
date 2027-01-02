@@ -88,7 +88,7 @@ export function TripCalendar({ departures }: { departures: UpcomingDeparture[] }
                 className="group flex items-center gap-3 rounded-xl border border-border p-3 transition-colors hover:border-brand-blue hover:bg-muted/60"
               >
                 <div className="relative size-16 shrink-0 overflow-hidden rounded-lg">
-                  <TripImage src={trip.image} alt={trip.title} fill className="object-cover" />
+                  <TripImage src={trip.image} alt={trip.title} fallbackSlug={trip.packageSlug} fill className="object-cover" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-heading text-sm font-semibold text-navy">
