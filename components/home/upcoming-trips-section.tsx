@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import Image from "next/image";
+import { TripImage } from "@/components/shared/trip-image";
 import Link from "next/link";
 import { format, parseISO } from "date-fns";
 import { motion, AnimatePresence } from "framer-motion";
@@ -10,18 +10,18 @@ import { SectionHeading } from "@/components/shared/section-heading";
 import { ScrollReveal, EASE_OUT_SOFT } from "@/components/shared/scroll-reveal";
 import { useReducedMotion } from "@/components/shared/use-reduced-motion";
 import type { UpcomingDeparture } from "@/lib/data/trips";
-import { formatPrice } from "@/lib/utils";
+import { formatPriceOrRequest } from "@/lib/utils";
 import { RailButton } from "@/components/shared/rail-button";
 
 type TripCard = {
   slug: string;
   title: string;
   destination: string;
-  image: string;
+  image?: string;
   nights: number;
-  price: number;
+  price?: number;
   departureCity: string;
-  dates: { date: string; seatsLeft: number }[];
+  dates: { date: string; seatsLeft?: number }[];
 };
 
 /** One card per trip (not per date): the photo leads, the fixed departure dates ride on it as chips. */
@@ -70,6 +70,33 @@ export function UpcomingTripsSection({
       left: dir * rail.current.clientWidth * 0.8,
       behavior: reduced ? "auto" : "smooth",
     });
+
+  if (trips.length === 0) {
+    return (
+      <section className="py-14 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionHeading
+            eyebrow="Departure calendar"
+            title="Upcoming Group Trips"
+            description="Fixed dates, small groups, leaving from Delhi."
+          />
+          <div className="mt-8 flex flex-col items-center gap-3 rounded-3xl border border-dashed border-border bg-white px-6 py-10 text-center">
+            <CalendarDays className="size-8 text-brand-blue-dark" aria-hidden />
+            <p className="font-heading text-lg font-semibold text-navy">Departure dates coming soon</p>
+            <p className="max-w-md text-sm text-muted-foreground">
+              Our next fixed departures are being scheduled. Browse the trips now and ask us for the next date.
+            </p>
+            <Link
+              href="/packages"
+              className="mt-2 inline-flex min-h-11 items-center rounded-full bg-navy px-5 text-sm font-semibold text-white hover:bg-navy/90"
+            >
+              See all trips
+            </Link>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="py-14 sm:py-20">
@@ -153,13 +180,13 @@ export function UpcomingTripsSection({
 
 function TripPhotoCard({ trip }: { trip: TripCard }) {
   const next = trip.dates[0]!;
-  const lowSeats = next.seatsLeft <= 4;
+  const lowSeats = next.seatsLeft !== undefined && next.seatsLeft <= 4;
   return (
     <Link
       href={`/packages/${trip.slug}`}
       className="group relative block aspect-[4/5.4] overflow-hidden rounded-3xl bg-navy shadow-lg shadow-navy/10 focus-visible:ring-4 focus-visible:ring-brand-blue focus-visible:outline-none"
     >
-      <Image
+      <TripImage
         src={trip.image}
         alt={`${trip.title}, ${trip.destination}`}
         fill
@@ -174,7 +201,7 @@ function TripPhotoCard({ trip }: { trip: TripCard }) {
           {trip.destination}
         </span>
         <span className="rounded-full bg-black/35 px-2.5 py-1 backdrop-blur-sm">
-          {trip.nights}N · {trip.nights + 1}D
+          {trip.nights}N
         </span>
       </div>
 
@@ -203,20 +230,22 @@ function TripPhotoCard({ trip }: { trip: TripCard }) {
         <div className="mt-3 flex items-end justify-between gap-3 rounded-2xl bg-white/12 p-3 ring-1 ring-white/15 backdrop-blur-md">
           <div>
             <p className="font-heading text-xl font-bold text-white">
-              {formatPrice(trip.price)}
+              {formatPriceOrRequest(trip.price)}
             </p>
             <p className="text-xs text-white/75">
-              per person · from {trip.departureCity}
+              {trip.price !== undefined ? "per person · " : ""}from {trip.departureCity}
             </p>
           </div>
-          <span
-            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${
-              lowSeats ? "bg-brand-orange-ink text-white" : "bg-white text-navy"
-            }`}
-          >
-            <Users className="size-3" />
-            {next.seatsLeft} left
-          </span>
+          {next.seatsLeft !== undefined && (
+            <span
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${
+                lowSeats ? "bg-brand-orange-ink text-white" : "bg-white text-navy"
+              }`}
+            >
+              <Users className="size-3" />
+              {next.seatsLeft} left
+            </span>
+          )}
         </div>
       </div>
     </Link>

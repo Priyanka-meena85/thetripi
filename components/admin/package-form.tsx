@@ -15,21 +15,25 @@ export type PackageFormValues = {
   region: string;
   departureCity: string;
   nights: number;
-  days: number;
-  price: number;
+  days: number | null;
+  price: number | null;
   oldPrice: number | null;
-  rating: number;
+  rating: number | null;
   reviewCount: number;
   seatsLeft: number | null;
   categories: TripCategory[];
   badge: string;
-  image: string;
+  image: string | null;
   gallery: string[];
   startDates: string[];
-  overview: string;
+  overview: string | null;
   itinerary: ItineraryDay[];
   inclusions: string[];
   exclusions: string[];
+  stays: { place: string; nights: number }[];
+  pricingTiers: { label: string; price: number }[];
+  addOns: { label: string; price: number }[];
+  termsSlug: string | null;
 };
 
 const ALL_CATEGORIES = Object.keys(CATEGORY_LABELS) as TripCategory[];
@@ -98,20 +102,20 @@ export function PackageForm({
             <Input id="nights" name="nights" type="number" min={0} required defaultValue={v?.nights} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="days">Days</Label>
-            <Input id="days" name="days" type="number" min={0} required defaultValue={v?.days} />
+            <Label htmlFor="days">Days (optional)</Label>
+            <Input id="days" name="days" type="number" min={0} defaultValue={v?.days ?? undefined} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="price">Price (₹)</Label>
-            <Input id="price" name="price" type="number" min={0} required defaultValue={v?.price} />
+            <Label htmlFor="price">Lowest price ₹ (blank = on request)</Label>
+            <Input id="price" name="price" type="number" min={0} defaultValue={v?.price ?? undefined} />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="oldPrice">Old price (optional)</Label>
             <Input id="oldPrice" name="oldPrice" type="number" min={0} defaultValue={v?.oldPrice ?? undefined} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="rating">Rating</Label>
-            <Input id="rating" name="rating" type="number" step="0.1" min={0} max={5} required defaultValue={v?.rating ?? 4.5} />
+            <Label htmlFor="rating">Rating (real reviews only)</Label>
+            <Input id="rating" name="rating" type="number" step="0.1" min={0} max={5} defaultValue={v?.rating ?? undefined} />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="reviewCount">Review count</Label>
@@ -161,8 +165,8 @@ export function PackageForm({
         <h2 className="font-heading text-base font-semibold text-navy">Media & overview</h2>
         <div className="mt-4 flex flex-col gap-5">
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="image">Cover image URL</Label>
-            <Input id="image" name="image" required defaultValue={v?.image} />
+            <Label htmlFor="image">Cover image URL (blank = &ldquo;photos coming soon&rdquo;)</Label>
+            <Input id="image" name="image" defaultValue={v?.image ?? undefined} />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="gallery">Gallery image URLs (one per line)</Label>
@@ -173,8 +177,39 @@ export function PackageForm({
             <Textarea id="startDates" name="startDates" rows={3} placeholder="2027-03-14" defaultValue={v?.startDates.join("\n")} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="overview">Overview</Label>
-            <Textarea id="overview" name="overview" rows={4} required defaultValue={v?.overview} />
+            <Label htmlFor="overview">Overview (optional)</Label>
+            <Textarea id="overview" name="overview" rows={4} defaultValue={v?.overview ?? undefined} />
+          </div>
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-border bg-white p-5 shadow-sm">
+        <h2 className="font-heading text-base font-semibold text-navy">Stays, pricing & terms</h2>
+        <p className="mt-1 text-xs text-muted-foreground">One per line, written as &ldquo;name | number&rdquo;.</p>
+        <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-3">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="stays">Stays (place | nights)</Label>
+            <Textarea id="stays" name="stays" rows={4} placeholder={"Manali | 3\nShimla | 1"} defaultValue={v?.stays.map((x) => `${x.place} | ${x.nights}`).join("\n")} />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="pricingTiers">Room-sharing prices (label | ₹)</Label>
+            <Textarea id="pricingTiers" name="pricingTiers" rows={4} placeholder={"Four Sharing | 12999"} defaultValue={v?.pricingTiers.map((x) => `${x.label} | ${x.price}`).join("\n")} />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="addOns">Add-ons (label | ₹ per person)</Label>
+            <Textarea id="addOns" name="addOns" rows={4} placeholder={"River Rafting | 600"} defaultValue={v?.addOns.map((x) => `${x.label} | ${x.price}`).join("\n")} />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="termsSlug">Terms set</Label>
+            <select
+              id="termsSlug"
+              name="termsSlug"
+              defaultValue={v?.termsSlug ?? ""}
+              className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
+            >
+              <option value="">None</option>
+              <option value="himachal">Himachal tours</option>
+            </select>
           </div>
         </div>
       </section>

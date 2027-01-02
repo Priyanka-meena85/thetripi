@@ -10,9 +10,10 @@ import { parseInput, requiredText } from "@/lib/validation";
 const packageDataSchema = z.object({
   slug: requiredText("Slug").regex(/^[a-z0-9-]+$/, "Slug can only contain lowercase letters, numbers and hyphens"),
   title: requiredText("Title"),
-  price: z.number().positive("Price must be greater than zero"),
+  price: z.number().positive("Price must be greater than zero").nullable(),
   nights: z.number().int().min(0, "Nights cannot be negative"),
-  days: z.number().int().min(1, "Days must be at least 1"),
+  days: z.number().int().min(1, "Days must be at least 1").nullable(),
+  rating: z.number().min(0).max(5, "Rating is out of 5").nullable(),
 });
 
 function lines(value: FormDataEntryValue | null) {
@@ -20,6 +21,27 @@ function lines(value: FormDataEntryValue | null) {
     .split("\n")
     .map((l) => l.trim())
     .filter(Boolean);
+}
+
+/** Blank → null, so missing client data stays missing instead of becoming 0. */
+function optionalNumber(value: FormDataEntryValue | null) {
+  const raw = String(value ?? "").trim();
+  return raw ? Number(raw) : null;
+}
+
+function optionalText(value: FormDataEntryValue | null) {
+  const raw = String(value ?? "").trim();
+  return raw || null;
+}
+
+/** "Four Sharing | 12999" lines → [{ key: "Four Sharing", n: 12999 }]. Lines without a number are dropped. */
+function pairs(value: FormDataEntryValue | null) {
+  return lines(value).flatMap((line) => {
+    const i = line.lastIndexOf("|");
+    const key = line.slice(0, i).trim();
+    const n = Number(line.slice(i + 1).replace(/[₹,\s]/g, ""));
+    return i > 0 && key && Number.isFinite(n) ? [{ key, n }] : [];
+  });
 }
 
 function parsePackageForm(formData: FormData) {
@@ -46,21 +68,25 @@ function parsePackageForm(formData: FormData) {
     region: String(formData.get("region") ?? "india").trim(),
     departureCity: String(formData.get("departureCity") ?? "").trim(),
     nights: Number(formData.get("nights") ?? 0),
-    days: Number(formData.get("days") ?? 0),
-    price: Number(formData.get("price") ?? 0),
+    days: optionalNumber(formData.get("days")),
+    price: optionalNumber(formData.get("price")),
     oldPrice: oldPriceRaw ? Number(oldPriceRaw) : null,
-    rating: Number(formData.get("rating") ?? 4.5),
+    rating: optionalNumber(formData.get("rating")),
     reviewCount: Number(formData.get("reviewCount") ?? 0),
     seatsLeft: seatsLeftRaw ? Number(seatsLeftRaw) : null,
     categories: JSON.stringify(categories),
     badge: badgeRaw || null,
-    image: String(formData.get("image") ?? "").trim(),
+    image: optionalText(formData.get("image")),
     gallery: JSON.stringify(lines(formData.get("gallery"))),
     startDates: JSON.stringify(lines(formData.get("startDates"))),
-    overview: String(formData.get("overview") ?? "").trim(),
+    overview: optionalText(formData.get("overview")),
     itinerary: JSON.stringify(itinerary),
     inclusions: JSON.stringify(lines(formData.get("inclusions"))),
     exclusions: JSON.stringify(lines(formData.get("exclusions"))),
+    stays: JSON.stringify(pairs(formData.get("stays")).map(({ key, n }) => ({ place: key, nights: n }))),
+    pricingTiers: JSON.stringify(pairs(formData.get("pricingTiers")).map(({ key, n }) => ({ label: key, price: n }))),
+    addOns: JSON.stringify(pairs(formData.get("addOns")).map(({ key, n }) => ({ label: key, price: n }))),
+    termsSlug: optionalText(formData.get("termsSlug")),
   };
 }
 

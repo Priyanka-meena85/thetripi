@@ -2,7 +2,7 @@
  * "Vibe with us" reels. PENDING-CLIENT: replace with the client's real Instagram reels.
  * For each reel, export the clip as a short muted MP4 (9:16, under ~3 MB) into /public/reels
  * or object storage, and link the original post so visitors can open it on Instagram.
- * While this list is empty, the section shows gallery photos as stand-ins.
+ * While this list is empty, the section shows "Trip reels coming soon".
  */
 export type Reel = {
   id: string;

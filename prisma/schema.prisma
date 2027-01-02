@@ -397,21 +397,25 @@ model Package {
   region          String // "india" | "international"
   departureCity   String
   nights          Int
-  days            Int
-  price           Int
+  days            Int? // null until the client confirms the day count
+  price           Int? // lowest per-person price; null = "Price on request"
   oldPrice        Int?
-  rating          Float
-  reviewCount     Int
+  rating          Float? // only from real reviews; null hides the rating
+  reviewCount     Int      @default(0)
   seatsLeft       Int?
   categories      String // JSON-encoded TripCategory[]
   badge           String?
-  image           String
+  image           String? // null shows the "photos coming soon" panel
   gallery         String // JSON-encoded string[]
   startDates      String // JSON-encoded string[] (ISO dates)
-  overview        String
+  overview        String?
   itinerary       String // JSON-encoded ItineraryDay[]
   inclusions      String // JSON-encoded string[]
   exclusions      String // JSON-encoded string[]
+  stays           String   @default("[]") // JSON-encoded { place, nights }[]
+  pricingTiers    String   @default("[]") // JSON-encoded { label, price }[] per person, e.g. room sharing
+  addOns          String   @default("[]") // JSON-encoded { label, price }[] optional upgrades, per person
+  termsSlug       String? // which cancellation/terms set applies, e.g. "himachal"
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 }

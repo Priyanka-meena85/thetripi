@@ -82,7 +82,7 @@ export function matchPackages(answers: TripsyAnswers, limit = 3): TravelPackage[
 
     if (answers.departureCity && pkg.departureCity === answers.departureCity) score += 1;
 
-    if (stay && pkg.price >= stay.minPrice && pkg.price <= stay.maxPrice) score += 1;
+    if (stay && pkg.price !== undefined && pkg.price >= stay.minPrice && pkg.price <= stay.maxPrice) score += 1;
 
     if (answers.travellingAs === "couple" && pkg.categories.includes("honeymoon")) score += 1;
     if (answers.travellingAs === "family" && pkg.categories.includes("family")) score += 1;

@@ -28,9 +28,10 @@ export default async function HomePage() {
   const departures = buildDepartures(packages);
   // Trip previews: one per package with a departure coming up. Clips attach here once the client sends them.
   const previews: TripPreview[] = packages
-    .filter((p) => p.startDates.length > 0)
-    .slice(0, 7)
-    .map((p) => ({ slug: p.slug, title: p.title, place: p.destinationName, image: p.image }));
+    .flatMap((p) =>
+      p.startDates.length > 0 && p.image ? [{ slug: p.slug, title: p.title, place: p.destinationName, image: p.image }] : [],
+    )
+    .slice(0, 7);
 
   return (
     <div className="home-bands">

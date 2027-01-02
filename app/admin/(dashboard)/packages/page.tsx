@@ -50,7 +50,7 @@ export default async function AdminPackagesPage() {
               <tr key={pkg.id}>
                 <td className="max-w-xs truncate px-4 py-3 font-medium text-foreground">{pkg.title}</td>
                 <td className="px-4 py-3 text-muted-foreground">{pkg.destinationName}</td>
-                <td className="px-4 py-3 text-muted-foreground">₹{pkg.price.toLocaleString("en-IN")}</td>
+                <td className="px-4 py-3 text-muted-foreground">{pkg.price === null ? "On request" : `₹${pkg.price.toLocaleString("en-IN")}`}</td>
                 <td className="px-4 py-3 text-muted-foreground capitalize">{pkg.region}</td>
                 <td className="px-4 py-3">
                   <div className="flex items-center justify-end gap-1">
