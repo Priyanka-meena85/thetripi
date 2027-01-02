@@ -30,7 +30,7 @@ export default async function HomePage() {
 
   return (
     <div className="home-bands">
-      <HeroSection departures={departures} />
+      <HeroSection />
       <TripCategories />
       <UpcomingTripsSection departures={departures} />
       <TripPreviews items={previews} />

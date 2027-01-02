@@ -66,9 +66,3 @@ export const FOOTER_LINKS = {
   ],
 } as const;
 
-export const HERO_CHIPS = [
-  { label: "Himachal Pradesh", href: "/destinations/himachal-pradesh" },
-  { label: "Uttarakhand", href: "/destinations/uttarakhand" },
-  { label: "Weekend trips", href: "/packages?category=weekend" },
-  { label: "Upcoming trips", href: "/upcoming-trips" },
-] as const;
