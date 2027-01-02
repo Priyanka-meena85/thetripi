@@ -16,80 +16,21 @@ export const SITE = {
   mapEmbedSrc: null as string | null,
 } as const;
 
-export const NAV_GROUPS = [
-  {
-    label: "Explore Tours",
-    navLabel: "Explore",
-    href: "/packages",
-    items: [
-      { label: "All Packages", href: "/packages" },
-      { label: "Domestic Tours", href: "/packages?region=india" },
-      { label: "International Tours", href: "/packages?region=international" },
-      { label: "Group Trips", href: "/upcoming-trips" },
-      { label: "Weekend Getaways", href: "/packages?category=weekend" },
-      { label: "Adventure & Trekking", href: "/packages?category=trek" },
-    ],
-  },
-  {
-    label: "Destinations",
-    navLabel: "Destinations",
-    href: "/destinations",
-    items: [
-      { label: "India", href: "/destinations#india" },
-      { label: "International", href: "/destinations#international" },
-      { label: "Destination Details", href: "/destinations" },
-    ],
-  },
-  {
-    label: "Travel Experiences",
-    navLabel: "Experiences",
-    href: "/packages",
-    items: [
-      { label: "Honeymoon Packages", href: "/packages?category=honeymoon" },
-      { label: "Family Holidays", href: "/packages?category=family" },
-      { label: "Corporate Travel", href: "/corporate-tours" },
-      { label: "Religious Tours", href: "/packages?category=religious" },
-      { label: "Customised Holidays", href: "/customize-trip" },
-    ],
-  },
-  {
-    label: "About TheTripi",
-    navLabel: "About",
-    href: "/about",
-    items: [
-      { label: "About Us", href: "/about" },
-      { label: "Why Choose Us", href: "/about#why-choose-us" },
-      { label: "Our Team", href: "/about#team" },
-      { label: "Testimonials", href: "/reviews" },
-      { label: "Gallery", href: "/#gallery" },
-    ],
-  },
-  {
-    label: "Travel Services",
-    navLabel: "Services",
-    href: "/visa-assistance",
-    items: [
-      { label: "Flight Booking", href: "/flight-booking" },
-      { label: "Hotel Booking", href: "/hotel-booking" },
-      { label: "Visa Assistance", href: "/visa-assistance" },
-      { label: "Travel Insurance", href: "/travel-insurance" },
-    ],
-  },
-  {
-    label: "Travel Journal",
-    navLabel: "Journal",
-    href: "/blogs",
-    items: [
-      { label: "Blog Listing", href: "/blogs" },
-      { label: "Blog Details", href: "/blogs/spiti-valley-travel-guide" },
-      { label: "Travel Guides", href: "/blogs" },
-    ],
-  },
+/**
+ * Main menu, as the client asked for it (2 Jan 2027). `match` lists the path prefixes
+ * that light the item up, so a trip page still shows "Group" as the current section.
+ */
+export const NAV_LINKS = [
+  { label: "Group", href: "/packages?category=group", match: ["/packages", "/upcoming-trips", "/destinations"] },
+  { label: "Personal", href: "/personal-trip", match: ["/personal-trip"] },
+  { label: "Customised", href: "/customize-trip", match: ["/customize-trip"] },
+  { label: "Blogs", href: "/blogs", match: ["/blogs"] },
+  { label: "About Us", href: "/about", match: ["/about"] },
 ] as const;
 
-export const NAV_FLAT_LINKS = [
-  { label: "Contact", href: "/contact" },
-] as const;
+export function isNavActive(pathname: string, match: readonly string[]) {
+  return match.some((m) => pathname === m || pathname.startsWith(`${m}/`));
+}
 
 /** Every client trip so far leaves from Delhi. */
 export const DEPARTURE_CITIES = ["Delhi"] as const;

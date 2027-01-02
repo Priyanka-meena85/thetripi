@@ -17,6 +17,7 @@ const STATIC_ROUTES = [
   "/careers",
   "/corporate-tours",
   "/customize-trip",
+  "/personal-trip",
   "/flight-booking",
   "/hotel-booking",
   "/visa-assistance",
