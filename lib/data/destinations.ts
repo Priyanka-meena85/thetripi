@@ -29,7 +29,7 @@ export const destinations: Destination[] = [
     name: "Uttarakhand",
     region: "india",
     country: "India",
-    tagline: "Haridwar, Guptkashi, Chopta, Mussoorie, Nainital and Jim Corbett, leaving from Delhi.",
-    overview: "Two group trips from Delhi by AC Traveller: Kedarnath & Tungnath Chopta and The Uttarakhand Tour.",
+    tagline: "Haridwar, Guptkashi, Chopta, Auli, Mussoorie, Nainital and Jim Corbett, leaving from Delhi.",
+    overview: "Three group trips from Delhi: Kedarnath & Tungnath Chopta, The Uttarakhand Tour and Auli Weekend.",
   },
 ];

@@ -40,8 +40,9 @@ export type TravelPackage = {
   region: Region;
   /** Primary city this departure is organised from (shown on cards and used as a search filter). */
   departureCity: string;
-  /** Total nights of stay, summed from `stays`. */
+  /** Nights as the client counts them (their "day to day plan"; includes overnight journeys). Falls back to the sum of `stays`. */
   nights: number;
+  /** Days as the client counts them; undefined until they say. */
   days?: number;
   /** Lowest per-person price (e.g. four-sharing). Undefined = price on request. */
   price?: number;
@@ -84,13 +85,13 @@ const COMMON_EXCLUSIONS = [
 ];
 
 type TripInput = Omit<TravelPackage, "nights" | "reviewCount" | "gallery" | "startDates" | "itinerary" | "pricingTiers" | "addOns"> &
-  Partial<Pick<TravelPackage, "pricingTiers" | "addOns">>;
+  Partial<Pick<TravelPackage, "nights" | "pricingTiers" | "addOns">>;
 
 function trip(t: TripInput): TravelPackage {
   const tiers = t.pricingTiers ?? [];
   return {
     ...t,
-    nights: t.stays.reduce((n, s) => n + s.nights, 0),
+    nights: t.nights ?? t.stays.reduce((n, s) => n + s.nights, 0),
     price: t.price ?? (tiers.length ? Math.min(...tiers.map((x) => x.price)) : undefined),
     reviewCount: 0,
     gallery: [],
@@ -104,11 +105,16 @@ function trip(t: TripInput): TravelPackage {
 const HIMACHAL = { destinationSlug: "himachal-pradesh", destinationName: "Himachal Pradesh", region: "india" as const, departureCity: "Delhi", termsSlug: "himachal" };
 const UTTARAKHAND = { destinationSlug: "uttarakhand", destinationName: "Uttarakhand", region: "india" as const, departureCity: "Delhi" };
 
-/** The client's trips, from their inclusion & exclusion sheets (2 Jan 2027). */
+/**
+ * The client's trips, from their inclusion & exclusion sheets (2 Jan 2027). Days & nights come
+ * from their "DAY TO DAY PLAN FOR TRIPS" sheet; YOLO in Himachal isn't in it yet.
+ */
 export const packages: TravelPackage[] = [
   trip({
     ...HIMACHAL,
     slug: "full-on-himachal",
+    days: 7,
+    nights: 8,
     title: "Full on Himachal",
     mapQuery: "Manali, Himachal Pradesh",
     categories: ["group"],
@@ -141,6 +147,8 @@ export const packages: TravelPackage[] = [
   trip({
     ...HIMACHAL,
     slug: "chalo-pahadon-mein",
+    days: 5,
+    nights: 6,
     title: "Chalo Pahadon Mein",
     mapQuery: "Kasol, Himachal Pradesh",
     categories: ["group"],
@@ -175,6 +183,8 @@ export const packages: TravelPackage[] = [
   trip({
     ...HIMACHAL,
     slug: "dil-se-manali",
+    days: 3,
+    nights: 4,
     title: "Dil Se Manali",
     mapQuery: "Manali, Himachal Pradesh",
     categories: ["group"],
@@ -192,6 +202,8 @@ export const packages: TravelPackage[] = [
   trip({
     ...HIMACHAL,
     slug: "weekend-at-manali",
+    days: 3,
+    nights: 3,
     title: "Weekend at Manali",
     mapQuery: "Manali, Himachal Pradesh",
     categories: ["weekend", "group"],
@@ -209,6 +221,8 @@ export const packages: TravelPackage[] = [
   trip({
     ...UTTARAKHAND,
     slug: "kedarnath-tungnath-chopta",
+    days: 5,
+    nights: 5,
     title: "Kedarnath & Tungnath Chopta",
     mapQuery: "Chopta, Uttarakhand",
     categories: ["religious", "group"],
@@ -226,6 +240,8 @@ export const packages: TravelPackage[] = [
   trip({
     ...UTTARAKHAND,
     slug: "the-uttarakhand-tour",
+    days: 7,
+    nights: 6,
     title: "The Uttarakhand Tour",
     mapQuery: "Nainital, Uttarakhand",
     categories: ["group"],
@@ -240,6 +256,41 @@ export const packages: TravelPackage[] = [
     ],
     exclusions: [...COMMON_EXCLUSIONS, "Anything not mentioned in Inclusions"],
   }),
+  trip({
+    ...UTTARAKHAND,
+    slug: "auli-weekend",
+    title: "Auli Weekend",
+    mapQuery: "Auli, Uttarakhand",
+    categories: ["weekend", "group"],
+    days: 3,
+    nights: 4,
+    // The sheet doesn't say where the 2 hotel nights are, so no stays are listed yet.
+    stays: [],
+    inclusions: [
+      "Transportation: Delhi to Delhi transportation by Tempo Traveler / SUV",
+      "Accommodation: 2 Nights Accommodation in Hotel.",
+      "Sightseeing as per the Itinerary",
+      "2 breakfast & 2 dinner",
+      "The trip Captain will be present at all times during the tour.",
+      "First Aid Kits",
+      "All required Permits",
+      "Driver Allowance",
+      "Toll Taxes and other state taxes",
+      "Parking Charges",
+    ],
+    exclusions: [
+      "5% GST.",
+      "Expenses for adventure activities, cable car, private cabs in Auli.",
+      "Early check-in at the hotel.",
+      "Any additional expenses such as of personal nature.",
+      "Additional accommodation/food costs incurred due to any delay travel.",
+      "Any lunch and other meals not mentioned in Package Inclusions.",
+      "Any Airfare/Rail fare other than what is mentioned in “Inclusions” or any type of transportation from which is outside the itinerary.",
+      "Parking and monument entry fees during sightseeing.",
+      "Additional Costs due to Flight Cancellations, Landslides, Roadblocks, and other natural calamities.",
+      "Any other services not specified above in inclusions.",
+    ],
+  }),
 ];
 
 const priced = packages.map((p) => p.price).filter((n): n is number => n != null);
@@ -251,3 +302,4 @@ export const TRIP_STATS = [
   ...(priced.length ? [{ label: "trips from", value: `₹${Math.min(...priced).toLocaleString("en-IN")}` }] : []),
   { label: "departures from", value: "Delhi" },
 ];
+

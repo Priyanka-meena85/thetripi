@@ -23,7 +23,9 @@ export function buildDepartures(packages: TravelPackage[]): UpcomingDeparture[] 
       departures.push({
         id: `${pkg.slug}-${date}`,
         date,
-        returnDate: format(addDays(parseISO(date), pkg.nights), "yyyy-MM-dd"),
+        // Nights include the overnight journeys, so a trip ends `nights` days after it leaves,
+        // or on its last day if the client counts more days than nights.
+        returnDate: format(addDays(parseISO(date), Math.max(pkg.nights, (pkg.days ?? 1) - 1)), "yyyy-MM-dd"),
         packageSlug: pkg.slug,
         title: pkg.title,
         destination: pkg.destinationName,
