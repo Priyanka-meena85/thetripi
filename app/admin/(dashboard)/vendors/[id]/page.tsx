@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Phone, Mail, MapPin, Archive, ArchiveRestore } from "lucide-react";
@@ -5,10 +6,12 @@ import { getVendorById } from "@/lib/db/vendors";
 import { archiveVendor, restoreVendor, recordVendorPayment, markVendorPaymentPaid } from "@/lib/actions/vendors";
 import { ActionButton } from "@/components/admin/action-button";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { VENDOR_PAYMENT_STATUSES, type VendorPaymentStatus } from "@/lib/sales";
 import { formatDate, formatPrice } from "@/lib/utils";
 
+import { SubmitButton } from "@/components/admin/submit-button";
+
+export const metadata: Metadata = { title: "Vendor" };
 export const dynamic = "force-dynamic";
 
 const STATUS_BADGE: Record<VendorPaymentStatus, string> = {
@@ -89,9 +92,9 @@ export default async function VendorDetailPage({ params }: { params: Promise<{ i
               </select>
               <Input name="dueDate" type="date" />
               <Input name="note" placeholder="Note (optional)" />
-              <Button type="submit" size="sm" className="bg-navy text-white hover:bg-navy-light">
+              <SubmitButton size="sm" className="bg-navy text-white hover:bg-navy-light">
                 Record
-              </Button>
+              </SubmitButton>
             </form>
 
             <div className="mt-4 flex flex-col gap-2">

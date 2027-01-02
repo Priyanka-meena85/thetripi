@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Plus, Star, PlayCircle, Trash2 } from "lucide-react";
 import { getAllReviews } from "@/lib/db/reviews";
@@ -5,6 +6,8 @@ import { togglePublishReview, deleteReview } from "@/lib/actions/reviews";
 import { ActionButton } from "@/components/admin/action-button";
 import { formatDate, cn } from "@/lib/utils";
 
+
+export const metadata: Metadata = { title: "Reviews" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminReviewsPage({

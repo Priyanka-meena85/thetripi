@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import { createPackage } from "@/lib/actions/packages";
 import { PackageForm } from "@/components/admin/package-form";
 
+
+export const metadata: Metadata = { title: "New package" };
 export default function NewPackagePage() {
   return (
     <div>

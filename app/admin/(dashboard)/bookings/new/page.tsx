@@ -1,19 +1,26 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { createBooking } from "@/lib/actions/bookings";
 import { getAllCustomers } from "@/lib/db/customers";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
-import { BOOKING_TYPES, BOOKING_TYPE_META } from "@/lib/sales";
+import { BOOKING_TYPE_META, type BookingType } from "@/lib/sales";
+import { getAllPackages } from "@/lib/db/packages";
 
+/** What TheTripi sells; the older flight/hotel/visa types stay readable on old bookings. */
+const OFFERED_TYPES: BookingType[] = ["GROUP_TRIP", "PACKAGE", "CUSTOM_HOLIDAY"];
+
+import { SubmitButton } from "@/components/admin/submit-button";
+
+export const metadata: Metadata = { title: "New booking" };
 export default async function NewBookingPage({
   searchParams,
 }: {
   searchParams: Promise<{ customerId?: string }>;
 }) {
   const { customerId } = await searchParams;
-  const customers = await getAllCustomers();
+  const [customers, packages] = await Promise.all([getAllCustomers(), getAllPackages()]);
 
   return (
     <div>
@@ -46,10 +53,10 @@ export default async function NewBookingPage({
           <select
             id="type"
             name="type"
-            defaultValue="PACKAGE"
+            defaultValue="GROUP_TRIP"
             className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
-            {BOOKING_TYPES.map((t) => (
+            {OFFERED_TYPES.map((t) => (
               <option key={t} value={t}>
                 {BOOKING_TYPE_META[t].label}
               </option>
@@ -58,13 +65,25 @@ export default async function NewBookingPage({
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="packageTitle">Package / trip title</Label>
-          <Input id="packageTitle" name="packageTitle" placeholder="e.g. Spiti Valley Circuit" required />
+          <Label htmlFor="packageSlug">Trip</Label>
+          <select
+            id="packageSlug"
+            name="packageSlug"
+            defaultValue=""
+            className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          >
+            <option value="">Custom trip (type a title below)</option>
+            {packages.map((p) => (
+              <option key={p.slug} value={p.slug}>
+                {p.title}
+              </option>
+            ))}
+          </select>
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="packageSlug">Package slug (optional)</Label>
-          <Input id="packageSlug" name="packageSlug" placeholder="e.g. spiti-valley-circuit" />
+          <Label htmlFor="packageTitle">Custom trip title</Label>
+          <Input id="packageTitle" name="packageTitle" placeholder="Only if the trip isn't in the list" />
         </div>
 
         <div className="flex flex-col gap-1.5">
@@ -101,9 +120,9 @@ export default async function NewBookingPage({
         </div>
 
         <div className="mt-2 flex items-center gap-3">
-          <Button type="submit" className="bg-navy text-white hover:bg-navy-light">
+          <SubmitButton className="bg-navy text-white hover:bg-navy-light">
             Create booking
-          </Button>
+          </SubmitButton>
           <Link href="/admin/bookings" className="text-sm font-medium text-muted-foreground hover:text-navy">
             Cancel
           </Link>

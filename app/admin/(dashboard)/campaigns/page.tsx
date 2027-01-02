@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { getCampaignsPage } from "@/lib/db/campaigns";
@@ -7,6 +8,8 @@ import { AdminPagination } from "@/components/admin/pagination";
 import { parsePage } from "@/lib/pagination";
 import { formatDate } from "@/lib/utils";
 
+
+export const metadata: Metadata = { title: "Campaigns" };
 export const dynamic = "force-dynamic";
 
 export default async function CampaignsPage({
@@ -36,7 +39,7 @@ export default async function CampaignsPage({
         </Link>
       </div>
 
-      <div className="mt-5 overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
+      <div className="mt-5 overflow-x-auto rounded-2xl border border-border bg-white shadow-sm">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-border bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
             <tr>

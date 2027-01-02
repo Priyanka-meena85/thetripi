@@ -34,27 +34,61 @@ import {
 import { cn } from "@/lib/utils";
 import { logoutAction } from "@/lib/actions/auth";
 
-const NAV = [
-  { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
-  { href: "/admin/leads", label: "Leads", icon: Users2, exact: false },
-  { href: "/admin/customers", label: "Customers", icon: Contact, exact: false },
-  { href: "/admin/quotations", label: "Quotations", icon: FileText, exact: false },
-  { href: "/admin/bookings", label: "Bookings", icon: CalendarCheck, exact: false },
-  { href: "/admin/payments", label: "Payments", icon: Wallet, exact: false },
-  { href: "/admin/refunds", label: "Refunds", icon: Undo2, exact: false },
-  { href: "/admin/vendors", label: "Vendors", icon: Truck, exact: false },
-  { href: "/admin/blogs", label: "Blogs", icon: Newspaper, exact: false },
-  { href: "/admin/categories", label: "Categories", icon: Tag, exact: false },
-  { href: "/admin/packages", label: "Packages", icon: Package, exact: false },
-  { href: "/admin/destinations", label: "Destinations", icon: Globe2, exact: false },
-  { href: "/admin/reviews", label: "Reviews", icon: Star, exact: false },
-  { href: "/admin/gallery", label: "Gallery", icon: Images, exact: true },
-  { href: "/admin/faqs", label: "FAQs", icon: HelpCircle, exact: true },
-  { href: "/admin/tickets", label: "Support tickets", icon: LifeBuoy, exact: false },
-  { href: "/admin/campaigns", label: "Campaigns", icon: Megaphone, exact: false },
-  { href: "/admin/newsletter", label: "Newsletter", icon: Mail, exact: true },
-  { href: "/admin/reports", label: "Reports", icon: BarChart3, exact: false },
-] as const;
+type NavItem = { href: string; label: string; icon: typeof LayoutDashboard; exact: boolean };
+
+/**
+ * Grouped by the job at hand. "More tools" holds modules TheTripi doesn't use day to day
+ * (quotations, refunds, vendors, tickets, campaigns, newsletter, reports): they only show
+ * when ADMIN_ADVANCED_MODULES=1. The pages still work by URL either way.
+ */
+const GROUPS: { label?: string; advanced?: boolean; items: NavItem[] }[] = [
+  { items: [{ href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true }] },
+  {
+    label: "Sales",
+    items: [
+      { href: "/admin/leads", label: "Leads", icon: Users2, exact: false },
+      { href: "/admin/bookings", label: "Bookings", icon: CalendarCheck, exact: false },
+      { href: "/admin/customers", label: "Customers", icon: Contact, exact: false },
+      { href: "/admin/payments", label: "Payments", icon: Wallet, exact: false },
+    ],
+  },
+  {
+    label: "Trips",
+    items: [
+      { href: "/admin/packages", label: "Packages", icon: Package, exact: false },
+      { href: "/admin/destinations", label: "Destinations", icon: Globe2, exact: false },
+    ],
+  },
+  {
+    label: "Website",
+    items: [
+      { href: "/admin/faqs", label: "FAQs", icon: HelpCircle, exact: true },
+      { href: "/admin/gallery", label: "Gallery", icon: Images, exact: true },
+      { href: "/admin/reviews", label: "Reviews", icon: Star, exact: false },
+      { href: "/admin/blogs", label: "Blogs", icon: Newspaper, exact: false },
+      { href: "/admin/categories", label: "Blog categories", icon: Tag, exact: false },
+    ],
+  },
+  {
+    label: "More tools",
+    advanced: true,
+    items: [
+      { href: "/admin/quotations", label: "Quotations", icon: FileText, exact: false },
+      { href: "/admin/refunds", label: "Refunds", icon: Undo2, exact: false },
+      { href: "/admin/vendors", label: "Vendors", icon: Truck, exact: false },
+      { href: "/admin/tickets", label: "Support tickets", icon: LifeBuoy, exact: false },
+      { href: "/admin/campaigns", label: "Campaigns", icon: Megaphone, exact: false },
+      { href: "/admin/newsletter", label: "Newsletter", icon: Mail, exact: true },
+      { href: "/admin/reports", label: "Reports", icon: BarChart3, exact: false },
+    ],
+  },
+];
+
+function GroupLabel({ children }: { children: string }) {
+  return (
+    <p className="mt-3 mb-1 px-3.5 text-[10px] font-semibold tracking-[0.14em] text-white/35 uppercase">{children}</p>
+  );
+}
 
 function NavLink({
   href,
@@ -90,7 +124,15 @@ function NavLink({
   );
 }
 
-export function AdminSidebar({ name, role }: { name: string; role: string }) {
+export function AdminSidebar({
+  name,
+  role,
+  advanced = false,
+}: {
+  name: string;
+  role: string;
+  advanced?: boolean;
+}) {
   const pathname = usePathname();
   const initial = name ? name.charAt(0).toUpperCase() : "?";
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -146,16 +188,22 @@ export function AdminSidebar({ name, role }: { name: string; role: string }) {
         </div>
 
         <nav className="relative flex flex-1 flex-col gap-px overflow-y-auto px-3 py-3">
-          {NAV.map(({ href, label, icon, exact }) => (
-            <NavLink
-              key={href}
-              href={href}
-              label={label}
-              icon={icon}
-              active={exact ? pathname === href : pathname.startsWith(href)}
-              onNavigate={closeMobile}
-            />
+          {GROUPS.filter((g) => advanced || !g.advanced).map((group) => (
+            <div key={group.label ?? "top"} className="flex flex-col gap-px">
+              {group.label && <GroupLabel>{group.label}</GroupLabel>}
+              {group.items.map(({ href, label, icon, exact }) => (
+                <NavLink
+                  key={href}
+                  href={href}
+                  label={label}
+                  icon={icon}
+                  active={exact ? pathname === href : pathname.startsWith(href)}
+                  onNavigate={closeMobile}
+                />
+              ))}
+            </div>
           ))}
+          {role === "OWNER" && <GroupLabel>Owner</GroupLabel>}
           {role === "OWNER" && (
             <NavLink
               href="/admin/staff"

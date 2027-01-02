@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { TripImage } from "@/components/shared/trip-image";
 import { Plus, Trash2 } from "lucide-react";
@@ -6,6 +7,8 @@ import { deleteDestination } from "@/lib/actions/destinations";
 import { ActionButton } from "@/components/admin/action-button";
 import { formatPrice } from "@/lib/utils";
 
+
+export const metadata: Metadata = { title: "Destinations" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminDestinationsPage() {

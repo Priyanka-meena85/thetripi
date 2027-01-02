@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getTicketById } from "@/lib/db/tickets";
@@ -6,10 +7,12 @@ import { assignTicket, addTicketReply } from "@/lib/actions/tickets";
 import { TicketStatusSelect } from "@/components/admin/ticket-status-select";
 import { AssignSelect } from "@/components/admin/assign-select";
 import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
 import { TICKET_PRIORITY_META, type TicketStatus, type TicketPriority } from "@/lib/tickets";
 import { formatDate } from "@/lib/utils";
 
+import { SubmitButton } from "@/components/admin/submit-button";
+
+export const metadata: Metadata = { title: "Ticket" };
 export const dynamic = "force-dynamic";
 
 export default async function TicketDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -48,9 +51,9 @@ export default async function TicketDetailPage({ params }: { params: Promise<{ i
             <h2 className="font-heading text-base font-semibold text-navy">Replies</h2>
             <form action={addReplyWithId} className="mt-3 flex flex-col gap-2">
               <Textarea name="text" rows={2} placeholder="Add a reply…" required />
-              <Button type="submit" size="sm" className="w-fit bg-navy text-white hover:bg-navy-light">
+              <SubmitButton size="sm" className="w-fit bg-navy text-white hover:bg-navy-light">
                 Add reply
-              </Button>
+              </SubmitButton>
             </form>
 
             <div className="mt-4 flex flex-col gap-3">

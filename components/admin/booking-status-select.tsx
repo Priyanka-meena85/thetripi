@@ -13,8 +13,20 @@ export function BookingStatusSelect({ bookingId, status }: { bookingId: string; 
     <select
       value={value}
       disabled={isPending}
+      aria-label="Booking status"
       onChange={(e) => {
         const next = e.target.value as BookingStatus;
+        // Confirming messages the customer and cancelling is hard to undo: ask first.
+        const warning =
+          next === "CONFIRMED"
+            ? "Mark this booking as confirmed? The customer gets a confirmation by email and WhatsApp."
+            : next === "CANCELLED"
+              ? "Cancel this booking?"
+              : null;
+        if (warning && !window.confirm(warning)) {
+          e.target.value = value;
+          return;
+        }
         setValue(next);
         startTransition(() => {
           changeBookingStatus(bookingId, next);

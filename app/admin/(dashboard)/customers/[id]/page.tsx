@@ -1,6 +1,7 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Phone, Mail, MapPin, Archive, ArchiveRestore, MessageSquare } from "lucide-react";
+import { Mail, MapPin, Archive, ArchiveRestore, MessageSquare } from "lucide-react";
 import { getCustomerById } from "@/lib/db/customers";
 import { getAllUsers } from "@/lib/db/users";
 import {
@@ -15,10 +16,13 @@ import { ActionButton } from "@/components/admin/action-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
 import { BOOKING_STATUS_META, type BookingStatus } from "@/lib/sales";
 import { formatDate, formatPrice } from "@/lib/utils";
 
+import { SubmitButton } from "@/components/admin/submit-button";
+import { PhoneLinks } from "@/components/admin/phone-links";
+
+export const metadata: Metadata = { title: "Customer" };
 export const dynamic = "force-dynamic";
 
 export default async function CustomerDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -60,9 +64,7 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
           <div className="rounded-2xl border border-border bg-white p-5 shadow-sm">
             <h2 className="font-heading text-base font-semibold text-navy">Contact</h2>
             <div className="mt-3 flex flex-col gap-2 text-sm">
-              <p className="flex items-center gap-2 text-foreground/80">
-                <Phone className="size-4 text-brand-blue-dark" /> {customer.phone}
-              </p>
+              <PhoneLinks phone={customer.phone} />
               {customer.email && (
                 <p className="flex items-center gap-2 text-foreground/80">
                   <Mail className="size-4 text-brand-blue-dark" /> {customer.email}
@@ -119,9 +121,9 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
                   placeholder="e.g. Prefers slow-paced trips, likes boutique stays over resorts"
                 />
               </div>
-              <Button type="submit" size="sm" className="w-fit bg-navy text-white hover:bg-navy-light">
+              <SubmitButton size="sm" className="w-fit bg-navy text-white hover:bg-navy-light">
                 Save preferences
-              </Button>
+              </SubmitButton>
             </form>
           </div>
 
@@ -179,9 +181,9 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
             <h2 className="font-heading text-base font-semibold text-navy">Notes</h2>
             <form action={addCustomerNoteWithId} className="mt-3 flex flex-col gap-2">
               <Textarea name="text" rows={2} placeholder="Add a note about this customer…" required />
-              <Button type="submit" size="sm" className="w-fit bg-navy text-white hover:bg-navy-light">
+              <SubmitButton size="sm" className="w-fit bg-navy text-white hover:bg-navy-light">
                 Add note
-              </Button>
+              </SubmitButton>
             </form>
 
             <div className="mt-4 flex flex-col gap-3">

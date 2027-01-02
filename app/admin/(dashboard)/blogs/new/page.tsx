@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import { createBlog } from "@/lib/actions/blogs";
 import { BlogForm } from "@/components/admin/blog-form";
 import { getAllCategories } from "@/lib/db/categories";
 
+
+export const metadata: Metadata = { title: "New blog" };
 export const dynamic = "force-dynamic";
 
 export default async function NewBlogPage() {

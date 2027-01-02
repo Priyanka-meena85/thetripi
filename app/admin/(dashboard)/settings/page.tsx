@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getSettings } from "@/lib/db/settings";
 import { updateSettings } from "@/lib/actions/settings";
@@ -6,8 +7,10 @@ import { SITE } from "@/lib/constants";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
 
+import { SubmitButton } from "@/components/admin/submit-button";
+
+export const metadata: Metadata = { title: "Settings" };
 export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
@@ -61,9 +64,9 @@ export default async function SettingsPage() {
           <Input id="mapEmbedUrl" name="mapEmbedUrl" defaultValue={settings?.mapEmbedUrl || SITE.mapEmbedSrc || undefined} />
         </div>
         <div className="mt-2">
-          <Button type="submit" className="bg-navy text-white hover:bg-navy-light">
+          <SubmitButton className="bg-navy text-white hover:bg-navy-light">
             Save settings
-          </Button>
+          </SubmitButton>
         </div>
       </form>
     </div>

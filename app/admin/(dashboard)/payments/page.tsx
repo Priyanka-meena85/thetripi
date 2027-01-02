@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getPaymentsPage } from "@/lib/db/payments";
 import { AdminPagination } from "@/components/admin/pagination";
 import { parsePage } from "@/lib/pagination";
 import { formatDate, formatPrice } from "@/lib/utils";
 
+
+export const metadata: Metadata = { title: "Payments" };
 export const dynamic = "force-dynamic";
 
 export default async function PaymentsPage({
@@ -24,7 +27,7 @@ export default async function PaymentsPage({
         </p>
       </div>
 
-      <div className="mt-5 overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
+      <div className="mt-5 overflow-x-auto rounded-2xl border border-border bg-white shadow-sm">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-border bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
             <tr>

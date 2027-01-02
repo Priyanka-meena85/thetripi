@@ -1,10 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { createCustomer } from "@/lib/actions/customers";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
 
+import { SubmitButton } from "@/components/admin/submit-button";
+
+export const metadata: Metadata = { title: "New customer" };
 export default function NewCustomerPage() {
   return (
     <div>
@@ -35,9 +38,9 @@ export default function NewCustomerPage() {
           <Input id="tags" name="tags" placeholder="e.g. VIP, Repeat customer" />
         </div>
         <div className="mt-2 flex items-center gap-3">
-          <Button type="submit" className="bg-navy text-white hover:bg-navy-light">
+          <SubmitButton className="bg-navy text-white hover:bg-navy-light">
             Add customer
-          </Button>
+          </SubmitButton>
           <Link href="/admin/customers" className="text-sm font-medium text-muted-foreground hover:text-navy">
             Cancel
           </Link>

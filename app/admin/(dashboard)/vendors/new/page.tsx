@@ -1,10 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { createVendor } from "@/lib/actions/vendors";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
 
+import { SubmitButton } from "@/components/admin/submit-button";
+
+export const metadata: Metadata = { title: "New vendor" };
 export default function NewVendorPage() {
   return (
     <div>
@@ -39,9 +42,9 @@ export default function NewVendorPage() {
           <Textarea id="notes" name="notes" rows={2} />
         </div>
         <div className="mt-2 flex items-center gap-3">
-          <Button type="submit" className="bg-navy text-white hover:bg-navy-light">
+          <SubmitButton className="bg-navy text-white hover:bg-navy-light">
             Add vendor
-          </Button>
+          </SubmitButton>
           <Link href="/admin/vendors" className="text-sm font-medium text-muted-foreground hover:text-navy">
             Cancel
           </Link>

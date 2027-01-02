@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getCampaignById } from "@/lib/db/campaigns";
 import { LEAD_STATUS_META, type LeadStatus } from "@/lib/leads";
 import { formatDate } from "@/lib/utils";
 
+
+export const metadata: Metadata = { title: "Campaign" };
 export const dynamic = "force-dynamic";
 
 export default async function CampaignDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -22,7 +25,7 @@ export default async function CampaignDetailPage({ params }: { params: Promise<{
       </p>
       {campaign.notes && <p className="mt-3 max-w-xl rounded-lg bg-muted/50 p-3 text-sm text-foreground/80">{campaign.notes}</p>}
 
-      <div className="mt-6 overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
+      <div className="mt-6 overflow-x-auto rounded-2xl border border-border bg-white shadow-sm">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-border bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
             <tr>

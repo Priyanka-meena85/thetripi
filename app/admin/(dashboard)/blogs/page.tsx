@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Plus, Pencil } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { deleteBlog } from "@/lib/actions/blogs";
 import { DeleteButton } from "@/components/admin/delete-button";
 
+
+export const metadata: Metadata = { title: "Blogs" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminBlogsPage() {
@@ -25,7 +28,7 @@ export default async function AdminBlogsPage() {
         </Link>
       </div>
 
-      <div className="mt-6 overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
+      <div className="mt-6 overflow-x-auto rounded-2xl border border-border bg-white shadow-sm">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-border bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
             <tr>

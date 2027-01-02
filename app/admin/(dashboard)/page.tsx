@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Users, TrendingUp, Percent, Newspaper, Package, ArrowRight, Clock3, Wallet, AlertCircle, CalendarCheck, Undo2 } from "lucide-react";
 import { prisma } from "@/lib/db";
@@ -16,6 +17,8 @@ import { RevenueTrendChart } from "@/components/admin/charts/revenue-trend-chart
 import { BookingStatusChart } from "@/components/admin/charts/booking-status-chart";
 import { formatDate, formatPrice } from "@/lib/utils";
 
+
+export const metadata: Metadata = { title: { absolute: "Dashboard · TheTripi admin" } };
 export const dynamic = "force-dynamic";
 
 export default async function AdminDashboardPage() {

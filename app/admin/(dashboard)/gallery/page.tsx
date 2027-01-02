@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import { Trash2, Upload } from "lucide-react";
 import { getGalleryImages } from "@/lib/db/gallery";
@@ -5,9 +6,11 @@ import { uploadGalleryImage, updateGallerySortOrder, deleteGalleryImage } from "
 import { ActionButton } from "@/components/admin/action-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
 import { ImageUpload } from "@/components/admin/image-upload";
 
+import { SubmitButton } from "@/components/admin/submit-button";
+
+export const metadata: Metadata = { title: "Gallery" };
 export const dynamic = "force-dynamic";
 
 export default async function GalleryPage() {
@@ -32,10 +35,10 @@ export default async function GalleryPage() {
           <Label htmlFor="caption">Caption (optional)</Label>
           <Input id="caption" name="caption" />
         </div>
-        <Button type="submit" size="sm" className="bg-navy text-white hover:bg-navy-light">
+        <SubmitButton size="sm" className="bg-navy text-white hover:bg-navy-light">
           <Upload className="size-3.5" />
           Add to gallery
-        </Button>
+        </SubmitButton>
       </form>
 
       <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
@@ -49,9 +52,9 @@ export default async function GalleryPage() {
               {image.caption && <p className="truncate text-xs text-muted-foreground">{image.caption}</p>}
               <form action={updateGallerySortOrder.bind(null, image.id)} className="flex items-center gap-2">
                 <Input name="sortOrder" type="number" defaultValue={image.sortOrder} className="h-8 text-xs" />
-                <Button type="submit" size="sm" variant="outline" className="shrink-0">
+                <SubmitButton size="sm" variant="outline" className="shrink-0">
                   Save order
-                </Button>
+                </SubmitButton>
               </form>
               <ActionButton
                 action={deleteGalleryImage.bind(null, image.id)}
