@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { MessageCircle, Phone, Sparkles } from "lucide-react";
 import { EnquiryForm } from "@/components/shared/enquiry-form";
 import { ScrollReveal } from "@/components/shared/scroll-reveal";
@@ -37,7 +37,7 @@ export function FinalCta() {
                 tailored options, no pressure, no spam.
               </p>
               {SITE.whatsapp && (
-              <motion.div
+              <m.div
                 whileHover={prefersReducedMotion ? undefined : { scale: 1.03 }}
                 whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
                 className="mt-5 inline-block"
@@ -51,7 +51,7 @@ export function FinalCta() {
                   <MessageCircle className="size-4" />
                   WhatsApp us directly
                 </a>
-              </motion.div>
+              </m.div>
               )}
               {SITE.phone && (
               <a

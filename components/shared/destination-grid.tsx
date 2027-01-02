@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { DestinationCard } from "@/components/shared/destination-card";
 import { useReducedMotion } from "@/components/shared/use-reduced-motion";
 import type { Destination } from "@prisma/client";
@@ -17,7 +17,7 @@ export function DestinationGrid({
   return (
     <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
       {destinations.map((d, i) => (
-        <motion.div
+        <m.div
           key={d.slug}
           initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -27,7 +27,7 @@ export function DestinationGrid({
           }
         >
           <DestinationCard destination={d} packageCount={packageCounts?.[d.slug]} />
-        </motion.div>
+        </m.div>
       ))}
     </div>
   );

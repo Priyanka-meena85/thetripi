@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { CheckCircle2, Phone, ShieldCheck, Sparkles } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -112,7 +112,7 @@ export default function LoginPage() {
 
         <AnimatePresence mode="wait">
           {step === "mobile" && (
-            <motion.form
+            <m.form
               key="mobile"
               initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 16 }}
               animate={{ opacity: 1, y: 0 }}
@@ -153,11 +153,11 @@ export default function LoginPage() {
               >
                 <Phone className="size-4" /> {submitting ? "Sending..." : "Send OTP"}
               </Button>
-            </motion.form>
+            </m.form>
           )}
 
           {step === "otp" && (
-            <motion.div
+            <m.div
               key="otp"
               initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 16 }}
               animate={{ opacity: 1, y: 0 }}
@@ -200,11 +200,11 @@ export default function LoginPage() {
               >
                 {resendIn > 0 ? `Resend code in ${resendIn}s` : "Resend code"}
               </button>
-            </motion.div>
+            </m.div>
           )}
 
           {step === "success" && (
-            <motion.div
+            <m.div
               key="success"
               initial={{ opacity: 0, scale: prefersReducedMotion ? 1 : 0.92 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -219,7 +219,7 @@ export default function LoginPage() {
               <Link href="/account">
                 <Button className="mt-2 bg-navy text-white hover:bg-navy-light">Go to my account</Button>
               </Link>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </div>

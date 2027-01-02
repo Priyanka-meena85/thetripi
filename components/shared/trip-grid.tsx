@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { TripCard } from "@/components/shared/trip-card";
 import { useReducedMotion } from "@/components/shared/use-reduced-motion";
 import type { packages as Packages } from "@/lib/data/packages";
@@ -11,7 +11,7 @@ export function TripGrid({ packages }: { packages: (typeof Packages)[number][] }
   return (
     <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
       {packages.map((pkg, i) => (
-        <motion.div
+        <m.div
           key={pkg.slug}
           initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -21,7 +21,7 @@ export function TripGrid({ packages }: { packages: (typeof Packages)[number][] }
           }
         >
           <TripCard pkg={pkg} />
-        </motion.div>
+        </m.div>
       ))}
     </div>
   );

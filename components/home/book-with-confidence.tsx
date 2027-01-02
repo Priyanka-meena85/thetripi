@@ -1,8 +1,7 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { ShieldCheck, Wallet, CalendarClock, BadgeX, Headset } from "lucide-react";
-import { ScrollReveal } from "@/components/shared/scroll-reveal";
 import { useReducedMotion } from "@/components/shared/use-reduced-motion";
 
 const POINTS = [
@@ -53,47 +52,45 @@ export function BookWithConfidence() {
       />
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <ScrollReveal>
-          <div className="mb-10 flex flex-col items-center text-center">
-            <p className="mb-2 text-xs font-semibold tracking-[0.18em] text-brand-blue uppercase">
-              Zero surprises
-            </p>
-            <h2 className="font-heading text-2xl font-bold text-white sm:text-3xl md:text-4xl">
-              Book with Confidence
-            </h2>
-          </div>
+        <div className="mb-10 flex flex-col items-center text-center">
+          <p className="mb-2 text-xs font-semibold tracking-[0.18em] text-brand-blue uppercase">
+            Zero surprises
+          </p>
+          <h2 className="font-heading text-2xl font-bold text-white sm:text-3xl md:text-4xl">
+            Book with Confidence
+          </h2>
+        </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {POINTS.map(({ icon: Icon, badge, title, description }, i) => (
-              <motion.div
-                key={title}
-                initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={
-                  prefersReducedMotion
-                    ? { duration: 0 }
-                    : { duration: 0.5, delay: i * 0.08, ease: "easeOut" }
-                }
-                whileHover={prefersReducedMotion ? undefined : { y: -6 }}
-                className="group relative flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-sm transition-colors hover:border-brand-orange/40 hover:bg-white/10"
-              >
-                <span className="relative flex size-12 items-center justify-center rounded-xl bg-white/10 text-brand-blue transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
-                  <Icon className="size-6" />
-                  {badge && (
-                    <span className="absolute -top-2 -right-2 rounded-full bg-brand-orange-ink px-1.5 py-0.5 text-xs font-bold text-white shadow">
-                      {badge}
-                    </span>
-                  )}
-                </span>
-                <h3 className="font-heading text-sm font-semibold text-white">{title}</h3>
-                <p className="text-xs leading-relaxed text-white/60">{description}</p>
-              </motion.div>
-            ))}
-          </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {POINTS.map(({ icon: Icon, badge, title, description }, i) => (
+            <m.div
+              key={title}
+              initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={
+                prefersReducedMotion
+                  ? { duration: 0 }
+                  : { duration: 0.5, delay: i * 0.08, ease: "easeOut" }
+              }
+              whileHover={prefersReducedMotion ? undefined : { y: -6 }}
+              className="group relative flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-sm transition-colors hover:border-brand-orange/40 hover:bg-white/10"
+            >
+              <span className="relative flex size-12 items-center justify-center rounded-xl bg-white/10 text-brand-blue transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
+                <Icon className="size-6" />
+                {badge && (
+                  <span className="absolute -top-2 -right-2 rounded-full bg-brand-orange-ink px-1.5 py-0.5 text-xs font-bold text-white shadow">
+                    {badge}
+                  </span>
+                )}
+              </span>
+              <h3 className="font-heading text-sm font-semibold text-white">{title}</h3>
+              <p className="text-xs leading-relaxed text-white/60">{description}</p>
+            </m.div>
+          ))}
+        </div>
 
-          <p className="mt-8 text-center text-xs text-white/40">T&amp;C applied*</p>
-        </ScrollReveal>
+        <p className="mt-8 text-center text-xs text-white/40">T&amp;C applied*</p>
       </div>
     </section>
   );

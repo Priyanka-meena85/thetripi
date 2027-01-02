@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { TripImage } from "@/components/shared/trip-image";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { format, parseISO } from "date-fns";
 import {
   Check,
@@ -318,7 +318,7 @@ export function TripsyWizard({ open, onOpenChange }: { open: boolean; onOpenChan
           <div data-lenis-prevent className="flex-1 overflow-y-auto p-5 sm:p-6">
             <AnimatePresence mode="wait">
               {showResults ? (
-                <motion.div
+                <m.div
                   key="results"
                   initial={{ opacity: 0, x: 16 }}
                   animate={{ opacity: 1, x: 0 }}
@@ -363,9 +363,9 @@ export function TripsyWizard({ open, onOpenChange }: { open: boolean; onOpenChan
                       </Link>
                     </div>
                   </div>
-                </motion.div>
+                </m.div>
               ) : (
-                <motion.div
+                <m.div
                   key={STEPS[stepIndex].key}
                   initial={{ opacity: 0, x: 16 }}
                   animate={{ opacity: 1, x: 0 }}
@@ -377,7 +377,7 @@ export function TripsyWizard({ open, onOpenChange }: { open: boolean; onOpenChan
                     answers={answers}
                     update={update}
                   />
-                </motion.div>
+                </m.div>
               )}
             </AnimatePresence>
           </div>

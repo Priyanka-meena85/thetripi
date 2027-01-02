@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { CheckCircle2, Mountain, HeartHandshake, UsersRound, Users, CalendarClock, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -86,13 +86,13 @@ export function TripRequestForm({ kind }: { kind: TripRequestKind }) {
   if (done) {
     return (
       <div className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center gap-3 px-4 text-center">
-        <motion.div
+        <m.div
           initial={{ scale: prefersReducedMotion ? 1 : 0.6, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ duration: prefersReducedMotion ? 0 : 0.4, ease: "easeOut" }}
         >
           <CheckCircle2 className="size-14 text-emerald-500" />
-        </motion.div>
+        </m.div>
         <h1 className="font-heading text-2xl font-bold text-navy">Got it — we&rsquo;re on it!</h1>
         <p className="text-sm text-muted-foreground">
           We&rsquo;ve got your {interest ? `${interest.toLowerCase()} ` : ""}trip request
@@ -128,7 +128,7 @@ export function TripRequestForm({ kind }: { kind: TripRequestKind }) {
         <div className="mb-8 flex items-center gap-2">
           {STEPS.map((label, i) => (
             <div key={label} className="flex flex-1 items-center gap-2">
-              <motion.div
+              <m.div
                 animate={{ scale: i === step ? 1.1 : 1 }}
                 className={cn(
                   "flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-colors duration-300",
@@ -136,13 +136,13 @@ export function TripRequestForm({ kind }: { kind: TripRequestKind }) {
                 )}
               >
                 {i < step ? <CheckCircle2 className="size-4" /> : i + 1}
-              </motion.div>
+              </m.div>
               <span className={cn("text-xs font-medium whitespace-nowrap", i <= step ? "text-navy" : "text-muted-foreground")}>
                 {label}
               </span>
               {i < STEPS.length - 1 && (
                 <div className="h-1 flex-1 overflow-hidden rounded-full bg-border">
-                  <motion.div
+                  <m.div
                     className="h-full bg-brand-orange-ink"
                     initial={{ scaleX: 0 }}
                     animate={{ scaleX: i < step ? 1 : 0 }}
@@ -158,7 +158,7 @@ export function TripRequestForm({ kind }: { kind: TripRequestKind }) {
         <div className="overflow-hidden rounded-2xl bg-white p-6 shadow-sm ring-1 ring-foreground/10">
           <AnimatePresence mode="wait">
             {step === 0 && (
-              <motion.div
+              <m.div
                 key="step-0"
                 initial={{ opacity: 0, x: prefersReducedMotion ? 0 : 16 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -200,11 +200,11 @@ export function TripRequestForm({ kind }: { kind: TripRequestKind }) {
                 >
                   Continue
                 </Button>
-              </motion.div>
+              </m.div>
             )}
 
             {step === 1 && (
-              <motion.div
+              <m.div
                 key="step-1"
                 initial={{ opacity: 0, x: prefersReducedMotion ? 0 : 16 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -250,11 +250,11 @@ export function TripRequestForm({ kind }: { kind: TripRequestKind }) {
                     Continue
                   </Button>
                 </div>
-              </motion.div>
+              </m.div>
             )}
 
             {step === 2 && (
-              <motion.form
+              <m.form
                 key="step-2"
                 initial={{ opacity: 0, x: prefersReducedMotion ? 0 : 16 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -293,7 +293,7 @@ export function TripRequestForm({ kind }: { kind: TripRequestKind }) {
                     {submitting ? "Submitting…" : "Submit request"}
                   </Button>
                 </div>
-              </motion.form>
+              </m.form>
             )}
           </AnimatePresence>
         </div>

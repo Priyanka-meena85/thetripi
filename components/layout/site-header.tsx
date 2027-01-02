@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import {
   Menu,
@@ -55,12 +55,39 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [enquireOpen, setEnquireOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  const sentinelRef = useRef<HTMLDivElement>(null);
+
+  // Once the page scrolls past the top, the header tightens and gains a shadow. An observer on a
+  // 1px marker (not a scroll listener) flips a data attribute; CSS does the rest, no re-render.
+  useEffect(() => {
+    const marker = sentinelRef.current;
+    const header = headerRef.current;
+    if (!marker || !header) return;
+    const io = new IntersectionObserver(([entry]) => {
+      header.dataset.scrolled = entry && !entry.isIntersecting ? "true" : "false";
+    });
+    io.observe(marker);
+    return () => io.disconnect();
+  }, []);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/70 bg-white/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <>
+    <div ref={sentinelRef} aria-hidden className="h-px -mb-px" />
+    <header
+      ref={headerRef}
+      className="group/header sticky top-0 z-40 border-b border-border/70 bg-white/90 backdrop-blur-md transition-shadow duration-300 data-[scrolled=true]:shadow-[0_6px_24px_-12px_rgb(16_41_74/0.25)]"
+    >
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 transition-[height] duration-300 ease-[var(--ease-out-soft)] group-data-[scrolled=true]/header:h-14 sm:px-6 lg:px-8 motion-reduce:transition-none">
         <Link href="/" className="flex shrink-0 items-center gap-2">
-          <Image src="/logo.png" alt={SITE.name} width={140} height={55} priority className="h-9 w-auto" />
+          <Image
+            src="/logo.png"
+            alt={SITE.name}
+            width={140}
+            height={55}
+            priority
+            className="h-9 w-auto origin-left transition-transform duration-300 ease-[var(--ease-out-soft)] group-data-[scrolled=true]/header:scale-[0.92] motion-reduce:transition-none"
+          />
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-7 lg:flex">
@@ -226,5 +253,6 @@ export function SiteHeader() {
         </div>
       </div>
     </header>
+    </>
   );
 }

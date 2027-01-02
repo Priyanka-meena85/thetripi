@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { useReducedMotion } from "@/components/shared/use-reduced-motion";
 import { EASE_OUT_SOFT } from "@/components/shared/scroll-reveal";
 
@@ -13,7 +13,7 @@ export function RevealText({ text, className }: { text: string; className?: stri
   const words = text.split(" ");
   if (reduced) return <span className={className}>{text}</span>;
   return (
-    <motion.span
+    <m.span
       className={className}
       aria-label={text}
       initial="hidden"
@@ -23,15 +23,15 @@ export function RevealText({ text, className }: { text: string; className?: stri
     >
       {words.map((w, i) => (
         <span key={i} aria-hidden className="inline-block overflow-hidden pb-[0.12em] align-bottom">
-          <motion.span
+          <m.span
             className="inline-block"
             variants={{ hidden: { y: "105%" }, show: { y: "0%", transition: { duration: 0.7, ease: EASE_OUT_SOFT } } }}
           >
             {w}
             {i < words.length - 1 ? "\u00a0" : ""}
-          </motion.span>
+          </m.span>
         </span>
       ))}
-    </motion.span>
+    </m.span>
   );
 }

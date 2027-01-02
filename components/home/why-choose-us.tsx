@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Compass, UserCheck, ShieldCheck, ReceiptText, Headset, SlidersHorizontal } from "lucide-react";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { ScrollReveal } from "@/components/shared/scroll-reveal";
@@ -38,7 +38,7 @@ export function WhyChooseUs() {
           {POINTS.map(({ icon: Icon, title, description }, i) => {
             const accent = ACCENTS[i % ACCENTS.length];
             return (
-              <motion.div
+              <m.div
                 key={title}
                 initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -58,7 +58,7 @@ export function WhyChooseUs() {
                   <h3 className="font-heading mt-4 text-base font-semibold text-navy">{title}</h3>
                   <p className="mt-1 text-sm text-muted-foreground">{description}</p>
                 </TiltCard>
-              </motion.div>
+              </m.div>
             );
           })}
         </div>

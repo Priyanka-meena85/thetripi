@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { m, useScroll, useTransform } from "framer-motion";
 import { useReducedMotion } from "@/components/shared/use-reduced-motion";
 
 /**
@@ -66,12 +66,12 @@ export function FooterMountains() {
       aria-hidden
       className="relative h-44 overflow-hidden bg-[linear-gradient(to_bottom,#ffffff_0%,#d7e3f1_26%,#a9c0dc_48%,#e9c3ae_70%,#f0b894_84%)] sm:h-64 lg:h-80"
     >
-      <motion.div style={{ y: yClouds }} className="absolute inset-0">
+      <m.div style={{ y: yClouds }} className="absolute inset-0">
         <div className={`footer-clouds absolute top-[12%] left-0 h-24 w-[200%] ${reduced ? "" : "animate-[cloud-drift_90s_linear_infinite]"}`} />
         <div
           className={`footer-clouds footer-clouds--thin absolute top-[34%] left-0 h-16 w-[200%] opacity-70 ${reduced ? "" : "animate-[cloud-drift_140s_linear_infinite_reverse]"}`}
         />
-      </motion.div>
+      </m.div>
 
       {[
         { d: FAR, y: yFar, fill: "#9db3cf", snow: true },
@@ -79,7 +79,7 @@ export function FooterMountains() {
         { d: MID2, y: yMid2, fill: "#2b4f5e" },
         { d: NEAR, y: yNear, fill: "#1d4636" },
       ].map((layer, i) => (
-        <motion.svg
+        <m.svg
           key={i}
           style={{ y: layer.y }}
           viewBox={`0 0 ${W} ${H}`}
@@ -99,7 +99,7 @@ export function FooterMountains() {
           ) : (
             <path d={layer.d} fill={layer.fill} />
           )}
-        </motion.svg>
+        </m.svg>
       ))}
     </div>
   );

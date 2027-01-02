@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { TripImage } from "@/components/shared/trip-image";
 import Link from "next/link";
 import { format, parseISO } from "date-fns";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { CalendarDays, ChevronLeft, ChevronRight, Users } from "lucide-react";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { ScrollReveal, EASE_OUT_SOFT } from "@/components/shared/scroll-reveal";
@@ -156,7 +156,7 @@ export function UpcomingTripsSection({
       >
         <AnimatePresence mode="popLayout" initial={false}>
           {shown.map((trip, i) => (
-            <motion.div
+            <m.div
               key={trip.slug}
               layout={!reduced}
               initial={reduced ? false : { opacity: 0, y: 24 }}
@@ -170,7 +170,7 @@ export function UpcomingTripsSection({
               className="w-[78vw] max-w-[320px] shrink-0 snap-start sm:w-[300px] lg:w-[calc((100%_-_2.5rem)/3)] xl:w-[calc((100%_-_3.75rem)/4)]"
             >
               <TripPhotoCard trip={trip} />
-            </motion.div>
+            </m.div>
           ))}
         </AnimatePresence>
       </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Compass } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useReducedMotion } from "@/components/shared/use-reduced-motion";
@@ -21,18 +21,18 @@ export function TripsyAvatar({
   const bob = animated && !prefersReducedMotion;
 
   return (
-    <motion.div
+    <m.div
       className={cn("relative shrink-0", dims, className)}
       animate={bob ? { y: [0, -5, 0] } : undefined}
-      transition={bob ? { duration: 2.6, repeat: Infinity, ease: "easeInOut" } : undefined}
+      transition={bob ? { duration: 2.6, repeat: 3, ease: "easeInOut" } : undefined}
     >
       <div className="flex size-full items-center justify-center rounded-full bg-gradient-to-br from-brand-blue to-navy text-white shadow-lg ring-2 ring-white">
-        <motion.div
+        <m.div
           animate={bob ? { rotate: [0, -18, 14, -8, 0] } : undefined}
-          transition={bob ? { duration: 3.4, repeat: Infinity, repeatDelay: 1.6, ease: "easeInOut" } : undefined}
+          transition={bob ? { duration: 3.4, repeat: 3, repeatDelay: 1.6, ease: "easeInOut" } : undefined}
         >
           <Compass className={iconDims} />
-        </motion.div>
+        </m.div>
       </div>
       <span
         className={cn(
@@ -42,6 +42,6 @@ export function TripsyAvatar({
       >
         <span className="size-1.5 rounded-full bg-white" />
       </span>
-    </motion.div>
+    </m.div>
   );
 }

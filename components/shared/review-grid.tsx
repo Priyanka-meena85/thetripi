@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Star, PlayCircle, BadgeCheck } from "lucide-react";
 import { TiltCard } from "@/components/shared/tilt-card";
 import { useReducedMotion } from "@/components/shared/use-reduced-motion";
@@ -12,7 +12,7 @@ export function ReviewGrid({ reviews }: { reviews: Review[] }) {
   return (
     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {reviews.map((review, i) => (
-        <motion.div
+        <m.div
           key={review.id}
           initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -51,7 +51,7 @@ export function ReviewGrid({ reviews }: { reviews: Review[] }) {
             </div>
             <p className="text-sm text-foreground/80">&ldquo;{review.text}&rdquo;</p>
           </TiltCard>
-        </motion.div>
+        </m.div>
       ))}
     </div>
   );

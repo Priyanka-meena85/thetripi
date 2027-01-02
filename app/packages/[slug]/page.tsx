@@ -12,6 +12,7 @@ import { RatingBadge } from "@/components/shared/rating-badge";
 import { EnquiryForm } from "@/components/shared/enquiry-form";
 import { TripCarousel } from "@/components/shared/trip-carousel";
 import { ScrollReveal } from "@/components/shared/scroll-reveal";
+import { ItineraryTimeline } from "@/components/packages/itinerary-timeline";
 import {
   Accordion,
   AccordionItem,
@@ -113,7 +114,7 @@ export default async function PackageDetailPage({
           {pkg.overview && <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-base">{pkg.overview}</p>}
 
           {pkg.stays.length > 0 && (
-            <ScrollReveal className="mt-6">
+            <div className="mt-6">
               <h2 className="font-heading text-lg font-bold text-navy">Where you stay</h2>
               <ul className="mt-3 flex flex-wrap gap-2">
                 {pkg.stays.map((stay) => (
@@ -122,28 +123,19 @@ export default async function PackageDetailPage({
                   </li>
                 ))}
               </ul>
-            </ScrollReveal>
+            </div>
           )}
 
-          <ScrollReveal className="mt-8">
+          <div className="mt-8">
             <h2 className="font-heading text-lg font-bold text-navy">Day-wise itinerary</h2>
             {pkg.itinerary.length > 0 ? (
-              <Accordion className="mt-3 divide-y divide-border rounded-2xl bg-white px-5 shadow-sm ring-1 ring-foreground/10">
-                {pkg.itinerary.map((day) => (
-                  <AccordionItem key={day.day} value={`day-${day.day}`}>
-                    <AccordionTrigger>
-                      Day {day.day}: {day.title}
-                    </AccordionTrigger>
-                    <AccordionContent>{day.description}</AccordionContent>
-                  </AccordionItem>
-                ))}
-              </Accordion>
+              <ItineraryTimeline days={pkg.itinerary} />
             ) : (
               <p className="mt-3 rounded-2xl border border-dashed border-border bg-white px-5 py-4 text-sm text-muted-foreground">
                 Day-by-day itinerary coming soon.
               </p>
             )}
-          </ScrollReveal>
+          </div>
 
           <ScrollReveal className="mt-8 grid gap-6 sm:grid-cols-2">
             <div>
