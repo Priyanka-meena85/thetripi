@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { updateDestination } from "@/lib/actions/destinations";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ImageUpload } from "@/components/admin/image-upload";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 
@@ -54,6 +55,7 @@ export default async function EditDestinationPage({ params }: { params: Promise<
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="image">Image URL (optional)</Label>
           <Input id="image" name="image" defaultValue={destination.image ?? undefined} placeholder="Blank = photos coming soon" />
+          <ImageUpload kind="destination" slug={destination.slug} target="image" label="Upload photo" />
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="startingPrice">Starting price ₹ (optional)</Label>

@@ -6,7 +6,7 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { saveUploadedImage } from "@/lib/uploads";
+import { isOurImageUrl } from "@/lib/cloudinary";
 import { parseInput, requiredText } from "@/lib/validation";
 
 const blogDataSchema = z.object({
@@ -21,12 +21,10 @@ async function parseBlogForm(formData: FormData) {
     .map((t) => t.trim())
     .filter(Boolean);
 
-  const imageFile = formData.get("imageFile");
+  // New covers are uploaded by the browser straight to Cloudinary; only our own URLs are accepted.
+  const uploaded = String(formData.get("imageUrl") ?? "").trim();
   const existingImage = String(formData.get("existingImage") ?? "").trim();
-  const image =
-    imageFile instanceof File && imageFile.size > 0
-      ? await saveUploadedImage(imageFile)
-      : existingImage;
+  const image = uploaded && isOurImageUrl(uploaded) ? uploaded : existingImage;
 
   return {
     slug: String(formData.get("slug") ?? "").trim(),

@@ -16,3 +16,9 @@ export const HERO_VIDEO = {
   poster: `${base}/so_2,f_jpg,q_auto,w_1600/thetripi/hero/manali-banner.jpg`,
   posterSmall: `${base}/so_2,f_jpg,q_auto,w_800/thetripi/hero/manali-banner.jpg`,
 };
+
+/**
+ * A still from the same clip (8 s in: snowy Manali from the air), cropped from the bottom-left
+ * so the logo burned into the top-right corner is left out.
+ */
+export const MANALI_STILL = `${base}/so_8/c_crop,g_south_west,w_0.8,h_0.8/thetripi/hero/manali-banner.jpg`;
