@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import { TripImage } from "@/components/shared/trip-image";
 import { Plus, Trash2 } from "lucide-react";
 import { getAllDestinations } from "@/lib/db/destinations";
 import { deleteDestination } from "@/lib/actions/destinations";
@@ -34,7 +34,7 @@ export default async function AdminDestinationsPage() {
         {destinations.map((destination) => (
           <div key={destination.id} className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
             <div className="relative h-32 w-full">
-              <Image src={destination.image} alt={destination.name} fill className="object-cover" />
+              <TripImage src={destination.image} alt={destination.name} fill className="object-cover" />
             </div>
             <div className="flex flex-col gap-2 p-4">
               <div className="flex items-center justify-between">
@@ -44,7 +44,7 @@ export default async function AdminDestinationsPage() {
                 </span>
               </div>
               <p className="line-clamp-2 text-xs text-muted-foreground">{destination.tagline}</p>
-              <p className="text-xs font-semibold text-navy">From {formatPrice(destination.startingPrice)}</p>
+              <p className="text-xs font-semibold text-navy">{destination.startingPrice === null ? "Price on request" : `From ${formatPrice(destination.startingPrice)}`}</p>
               <div className="mt-1 flex items-center gap-2">
                 <Link
                   href={`/admin/destinations/${destination.id}`}

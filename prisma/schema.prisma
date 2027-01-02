@@ -369,11 +369,11 @@ model Destination {
   name            String
   region          String // "india" | "international"
   country         String
-  image           String
-  startingPrice   Int
+  image           String? // null = "photos coming soon"
+  startingPrice   Int? // lowest price of its trips; null = on request
   tagline         String
   overview        String
-  bestTimeToVisit String
+  bestTimeToVisit String? // only from the client
   sortOrder       Int      @default(0)
   createdAt       DateTime @default(now())
 }

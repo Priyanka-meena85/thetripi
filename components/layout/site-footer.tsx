@@ -49,6 +49,7 @@ export async function SiteFooter() {
             />
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/70">{SITE.description}</p>
             <div className="mt-4 flex items-center gap-2">
+              {contact.instagram && (
               <a
                 href={contact.instagram}
                 aria-label="Instagram"
@@ -56,6 +57,8 @@ export async function SiteFooter() {
               >
                 <InstagramIcon className="size-4" />
               </a>
+              )}
+              {contact.facebook && (
               <a
                 href={contact.facebook}
                 aria-label="Facebook"
@@ -63,6 +66,8 @@ export async function SiteFooter() {
               >
                 <FacebookIcon className="size-4" />
               </a>
+              )}
+              {SITE.youtube && (
               <a
                 href={SITE.youtube}
                 aria-label="YouTube"
@@ -70,6 +75,7 @@ export async function SiteFooter() {
               >
                 <YoutubeIcon className="size-4" />
               </a>
+              )}
             </div>
           </div>
 
@@ -80,16 +86,22 @@ export async function SiteFooter() {
         </div>
 
         <div className="mt-10 grid gap-4 border-t border-white/10 pt-8 text-sm text-white/70 sm:grid-cols-3">
-          <div className="flex items-start gap-2">
-            <MapPin className="mt-0.5 size-4 shrink-0" />
-            {contact.address}
-          </div>
-          <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="flex items-center gap-2 hover:text-white">
-            <Phone className="size-4" /> {contact.phone}
-          </a>
-          <a href={`mailto:${contact.email}`} className="flex items-center gap-2 hover:text-white">
-            <Mail className="size-4" /> {contact.email}
-          </a>
+          {contact.address && (
+            <div className="flex items-start gap-2">
+              <MapPin className="mt-0.5 size-4 shrink-0" />
+              {contact.address}
+            </div>
+          )}
+          {contact.phone && (
+            <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="flex items-center gap-2 hover:text-white">
+              <Phone className="size-4" /> {contact.phone}
+            </a>
+          )}
+          {contact.email && (
+            <a href={`mailto:${contact.email}`} className="flex items-center gap-2 hover:text-white">
+              <Mail className="size-4" /> {contact.email}
+            </a>
+          )}
         </div>
 
         <div className="mt-6 flex flex-wrap items-start gap-2 rounded-xl bg-white/5 p-4 text-xs text-white/70">

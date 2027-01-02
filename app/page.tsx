@@ -5,14 +5,9 @@ import { BestSellers } from "@/components/home/best-sellers";
 import { IndiaJourneysBento } from "@/components/home/india-journeys-bento";
 import { TripPreviews, type TripPreview } from "@/components/home/trip-previews";
 import { VibeWithUs } from "@/components/home/vibe-with-us";
-import { InternationalDestinations } from "@/components/home/international-destinations";
 import { BudgetWeekendTrips } from "@/components/home/budget-weekend-trips";
-import { SpecialOffers } from "@/components/home/special-offers";
 import { CustomizeTripBanner } from "@/components/home/customize-trip-banner";
-import { BookWithConfidence } from "@/components/home/book-with-confidence";
-import { WhyChooseUs } from "@/components/home/why-choose-us";
 import { HowItWorks } from "@/components/home/how-it-works";
-import { VisaAssistanceSection } from "@/components/home/visa-assistance-section";
 import { ReviewsSection } from "@/components/home/reviews-section";
 import { GalleryMedia } from "@/components/home/gallery-media";
 import { FaqSection } from "@/components/home/faq-section";
@@ -41,14 +36,9 @@ export default async function HomePage() {
       <TripPreviews items={previews} />
       <BestSellers />
       <IndiaJourneysBento />
-      <InternationalDestinations />
       <BudgetWeekendTrips />
-      <SpecialOffers />
       <CustomizeTripBanner />
-      <BookWithConfidence />
-      <WhyChooseUs />
       <HowItWorks />
-      <VisaAssistanceSection />
       <ReviewsSection />
       <VibeWithUs />
       <GalleryMedia />

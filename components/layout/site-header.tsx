@@ -90,22 +90,26 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <a
-            href={`tel:${SITE.phone.replace(/\s/g, "")}`}
-            className="hidden items-center gap-1.5 text-sm font-medium text-navy md:flex"
-          >
-            <Phone className="size-4" />
-            {SITE.phoneDisplay}
-          </a>
-          <a
-            href={`https://wa.me/${SITE.whatsapp}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden items-center justify-center rounded-full bg-[#25D366]/10 p-2 text-[#1fae54] md:flex"
-            aria-label="Chat on WhatsApp"
-          >
-            <MessageCircle className="size-4" />
-          </a>
+          {SITE.phone && (
+            <a
+              href={`tel:${SITE.phone.replace(/\s/g, "")}`}
+              className="hidden items-center gap-1.5 text-sm font-medium text-navy md:flex"
+            >
+              <Phone className="size-4" />
+              {SITE.phoneDisplay}
+            </a>
+          )}
+          {SITE.whatsapp && (
+            <a
+              href={`https://wa.me/${SITE.whatsapp}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden items-center justify-center rounded-full bg-[#25D366]/10 p-2 text-[#1fae54] md:flex"
+              aria-label="Chat on WhatsApp"
+            >
+              <MessageCircle className="size-4" />
+            </a>
+          )}
           <div className="hidden md:flex">
             <AccountMenu />
           </div>
@@ -121,7 +125,7 @@ export function SiteHeader() {
               <DialogHeader>
                 <DialogTitle>Plan your trip</DialogTitle>
                 <DialogDescription>
-                  Share a few details and our team will call you within the hour.
+                  Share a few details and our team will call you back.
                 </DialogDescription>
               </DialogHeader>
               <EnquiryForm context="header-enquire" />
@@ -225,22 +229,28 @@ export function SiteHeader() {
                   </SheetClose>
                 ))}
               </nav>
-              <div className="mt-auto flex flex-col gap-2 border-t border-border p-4">
-                <a
-                  href={`tel:${SITE.phone.replace(/\s/g, "")}`}
-                  className="flex items-center gap-2 text-sm font-medium text-navy"
-                >
-                  <Phone className="size-4" /> {SITE.phoneDisplay}
-                </a>
-                <a
-                  href={`https://wa.me/${SITE.whatsapp}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-sm font-medium text-[#1fae54]"
-                >
-                  <MessageCircle className="size-4" /> WhatsApp us
-                </a>
-              </div>
+              {(SITE.phone || SITE.whatsapp) && (
+                <div className="mt-auto flex flex-col gap-2 border-t border-border p-4">
+                  {SITE.phone && (
+                    <a
+                      href={`tel:${SITE.phone.replace(/\s/g, "")}`}
+                      className="flex items-center gap-2 text-sm font-medium text-navy"
+                    >
+                      <Phone className="size-4" /> {SITE.phoneDisplay}
+                    </a>
+                  )}
+                  {SITE.whatsapp && (
+                    <a
+                      href={`https://wa.me/${SITE.whatsapp}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 text-sm font-medium text-[#1fae54]"
+                    >
+                      <MessageCircle className="size-4" /> WhatsApp us
+                    </a>
+                  )}
+                </div>
+              )}
             </SheetContent>
           </Sheet>
         </div>

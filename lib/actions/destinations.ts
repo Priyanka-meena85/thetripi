@@ -6,13 +6,18 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { logActivity } from "@/lib/db/activity";
 import { getSession, requireStaff } from "@/lib/session";
-import { parseForm, requiredText, positiveNumber } from "@/lib/validation";
+import { parseForm, requiredText } from "@/lib/validation";
 
 function revalidateDestinationPaths(slug?: string) {
   revalidatePath("/admin/destinations");
   revalidatePath("/destinations");
   if (slug) revalidatePath(`/destinations/${slug}`);
   revalidatePath("/");
+}
+
+/** Empty form fields mean "not provided yet", stored as null rather than 0 or "". */
+function blankToNull<T extends z.ZodTypeAny>(schema: T) {
+  return z.preprocess((v) => (typeof v === "string" && v.trim() === "" ? null : v), schema);
 }
 
 const destinationSchema = z.object({
@@ -24,11 +29,11 @@ const destinationSchema = z.object({
   name: requiredText("Name"),
   region: z.enum(["india", "international"]),
   country: requiredText("Country"),
-  image: requiredText("Image URL"),
-  startingPrice: positiveNumber("Starting price"),
+  image: blankToNull(z.string().trim().nullable()),
+  startingPrice: blankToNull(z.coerce.number().positive("Starting price must be more than 0").nullable()),
   tagline: requiredText("Tagline"),
   overview: requiredText("Overview"),
-  bestTimeToVisit: requiredText("Best time to visit"),
+  bestTimeToVisit: blankToNull(z.string().trim().nullable()),
 });
 
 export async function createDestination(formData: FormData) {
@@ -41,7 +46,7 @@ export async function createDestination(formData: FormData) {
   if (existing) throw new Error("slug: A destination with this slug already exists");
 
   const destination = await prisma.destination.create({
-    data: { ...data, startingPrice: Math.round(data.startingPrice), sortOrder: count },
+    data: { ...data, startingPrice: data.startingPrice === null ? null : Math.round(data.startingPrice), sortOrder: count },
   });
 
   await logActivity({
@@ -66,7 +71,7 @@ export async function updateDestination(id: string, formData: FormData) {
 
   const destination = await prisma.destination.update({
     where: { id },
-    data: { ...data, startingPrice: Math.round(data.startingPrice) },
+    data: { ...data, startingPrice: data.startingPrice === null ? null : Math.round(data.startingPrice) },
   });
 
   await logActivity({

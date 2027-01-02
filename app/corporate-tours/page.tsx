@@ -37,7 +37,7 @@ export default function CorporateToursPage() {
             studies and references are shared on request once we understand your brief.
           </p>
         </div>
-        <QuotePanel icon={Presentation} title="Request a proposal" subtitle="Reply within the hour">
+        <QuotePanel icon={Presentation} title="Request a proposal" subtitle="We'll get back to you">
           <EnquiryForm context="corporate-tours" />
         </QuotePanel>
       </div>

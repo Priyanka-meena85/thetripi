@@ -15,7 +15,7 @@ export function VibeWithUs() {
             eyebrow="@thetripi on Instagram"
             title="Vibe with Us"
             description="Straight from the group chats: the bonfires, the summit selfies and the road songs."
-            viewAllHref={SITE.instagram}
+            viewAllHref={SITE.instagram ?? undefined}
             viewAllLabel="Follow on Instagram"
           />
         </ScrollReveal>

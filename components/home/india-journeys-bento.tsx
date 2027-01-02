@@ -1,11 +1,11 @@
-import Image from "next/image";
+import { TripImage } from "@/components/shared/trip-image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { RevealText } from "@/components/motion/reveal-text";
 import { ScrollReveal } from "@/components/shared/scroll-reveal";
 import { getDestinationsByRegion } from "@/lib/db/destinations";
 import { getAllPackages } from "@/lib/db/packages";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice, formatPriceOrRequest } from "@/lib/utils";
 
 type Dest = Awaited<ReturnType<typeof getDestinationsByRegion>>[number];
 
@@ -49,8 +49,8 @@ export async function IndiaJourneysBento() {
                 />
               </h2>
               <p className="mt-4 max-w-xl text-base text-pretty text-muted-foreground">
-                From snow passes to backwaters: fixed departures, small groups,
-                and routes our captains have run themselves.
+                Group trips from Delhi to the hills of Himachal Pradesh and
+                Uttarakhand.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
@@ -170,7 +170,7 @@ function Tile({
       href={`/destinations/${dest.slug}`}
       className={`group relative block overflow-hidden rounded-3xl bg-navy ${spanRow ? "max-sm:aspect-[16/10]" : ""} ${heights[size]} focus-visible:ring-4 focus-visible:ring-brand-blue focus-visible:outline-none`}
     >
-      <Image
+      <TripImage
         src={dest.image}
         alt={dest.name}
         fill
@@ -216,7 +216,7 @@ function Tile({
         >
           from{" "}
           <span className="font-heading font-bold text-white">
-            {formatPrice(dest.startingPrice)}
+            {formatPriceOrRequest(dest.startingPrice)}
           </span>
         </p>
       </div>

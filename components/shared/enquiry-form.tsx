@@ -54,7 +54,7 @@ export function EnquiryForm({
         <CheckCircle2 className="size-8 text-brand-blue-dark" />
         <p className="font-heading font-semibold text-navy">Thanks! We&rsquo;ve got your enquiry.</p>
         <p className="text-sm text-muted-foreground">
-          A trip expert will reach out on WhatsApp within the hour.
+          Our team will get back to you soon.
         </p>
       </div>
     );

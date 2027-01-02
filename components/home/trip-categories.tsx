@@ -1,34 +1,16 @@
 import Link from "next/link";
-import {
-  Home,
-  Globe2,
-  Users,
-  HeartHandshake,
-  UsersRound,
-  Briefcase,
-  Mountain,
-  Sparkles,
-  Landmark,
-  Plane,
-  Hotel,
-  FileCheck2,
-} from "lucide-react";
+import { Users, CalendarRange, Landmark, Mountain, Trees, Sparkles } from "lucide-react";
 import { ScrollReveal } from "@/components/shared/scroll-reveal";
 import { SectionHeading } from "@/components/shared/section-heading";
 
+// Only tiles that open real trips. More come back as the client adds trip types.
 const CATEGORIES = [
-  { label: "Domestic", icon: Home, href: "/packages?region=india" },
-  { label: "International", icon: Globe2, href: "/packages?region=international" },
   { label: "Group Trips", icon: Users, href: "/upcoming-trips" },
-  { label: "Honeymoon", icon: HeartHandshake, href: "/packages?category=honeymoon" },
-  { label: "Family", icon: UsersRound, href: "/packages?category=family" },
-  { label: "Corporate", icon: Briefcase, href: "/corporate-tours" },
-  { label: "Adventure", icon: Mountain, href: "/packages?category=trek" },
-  { label: "Custom Tours", icon: Sparkles, href: "/customize-trip" },
+  { label: "Weekend Trips", icon: CalendarRange, href: "/packages?category=weekend" },
   { label: "Religious", icon: Landmark, href: "/packages?category=religious" },
-  { label: "Flight Booking", icon: Plane, href: "/flight-booking" },
-  { label: "Hotel Booking", icon: Hotel, href: "/hotel-booking" },
-  { label: "Visa Assistance", icon: FileCheck2, href: "/visa-assistance" },
+  { label: "Himachal Pradesh", icon: Mountain, href: "/destinations/himachal-pradesh" },
+  { label: "Uttarakhand", icon: Trees, href: "/destinations/uttarakhand" },
+  { label: "Custom Tours", icon: Sparkles, href: "/customize-trip" },
 ] as const;
 
 export function TripCategories() {

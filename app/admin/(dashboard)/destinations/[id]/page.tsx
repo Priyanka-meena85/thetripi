@@ -52,18 +52,18 @@ export default async function EditDestinationPage({ params }: { params: Promise<
           </div>
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="image">Image URL</Label>
-          <Input id="image" name="image" defaultValue={destination.image} required />
+          <Label htmlFor="image">Image URL (optional)</Label>
+          <Input id="image" name="image" defaultValue={destination.image ?? undefined} placeholder="Blank = photos coming soon" />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="startingPrice">Starting price (INR)</Label>
+          <Label htmlFor="startingPrice">Starting price ₹ (optional)</Label>
           <Input
             id="startingPrice"
             name="startingPrice"
             type="number"
             min={0}
-            defaultValue={destination.startingPrice}
-            required
+            defaultValue={destination.startingPrice ?? undefined}
+            placeholder="Blank = price on request"
           />
         </div>
         <div className="flex flex-col gap-1.5">
@@ -75,12 +75,12 @@ export default async function EditDestinationPage({ params }: { params: Promise<
           <Textarea id="overview" name="overview" rows={4} defaultValue={destination.overview} required />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="bestTimeToVisit">Best time to visit</Label>
+          <Label htmlFor="bestTimeToVisit">Best time to visit (optional)</Label>
           <Input
             id="bestTimeToVisit"
             name="bestTimeToVisit"
-            defaultValue={destination.bestTimeToVisit}
-            required
+            defaultValue={destination.bestTimeToVisit ?? undefined}
+            placeholder="Optional"
           />
         </div>
         <div className="mt-2 flex items-center gap-3">

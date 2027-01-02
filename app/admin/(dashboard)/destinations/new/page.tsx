@@ -43,12 +43,12 @@ export default function NewDestinationPage() {
           </div>
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="image">Image URL</Label>
-          <Input id="image" name="image" placeholder="https://..." required />
+          <Label htmlFor="image">Image URL (optional)</Label>
+          <Input id="image" name="image" placeholder="https://... (blank = photos coming soon)" />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="startingPrice">Starting price (INR)</Label>
-          <Input id="startingPrice" name="startingPrice" type="number" min={0} required />
+          <Label htmlFor="startingPrice">Starting price ₹ (optional)</Label>
+          <Input id="startingPrice" name="startingPrice" type="number" min={0} placeholder="Blank = price on request" />
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="tagline">Tagline</Label>
@@ -59,8 +59,8 @@ export default function NewDestinationPage() {
           <Textarea id="overview" name="overview" rows={4} required />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="bestTimeToVisit">Best time to visit</Label>
-          <Input id="bestTimeToVisit" name="bestTimeToVisit" required />
+          <Label htmlFor="bestTimeToVisit">Best time to visit (optional)</Label>
+          <Input id="bestTimeToVisit" name="bestTimeToVisit" placeholder="Optional" />
         </div>
         <div className="mt-2 flex items-center gap-3">
           <Button type="submit" className="bg-navy text-white hover:bg-navy-light">

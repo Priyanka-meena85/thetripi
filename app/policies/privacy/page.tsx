@@ -27,7 +27,7 @@ export default function PrivacyPolicyPage() {
           partners and trip captains solely to fulfil your booking.
         </p>
         <h2 className="mt-6 font-heading text-base font-semibold text-navy">Contact</h2>
-        <p className="mt-2">For any privacy-related questions, write to us at {SITE.email}.</p>
+        <p className="mt-2">For any privacy-related questions, {SITE.email ? <>write to us at {SITE.email}.</> : <>send us a message from the <a href="/contact" className="underline">contact page</a>.</>}</p>
       </div>
     </div>
   );

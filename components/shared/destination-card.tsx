@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { TripImage } from "@/components/shared/trip-image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import type { Destination } from "@prisma/client";
@@ -16,7 +16,7 @@ export function DestinationCard({
   return (
     <TiltCard className="aspect-[4/5] w-full overflow-hidden rounded-2xl">
       <Link href={`/destinations/${destination.slug}`} className="absolute inset-0 block">
-        <Image
+        <TripImage
           src={destination.image}
           alt={destination.name}
           fill
@@ -35,7 +35,9 @@ export function DestinationCard({
               {destination.name}
             </p>
             <p className="text-xs text-white/70">{destination.country}</p>
-            <p className="text-xs text-white/80">From {formatPrice(destination.startingPrice)}</p>
+            {destination.startingPrice !== null && (
+              <p className="text-xs text-white/80">From {formatPrice(destination.startingPrice)}</p>
+            )}
           </div>
           <span className="inline-flex w-fit items-center gap-1 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-navy transition-colors group-hover:bg-brand-orange-ink group-hover:text-white">
             Explore Destination

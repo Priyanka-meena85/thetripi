@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { PageBanner } from "@/components/shared/page-banner";
 import { BlogGrid } from "@/components/shared/blog-grid";
 import { getAllBlogs } from "@/lib/db/blogs";
+import { ComingSoon } from "@/components/shared/coming-soon";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +23,7 @@ export default async function BlogsPage() {
       <PageBanner
         eyebrow="Travel guides"
         title="Blogs & Inspiration"
-        description="Destination guides, packing lists and trip-planning advice from travellers who've actually been there."
+        description="Trip guides and travel tips from TheTripi team."
       />
 
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
@@ -52,7 +53,11 @@ export default async function BlogsPage() {
           </Link>
         )}
 
-        <BlogGrid blogs={rest} />
+        {featured ? (
+          <BlogGrid blogs={rest} />
+        ) : (
+          <ComingSoon title="Travel guides coming soon" description="Trip guides and travel tips from our team will appear here." />
+        )}
       </div>
     </div>
   );

@@ -157,7 +157,7 @@ export default function VisaAssistancePage() {
           </div>
         </div>
 
-        <QuotePanel icon={FileCheck2} title="Ask about visa support" subtitle="Reply within the hour">
+        <QuotePanel icon={FileCheck2} title="Ask about visa support" subtitle="We'll get back to you">
           <EnquiryForm context="visa-assistance" />
         </QuotePanel>
       </div>

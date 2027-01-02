@@ -4,8 +4,7 @@ import { SectionHeading } from "@/components/shared/section-heading";
 import { ScrollReveal } from "@/components/shared/scroll-reveal";
 import { GalleryGrid } from "@/components/home/gallery-grid";
 import { getGalleryImages } from "@/lib/db/gallery";
-
-const PRESS = ["Condé Nast Traveller", "Outlook Traveller", "YourStory", "Travel+Leisure"];
+import { ComingSoon } from "@/components/shared/coming-soon";
 
 export async function GalleryMedia() {
   const images = await getGalleryImages();
@@ -16,13 +15,16 @@ export async function GalleryMedia() {
         <SectionHeading
           eyebrow="Our Moments"
           title="Real Trips, Real Moments"
-          description="Unfiltered snapshots from travellers out on the road with us."
-          viewAllHref="/reviews"
-          viewAllLabel="See more"
+          description="Snapshots from our trips."
           className="mb-6"
         />
-        <GalleryGrid images={images} />
+        {images.length > 0 ? (
+          <GalleryGrid images={images} />
+        ) : (
+          <ComingSoon title="Trip photos coming soon" icon={Camera} />
+        )}
 
+        {SITE.instagram && (
         <a
           href={SITE.instagram}
           target="_blank"
@@ -32,21 +34,8 @@ export async function GalleryMedia() {
           <Camera className="size-4" />
           Follow us on Instagram for more
         </a>
+        )}
 
-        <div className="mt-8 flex flex-col items-center gap-3 border-t border-border pt-8 sm:flex-row sm:justify-center">
-          <span className="shrink-0 text-xs font-semibold tracking-widest text-muted-foreground uppercase">
-            As featured in
-          </span>
-          <div className="group relative w-full max-w-xl overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
-            <div className="flex w-max animate-marquee gap-10 group-hover:[animation-play-state:paused]">
-              {[...PRESS, ...PRESS].map((name, i) => (
-                <span key={`${name}-${i}`} className="font-heading text-sm font-semibold whitespace-nowrap text-foreground/40">
-                  {name}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
       </ScrollReveal>
     </section>
   );

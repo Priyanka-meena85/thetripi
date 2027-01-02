@@ -1,11 +1,12 @@
 import { Star, PlayCircle, BadgeCheck } from "lucide-react";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { ScrollReveal } from "@/components/shared/scroll-reveal";
-import { getPublishedReviews } from "@/lib/db/reviews";
-import { aggregateRating } from "@/lib/data/reviews";
+import { averageRating, getPublishedReviews } from "@/lib/db/reviews";
+import { ComingSoon } from "@/components/shared/coming-soon";
 
 export async function ReviewsSection() {
   const reviews = await getPublishedReviews();
+  const average = averageRating(reviews);
 
   return (
     <section className="py-14 sm:py-20">
@@ -18,17 +19,18 @@ export async function ReviewsSection() {
               viewAllHref="/reviews"
               viewAllLabel="All reviews"
             />
-            <div className="flex items-center gap-2 rounded-xl bg-muted px-4 py-2">
-              <Star className="size-5 fill-brand-orange text-brand-orange" />
-              <span className="font-heading text-lg font-bold text-navy">
-                {aggregateRating.average}
-              </span>
-              <span className="text-sm text-muted-foreground">
-                ({aggregateRating.count.toLocaleString("en-IN")} on {aggregateRating.source})
-              </span>
-            </div>
+            {average !== null && (
+              <div className="flex items-center gap-2 rounded-xl bg-muted px-4 py-2">
+                <Star className="size-5 fill-brand-orange text-brand-orange" />
+                <span className="font-heading text-lg font-bold text-navy">{average}</span>
+                <span className="text-sm text-muted-foreground">
+                  ({reviews.length} review{reviews.length === 1 ? "" : "s"})
+                </span>
+              </div>
+            )}
           </div>
 
+          {reviews.length === 0 && <ComingSoon title="Traveller reviews coming soon" />}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {reviews.map((review) => (
               <div key={review.id} className="flex flex-col gap-3 rounded-2xl bg-background p-5 ring-1 ring-foreground/10">

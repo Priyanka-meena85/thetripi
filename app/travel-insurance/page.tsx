@@ -163,7 +163,7 @@ export default function TravelInsurancePage() {
           </div>
         </div>
 
-        <QuotePanel icon={Shield} title="Ask about coverage" subtitle="Reply within the hour">
+        <QuotePanel icon={Shield} title="Ask about coverage" subtitle="We'll get back to you">
           <EnquiryForm context="travel-insurance" />
         </QuotePanel>
       </div>

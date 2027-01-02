@@ -91,7 +91,8 @@ export async function getBestSellers(): Promise<TravelPackage[]> {
 
 export async function getBudgetTrips(maxPrice = 25000): Promise<TravelPackage[]> {
   const rows = await prisma.package.findMany({
-    where: { price: { lte: maxPrice }, NOT: { badge: "Best Seller" } },
+    // `NOT badge = x` drops rows whose badge is NULL in SQL, so spell the null case out.
+    where: { price: { lte: maxPrice }, OR: [{ badge: null }, { badge: { not: "Best Seller" } }] },
   });
   return rows.map(toPackage);
 }
