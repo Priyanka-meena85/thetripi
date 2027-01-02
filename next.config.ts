@@ -14,7 +14,12 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     // The client's spelling is "Chalo Pahadon Mein"; keep the old link working.
-    return [{ source: "/packages/chalo-phadon-mein", destination: "/packages/chalo-pahadon-mein", permanent: true }];
+    return [
+      { source: "/packages/chalo-phadon-mein", destination: "/packages/chalo-pahadon-mein", permanent: true },
+      // TheTripi doesn't sell flights or hotels on their own; those requests go through a custom trip.
+      { source: "/flight-booking", destination: "/customize-trip", permanent: true },
+      { source: "/hotel-booking", destination: "/customize-trip", permanent: true },
+    ];
   },
   async headers() {
     return [
