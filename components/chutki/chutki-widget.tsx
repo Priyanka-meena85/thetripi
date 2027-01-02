@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { TripsyAvatar } from "@/components/chutki/chutki-avatar";
 import { TripsyWizard } from "@/components/chutki/chutki-wizard";
 import { useReducedMotion } from "@/components/shared/use-reduced-motion";
@@ -53,7 +53,7 @@ export function TripsyWidget() {
       >
         <AnimatePresence>
           {hovered && !wizardOpen && (
-            <motion.div
+            <m.div
               initial={{ opacity: 0, y: 8, scale: 0.9 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.9 }}
@@ -61,23 +61,23 @@ export function TripsyWidget() {
               className="relative hidden max-w-[220px] items-center gap-2 rounded-2xl rounded-bl-sm bg-white px-3.5 py-2.5 text-xs font-medium text-navy shadow-xl ring-1 ring-foreground/10 sm:flex sm:text-sm"
             >
               Hey! I&rsquo;m Tripsy — want help planning your itinerary?
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
 
-        <motion.button
+        <m.button
           onClick={() => setWizardOpen(true)}
           whileHover={{ scale: 1.08 }}
           whileTap={{ scale: 0.95 }}
           aria-label="Plan a trip with Tripsy"
           className="relative block origin-bottom-left scale-[0.68] sm:scale-100"
         >
-          <span className="absolute inset-0 animate-ping rounded-full bg-brand-blue/40" />
+          <span className="absolute inset-0 animate-ping rounded-full bg-brand-blue/40 [animation-delay:2s] [animation-iteration-count:3] motion-reduce:hidden" />
           <TripsyAvatar size="lg" animated className="relative" />
 
           <AnimatePresence>
             {waving && (
-              <motion.span
+              <m.span
                 initial={{ opacity: 0, scale: 0.4, rotate: -20 }}
                 animate={{ opacity: 1, scale: 1, rotate: [0, 18, -10, 14, 0] }}
                 exit={{ opacity: 0, scale: 0.4 }}
@@ -86,10 +86,10 @@ export function TripsyWidget() {
                 aria-hidden
               >
                 👋
-              </motion.span>
+              </m.span>
             )}
           </AnimatePresence>
-        </motion.button>
+        </m.button>
         <span className="ml-1 rounded-full bg-white/95 px-2 py-0.5 text-xs font-semibold text-navy shadow-sm ring-1 ring-foreground/10">Tripsy</span>
       </div>
 

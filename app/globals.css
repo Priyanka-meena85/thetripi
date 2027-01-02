@@ -157,6 +157,20 @@
     @apply font-sans;
   }
 }
+/* One easing for the whole site: quick start, long soft landing (matches EASE_OUT_SOFT in JS). */
+:root {
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Home hero entrance: each line rises 14px and fades in, staggered with inline animation-delay. */
+.hero-in { animation: hero-in 0.8s var(--ease-out-soft) both; }
+@keyframes hero-in {
+  from { opacity: 0; transform: translateY(14px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-in { animation: none; }
+}
+
 /* Footer clouds: soft, layered radial puffs; the strip is twice the viewport wide and drifts half its width. */
 .footer-clouds {
   background-image:

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useInView, type PanInfo } from "framer-motion";
+import { m, useInView, type PanInfo } from "framer-motion";
 import { ChevronLeft, ChevronRight, Play } from "lucide-react";
 import { RevealText } from "@/components/motion/reveal-text";
 import { EASE_OUT_SOFT } from "@/components/shared/scroll-reveal";
@@ -80,7 +80,7 @@ export function TripPreviews({ items }: { items: TripPreview[] }) {
       </div>
 
       {/* Stage */}
-      <motion.div
+      <m.div
         className="relative mx-auto mt-10 h-[440px] max-w-6xl touch-pan-y [perspective:1400px] sm:mt-14 sm:h-[520px]"
         drag={reduced ? false : "x"}
         dragConstraints={{ left: 0, right: 0 }}
@@ -94,7 +94,7 @@ export function TripPreviews({ items }: { items: TripPreview[] }) {
           const abs = Math.abs(d);
           const visible = abs <= 3;
           return (
-            <motion.button
+            <m.button
               key={item.slug + i}
               type="button"
               tabIndex={d === 0 ? -1 : 0}
@@ -161,7 +161,7 @@ export function TripPreviews({ items }: { items: TripPreview[] }) {
                 </p>
               </div>
               {d === 0 && !reduced && (
-                <motion.span
+                <m.span
                   key={`bar-${active}-${paused}-${inView}`}
                   className="absolute bottom-0 left-0 h-1 bg-brand-orange"
                   initial={{ width: "0%" }}
@@ -172,10 +172,10 @@ export function TripPreviews({ items }: { items: TripPreview[] }) {
                   }}
                 />
               )}
-            </motion.button>
+            </m.button>
           );
         })}
-      </motion.div>
+      </m.div>
 
       {/* Controls */}
       <div className="mt-8 flex flex-col items-center gap-4">

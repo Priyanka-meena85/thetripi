@@ -3,9 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
 import { ArrowRight, CalendarDays, MapPin, Mountain, Search, Users } from "lucide-react";
-import { EASE_OUT_SOFT } from "@/components/shared/scroll-reveal";
 import { useReducedMotion } from "@/components/shared/use-reduced-motion";
 import { Button } from "@/components/ui/button";
 import { packages } from "@/lib/data/packages";
@@ -29,11 +27,8 @@ export function HeroSection() {
   const [query, setQuery] = useState("");
   const [travelDate, setTravelDate] = useState("");
   const [adults, setAdults] = useState("2");
-  const enter = (delay: number) => ({
-    initial: prefersReducedMotion ? false : { opacity: 0, y: 14 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.8, delay, ease: EASE_OUT_SOFT },
-  });
+  // CSS entrance (globals.css .hero-in): runs from the server HTML, so the headline never waits on JavaScript.
+  const enter = (delay: number) => ({ style: { animationDelay: `${delay}s` } });
 
   function handleSearch(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -53,23 +48,23 @@ export function HeroSection() {
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-navy/70 via-navy/25 to-transparent" />
 
         <div className="mx-auto w-full max-w-7xl px-4 pt-28 pb-24 sm:px-6 sm:pb-28 lg:px-8">
-          <motion.p
+          <p
             {...enter(0)}
-            className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide text-white backdrop-blur-sm"
+            className="hero-in inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide text-white backdrop-blur-sm"
           >
             <Mountain className="size-3.5" /> Group trips from Delhi
-          </motion.p>
-          <motion.h1
+          </p>
+          <h1
             {...enter(0.1)}
-            className="mt-4 max-w-3xl font-heading text-5xl leading-[0.95] font-extrabold tracking-tight text-white uppercase sm:text-7xl lg:text-8xl"
+            className="hero-in mt-4 max-w-3xl font-heading text-5xl leading-[0.95] font-extrabold tracking-tight text-white uppercase sm:text-7xl lg:text-8xl"
           >
             Making travel <span className="text-brand-orange">goated</span>
-          </motion.h1>
-          <motion.p {...enter(0.2)} className="mt-5 max-w-xl text-base text-white/85 sm:text-lg">
+          </h1>
+          <p {...enter(0.2)} className="hero-in mt-5 max-w-xl text-base text-white/85 sm:text-lg">
             Himachal and Uttarakhand with stays, meals and an AC Traveller from Delhi
             {FROM_PRICE != null && <>, from {formatPriceOrRequest(FROM_PRICE)} per person</>}.
-          </motion.p>
-          <motion.div {...enter(0.3)} className="mt-7 flex flex-wrap gap-3">
+          </p>
+          <div {...enter(0.3)} className="hero-in mt-7 flex flex-wrap gap-3">
             <Link href="/packages?category=group">
               <Button size="lg" className="h-12 gap-2 bg-brand-orange-ink px-6 text-white hover:bg-brand-orange-dark">
                 Explore group trips <ArrowRight className="size-4" />
@@ -84,17 +79,17 @@ export function HeroSection() {
                 Customise a trip
               </Button>
             </Link>
-          </motion.div>
+          </div>
         </div>
       </div>
 
       {/* Slim search, overlapping the bottom edge of the video. */}
       <div className="relative z-10 mx-auto -mt-12 max-w-5xl px-4 sm:-mt-10 sm:px-6">
-        <motion.form
+        <form
           {...enter(0.4)}
           onSubmit={handleSearch}
           aria-label="Search trips"
-          className="grid gap-2 rounded-2xl bg-white p-2 shadow-2xl shadow-navy/20 ring-1 ring-foreground/5 sm:grid-cols-[1.5fr_1fr_0.8fr_auto] sm:items-stretch sm:gap-0 sm:divide-x sm:divide-border sm:rounded-full"
+          className="hero-in grid gap-2 rounded-2xl bg-white p-2 shadow-2xl shadow-navy/20 ring-1 ring-foreground/5 sm:grid-cols-[1.5fr_1fr_0.8fr_auto] sm:items-stretch sm:gap-0 sm:divide-x sm:divide-border sm:rounded-full"
         >
           <SearchField icon={MapPin} label="Where to">
             <input
@@ -133,7 +128,7 @@ export function HeroSection() {
               <Search className="size-4" /> Search
             </Button>
           </div>
-        </motion.form>
+        </form>
       </div>
 
       {/* India destinations strip */}

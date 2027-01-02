@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { FileCheck2, ClipboardCheck, Radar, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/shared/section-heading";
@@ -30,7 +30,7 @@ export function VisaAssistanceSection() {
             <SectionHeading eyebrow="For international trips" title="Visa Assistance" />
             <div className="mt-6 flex flex-col gap-5">
               {STEPS.map(({ icon: Icon, title, description }, i) => (
-                <motion.div
+                <m.div
                   key={title}
                   initial={{ opacity: 0, x: prefersReducedMotion ? 0 : -16 }}
                   whileInView={{ opacity: 1, x: 0 }}
@@ -47,7 +47,7 @@ export function VisaAssistanceSection() {
                     <p className="font-heading text-sm font-semibold text-navy">{title}</p>
                     <p className="text-sm text-muted-foreground">{description}</p>
                   </div>
-                </motion.div>
+                </m.div>
               ))}
             </div>
             <Link href="/visa-assistance">
@@ -56,7 +56,7 @@ export function VisaAssistanceSection() {
               </Button>
             </Link>
           </div>
-          <motion.div
+          <m.div
             initial={{ opacity: 0, scale: prefersReducedMotion ? 1 : 0.94 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true, margin: "-60px" }}
@@ -70,7 +70,7 @@ export function VisaAssistanceSection() {
               className="object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-navy/40 via-transparent to-transparent" />
-          </motion.div>
+          </m.div>
         </div>
       </ScrollReveal>
     </section>

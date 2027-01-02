@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { ScrollReveal } from "@/components/shared/scroll-reveal";
 import { useReducedMotion } from "@/components/shared/use-reduced-motion";
@@ -25,7 +25,7 @@ export function ProcessSteps({
           aria-hidden
           className="absolute top-7 right-[16.5%] left-[16.5%] hidden h-0.5 overflow-hidden bg-border sm:block"
         >
-          <motion.div
+          <m.div
             initial={{ scaleX: 0 }}
             whileInView={{ scaleX: 1 }}
             viewport={{ once: true, margin: "-40px" }}
@@ -36,7 +36,7 @@ export function ProcessSteps({
         </div>
 
         {steps.map(({ icon, title: stepTitle, description }, i) => (
-          <motion.div
+          <m.div
             key={stepTitle}
             initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -52,7 +52,7 @@ export function ProcessSteps({
             </span>
             <h3 className="font-heading mt-4 text-base font-semibold text-navy">{stepTitle}</h3>
             <p className="mt-1 max-w-[18rem] text-sm text-muted-foreground">{description}</p>
-          </motion.div>
+          </m.div>
         ))}
       </div>
     </ScrollReveal>

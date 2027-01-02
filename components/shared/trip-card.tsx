@@ -39,7 +39,7 @@ export function TripCard({
   return (
     <div
       className={cn(
-        "group flex h-full flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-foreground/10 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-navy/10",
+        "group flex h-full flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-foreground/10 transition-[translate,box-shadow] duration-300 ease-[var(--ease-out-soft)] hover:-translate-y-1 hover:shadow-xl hover:shadow-navy/10 motion-reduce:transition-none motion-reduce:hover:translate-y-0",
         className
       )}
     >
@@ -51,7 +51,7 @@ export function TripCard({
             fallbackSlug={pkg.slug}
             fill
             sizes="(min-width: 1024px) 320px, (min-width: 640px) 45vw, 90vw"
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
+            className="object-cover transition-transform duration-700 ease-[var(--ease-out-soft)] group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
           {pkg.badge && (
             <Badge className={cn("absolute top-3 left-3 border-0", badgeStyles[pkg.badge])}>

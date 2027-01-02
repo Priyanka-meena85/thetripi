@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, type Variants } from "framer-motion";
+import { m, type Variants } from "framer-motion";
 import type { ReactNode } from "react";
 import { useReducedMotion } from "@/components/shared/use-reduced-motion";
 
@@ -33,7 +33,7 @@ export function ScrollReveal({
       };
 
   return (
-    <motion.div
+    <m.div
       className={className}
       initial="hidden"
       whileInView="show"
@@ -42,6 +42,6 @@ export function ScrollReveal({
       variants={variants}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { useReducedMotion } from "@/components/shared/use-reduced-motion";
 import { formatDate } from "@/lib/utils";
 import type { Blog } from "@/lib/data/blogs";
@@ -13,7 +13,7 @@ export function BlogGrid({ blogs }: { blogs: Blog[] }) {
   return (
     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {blogs.map((blog, i) => (
-        <motion.div
+        <m.div
           key={blog.slug}
           initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -54,7 +54,7 @@ export function BlogGrid({ blogs }: { blogs: Blog[] }) {
               <p className="line-clamp-2 text-sm text-muted-foreground">{blog.excerpt}</p>
             </div>
           </Link>
-        </motion.div>
+        </m.div>
       ))}
     </div>
   );

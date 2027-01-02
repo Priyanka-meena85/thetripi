@@ -1,49 +1,19 @@
-"use client";
-
-import { useRef, type ReactNode } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { useReducedMotion } from "@/components/shared/use-reduced-motion";
 
+/**
+ * Card wrapper with a soft light sheen on hover. It used to tilt in 3D with framer-motion springs,
+ * which stacked with the card's own lift and image zoom, did nothing on touch, and forced every card
+ * to be client code. Now plain CSS: no JavaScript, and Tailwind only applies hover on devices that hover.
+ */
 export function TiltCard({ children, className }: { children: ReactNode; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const prefersReducedMotion = useReducedMotion();
-  const x = useMotionValue(0.5);
-  const y = useMotionValue(0.5);
-  const springX = useSpring(x, { stiffness: 300, damping: 30 });
-  const springY = useSpring(y, { stiffness: 300, damping: 30 });
-  const rotateX = useTransform(springY, [0, 1], [8, -8]);
-  const rotateY = useTransform(springX, [0, 1], [-8, 8]);
-  const glow = useTransform([springX, springY], ([gx, gy]: number[]) =>
-    `radial-gradient(250px circle at ${gx * 100}% ${gy * 100}%, rgba(255,255,255,0.25), transparent 70%)`
-  );
-
-  if (prefersReducedMotion) {
-    return <div className={className}>{children}</div>;
-  }
-
   return (
-    <motion.div
-      ref={ref}
-      className={cn("group relative", className)}
-      style={{ rotateX, rotateY, transformStyle: "preserve-3d", transformPerspective: 800 }}
-      onMouseMove={(e) => {
-        const rect = ref.current?.getBoundingClientRect();
-        if (!rect) return;
-        x.set((e.clientX - rect.left) / rect.width);
-        y.set((e.clientY - rect.top) / rect.height);
-      }}
-      onMouseLeave={() => {
-        x.set(0.5);
-        y.set(0.5);
-      }}
-    >
+    <div className={cn("group/tilt relative", className)}>
       {children}
-      <motion.div
+      <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        style={{ background: glow }}
+        className="pointer-events-none absolute inset-0 rounded-[inherit] bg-[radial-gradient(260px_circle_at_30%_20%,rgba(255,255,255,0.22),transparent_70%)] opacity-0 transition-opacity duration-300 group-hover/tilt:opacity-100 motion-reduce:hidden"
       />
-    </motion.div>
+    </div>
   );
 }

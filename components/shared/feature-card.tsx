@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { useReducedMotion } from "@/components/shared/use-reduced-motion";
 
 export function FeatureCard({
@@ -18,7 +18,7 @@ export function FeatureCard({
   const prefersReducedMotion = useReducedMotion();
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
@@ -33,6 +33,6 @@ export function FeatureCard({
       </span>
       <p className="font-heading mt-4 text-sm font-semibold text-navy">{title}</p>
       <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{description}</p>
-    </motion.div>
+    </m.div>
   );
 }

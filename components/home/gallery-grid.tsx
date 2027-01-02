@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { useReducedMotion } from "@/components/shared/use-reduced-motion";
 import type { GalleryImage } from "@prisma/client";
 
@@ -11,7 +11,7 @@ export function GalleryGrid({ images }: { images: GalleryImage[] }) {
   return (
     <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3 md:grid-cols-6">
       {images.map((image, i) => (
-        <motion.div
+        <m.div
           key={image.id}
           initial={{ opacity: 0, scale: prefersReducedMotion ? 1 : 0.9 }}
           whileInView={{ opacity: 1, scale: 1 }}
@@ -29,7 +29,7 @@ export function GalleryGrid({ images }: { images: GalleryImage[] }) {
             className="object-cover transition-transform duration-500 group-hover:scale-110"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-        </motion.div>
+        </m.div>
       ))}
     </div>
   );

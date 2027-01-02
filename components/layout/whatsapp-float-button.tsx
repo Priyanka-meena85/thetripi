@@ -18,7 +18,7 @@ export function WhatsAppFloatButton() {
         footerVisible ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
-      <span className="absolute inset-0 animate-ping rounded-full bg-[#25D366] opacity-40" />
+      <span className="absolute inset-0 animate-ping rounded-full bg-[#25D366] opacity-40 [animation-iteration-count:3] motion-reduce:hidden" />
       <MessageCircle className="relative size-6 fill-white" />
     </a>
   );
