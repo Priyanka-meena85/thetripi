@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { FileText, Ban } from "lucide-react";
@@ -18,10 +19,13 @@ import { PaymentLinkButton } from "@/components/admin/payment-link-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
 import { PAYMENT_METHODS, REFUND_STATUS_META, BOOKING_TYPE_META, type BookingStatus, type RefundStatus, type BookingType } from "@/lib/sales";
 import { formatDate, formatPrice } from "@/lib/utils";
 
+import { SubmitButton } from "@/components/admin/submit-button";
+import { PhoneLinks } from "@/components/admin/phone-links";
+
+export const metadata: Metadata = { title: "Booking" };
 export const dynamic = "force-dynamic";
 
 export default async function BookingDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -110,9 +114,9 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
                 ))}
               </select>
               <Input name="reference" placeholder="Reference (optional)" />
-              <Button type="submit" size="sm" className="bg-navy text-white hover:bg-navy-light">
+              <SubmitButton size="sm" className="bg-navy text-white hover:bg-navy-light">
                 Record payment
-              </Button>
+              </SubmitButton>
             </form>
 
             <div className="mt-4 flex flex-col gap-2">
@@ -182,9 +186,9 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
                 <Label htmlFor="refundReason">Reason</Label>
                 <Textarea id="refundReason" name="reason" rows={1} required />
               </div>
-              <Button type="submit" size="sm" variant="outline">
+              <SubmitButton size="sm" variant="outline">
                 Request refund
-              </Button>
+              </SubmitButton>
             </form>
 
             <div className="mt-4 flex flex-col gap-2">
@@ -231,7 +235,7 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
             <Link href={`/admin/customers/${booking.customer.id}`} className="mt-1 block text-sm font-medium text-brand-blue-dark hover:underline">
               {booking.customer.name}
             </Link>
-            <p className="text-xs text-muted-foreground">{booking.customer.phone}</p>
+            <div className="mt-1 text-xs"><PhoneLinks phone={booking.customer.phone} compact /></div>
 
             <p className="mt-4 text-xs font-semibold tracking-wide text-muted-foreground uppercase">Assigned to</p>
             <div className="mt-2">

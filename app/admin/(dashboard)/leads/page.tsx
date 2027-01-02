@@ -1,7 +1,8 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { getLeadsPage, type LeadStatus } from "@/lib/db/leads";
-import { LEAD_STATUSES, LEAD_STATUS_META, LEAD_CATEGORIES, LEAD_CATEGORY_META, deriveLeadCategory, type LeadCategory } from "@/lib/leads";
+import { LEAD_STATUSES, LEAD_STATUS_META, LEAD_CATEGORIES, LEAD_FILTER_CATEGORIES, LEAD_CATEGORY_META, deriveLeadCategory, type LeadCategory } from "@/lib/leads";
 import { LeadStatusSelect } from "@/components/admin/lead-status-select";
 import { ExportCsvButton } from "@/components/admin/export-csv-button";
 import { AdminPagination } from "@/components/admin/pagination";
@@ -9,6 +10,9 @@ import { parsePage } from "@/lib/pagination";
 import { formatDate } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 
+import { PhoneLinks } from "@/components/admin/phone-links";
+
+export const metadata: Metadata = { title: "Leads" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminLeadsPage({
@@ -91,7 +95,7 @@ export default async function AdminLeadsPage({
         >
           All categories
         </Link>
-        {LEAD_CATEGORIES.map((c) => (
+        {LEAD_FILTER_CATEGORIES.map((c) => (
           <Link
             key={c}
             href={`/admin/leads?category=${c}${activeStatus ? `&status=${activeStatus}` : ""}`}
@@ -105,7 +109,7 @@ export default async function AdminLeadsPage({
         ))}
       </div>
 
-      <div className="mt-5 overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
+      <div className="mt-5 overflow-x-auto rounded-2xl border border-border bg-white shadow-sm">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-border bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
             <tr>
@@ -132,7 +136,7 @@ export default async function AdminLeadsPage({
                     {lead.name}
                   </Link>
                 </td>
-                <td className="px-4 py-3 text-muted-foreground">{lead.phone}</td>
+                <td className="px-4 py-3 whitespace-nowrap"><PhoneLinks phone={lead.phone} compact /></td>
                 <td className="px-4 py-3 text-muted-foreground">
                   {lead.packageSlug ?? lead.source}
                   <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-foreground/60">

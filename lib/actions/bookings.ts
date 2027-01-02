@@ -25,7 +25,7 @@ function revalidateBookingPaths(id?: string) {
 
 const createBookingSchema = z.object({
   customerId: requiredText("Customer"),
-  packageTitle: requiredText("Package/trip title"),
+  packageTitle: optionalText(),
   totalAmount: positiveNumber("Total amount"),
   travelers: z.coerce.number().int().positive("Travelers must be at least 1").default(1),
   departureDate: optionalText(),
@@ -41,10 +41,17 @@ export async function createBooking(formData: FormData) {
   const session = await getSession();
   const data = parseForm(createBookingSchema, formData);
 
+  // A trip picked from the list names the booking; otherwise the typed custom title does.
+  const pkg = data.packageSlug
+    ? await prisma.package.findUnique({ where: { slug: data.packageSlug }, select: { title: true } })
+    : null;
+  const packageTitle = pkg?.title ?? data.packageTitle;
+  if (!packageTitle) throw new Error("packageTitle: Pick a trip or type a custom trip title");
+
   const booking = await createBookingRecord({
     customerId: data.customerId,
-    packageSlug: data.packageSlug ?? null,
-    packageTitle: data.packageTitle,
+    packageSlug: pkg ? data.packageSlug : null,
+    packageTitle,
     type: oneOf(BOOKING_TYPES, data.type, "Type", "PACKAGE"),
     referenceNumber: data.referenceNumber ?? null,
     travelers: data.travelers,

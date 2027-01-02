@@ -1,5 +1,6 @@
 "use client";
 
+import { PendingButton } from "@/components/admin/submit-button";
 import { Trash2 } from "lucide-react";
 
 export function DeleteButton({
@@ -18,13 +19,12 @@ export function DeleteButton({
         }
       }}
     >
-      <button
-        type="submit"
+      <PendingButton
         className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-destructive transition-colors hover:bg-destructive/10"
       >
         <Trash2 className="size-4" />
         Delete
-      </button>
+      </PendingButton>
     </form>
   );
 }

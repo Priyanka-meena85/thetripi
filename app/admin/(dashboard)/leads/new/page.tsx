@@ -1,10 +1,13 @@
+import type { Metadata } from "next";
 import { createLeadManual } from "@/lib/actions/leads";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
 import Link from "next/link";
 
+import { SubmitButton } from "@/components/admin/submit-button";
+
+export const metadata: Metadata = { title: "New lead" };
 export default function NewLeadPage() {
   return (
     <div>
@@ -35,9 +38,9 @@ export default function NewLeadPage() {
           <Textarea id="message" name="message" rows={3} />
         </div>
         <div className="mt-2 flex items-center gap-3">
-          <Button type="submit" className="bg-navy text-white hover:bg-navy-light">
+          <SubmitButton className="bg-navy text-white hover:bg-navy-light">
             Add lead
-          </Button>
+          </SubmitButton>
           <Link href="/admin/leads" className="text-sm font-medium text-muted-foreground hover:text-navy">
             Cancel
           </Link>

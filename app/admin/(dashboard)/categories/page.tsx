@@ -1,12 +1,15 @@
+import type { Metadata } from "next";
 import { createCategory, deleteCategory } from "@/lib/actions/categories";
 import { getCategoriesWithPostCounts } from "@/lib/db/categories";
 import { DeleteButton } from "@/components/admin/delete-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Pencil } from "lucide-react";
 
+import { SubmitButton } from "@/components/admin/submit-button";
+
+export const metadata: Metadata = { title: "Blog categories" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminCategoriesPage() {
@@ -25,13 +28,13 @@ export default async function AdminCategoriesPage() {
               <Label htmlFor="name">Category name</Label>
               <Input id="name" name="name" required placeholder="e.g. Travel Tips" />
             </div>
-            <Button type="submit" className="w-fit bg-navy text-white hover:bg-navy-light">
+            <SubmitButton className="w-fit bg-navy text-white hover:bg-navy-light">
               Save
-            </Button>
+            </SubmitButton>
           </form>
         </div>
 
-        <div className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
+        <div className="overflow-x-auto rounded-2xl border border-border bg-white shadow-sm">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-border bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
               <tr>

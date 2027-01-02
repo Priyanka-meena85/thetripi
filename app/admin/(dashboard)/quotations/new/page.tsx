@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { createQuotation } from "@/lib/actions/quotations";
 import { getAllCustomers, getCustomerById } from "@/lib/db/customers";
@@ -9,8 +10,10 @@ import { BOOKING_TYPES, BOOKING_TYPE_META } from "@/lib/sales";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
 
+import { SubmitButton } from "@/components/admin/submit-button";
+
+export const metadata: Metadata = { title: "New quotation" };
 export default async function NewQuotationPage({
   searchParams,
 }: {
@@ -94,9 +97,9 @@ export default async function NewQuotationPage({
         </div>
 
         <div className="mt-2 flex items-center gap-3">
-          <Button type="submit" className="bg-navy text-white hover:bg-navy-light">
+          <SubmitButton className="bg-navy text-white hover:bg-navy-light">
             Create quotation
-          </Button>
+          </SubmitButton>
           <Link href="/admin/quotations" className="text-sm font-medium text-muted-foreground hover:text-navy">
             Cancel
           </Link>

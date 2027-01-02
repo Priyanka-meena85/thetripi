@@ -14,6 +14,9 @@ export const LEAD_STATUS_META: Record<
 export const LEAD_CATEGORIES = ["FLIGHT", "HOTEL", "VISA", "CUSTOM_HOLIDAY", "PACKAGE", "GENERAL"] as const;
 export type LeadCategory = (typeof LEAD_CATEGORIES)[number];
 
+/** Filter chips on the Leads page. Flight and hotel enquiries stopped with those pages, so they're not offered. */
+export const LEAD_FILTER_CATEGORIES: LeadCategory[] = ["PACKAGE", "CUSTOM_HOLIDAY", "VISA", "GENERAL"];
+
 export const LEAD_CATEGORY_META: Record<LeadCategory, { label: string }> = {
   FLIGHT: { label: "Flight" },
   HOTEL: { label: "Hotel" },

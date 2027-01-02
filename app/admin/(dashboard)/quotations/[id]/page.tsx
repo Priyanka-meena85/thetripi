@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Send, CheckCircle2, XCircle, ArrowRightCircle } from "lucide-react";
@@ -8,6 +9,8 @@ import { DeleteButton } from "@/components/admin/delete-button";
 import { QUOTATION_STATUS_META, type QuotationStatus } from "@/lib/sales";
 import { formatDate, formatPrice } from "@/lib/utils";
 
+
+export const metadata: Metadata = { title: "Quotation" };
 export const dynamic = "force-dynamic";
 
 export default async function QuotationDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -32,7 +35,7 @@ export default async function QuotationDetailPage({ params }: { params: Promise<
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_300px]">
         <div className="flex flex-col gap-6">
-          <div className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
+          <div className="overflow-x-auto rounded-2xl border border-border bg-white shadow-sm">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-border bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
                 <tr>

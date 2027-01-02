@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { getReportSummary, getBookingsInRange } from "@/lib/db/reports";
 import { BOOKING_STATUS_META, BOOKING_TYPE_META, type BookingStatus, type BookingType } from "@/lib/sales";
 import { ExportCsvButton } from "@/components/admin/export-csv-button";
 import { formatDate, formatPrice } from "@/lib/utils";
 
+
+export const metadata: Metadata = { title: "Reports" };
 export const dynamic = "force-dynamic";
 
 function startOfMonth() {
@@ -86,7 +89,7 @@ export default async function ReportsPage({
         />
       </div>
 
-      <div className="mt-3 overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
+      <div className="mt-3 overflow-x-auto rounded-2xl border border-border bg-white shadow-sm">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-border bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
             <tr>

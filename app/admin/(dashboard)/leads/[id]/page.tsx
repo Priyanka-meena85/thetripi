@@ -1,6 +1,7 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Phone, Mail, Tag, CalendarClock } from "lucide-react";
+import { Mail, Tag, CalendarClock } from "lucide-react";
 import { getLeadById } from "@/lib/db/leads";
 import { getAllUsers } from "@/lib/db/users";
 import { getAllCampaigns } from "@/lib/db/campaigns";
@@ -15,10 +16,13 @@ import { UserPlus } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
 import type { LeadStatus } from "@/lib/leads";
 import { formatDate } from "@/lib/utils";
 
+import { SubmitButton } from "@/components/admin/submit-button";
+import { PhoneLinks } from "@/components/admin/phone-links";
+
+export const metadata: Metadata = { title: "Lead" };
 export const dynamic = "force-dynamic";
 
 export default async function LeadDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -61,9 +65,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
           <div className="rounded-2xl border border-border bg-white p-5 shadow-sm">
             <h2 className="font-heading text-base font-semibold text-navy">Contact</h2>
             <div className="mt-3 flex flex-col gap-2 text-sm">
-              <p className="flex items-center gap-2 text-foreground/80">
-                <Phone className="size-4 text-brand-blue-dark" /> {lead.phone}
-              </p>
+              <PhoneLinks phone={lead.phone} />
               {lead.email && (
                 <p className="flex items-center gap-2 text-foreground/80">
                   <Mail className="size-4 text-brand-blue-dark" /> {lead.email}
@@ -82,9 +84,9 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
             <h2 className="font-heading text-base font-semibold text-navy">Notes</h2>
             <form action={addLeadNoteWithId} className="mt-3 flex flex-col gap-2">
               <Textarea name="text" rows={2} placeholder="Add a note about this lead…" required />
-              <Button type="submit" size="sm" className="w-fit bg-navy text-white hover:bg-navy-light">
+              <SubmitButton size="sm" className="w-fit bg-navy text-white hover:bg-navy-light">
                 Add note
-              </Button>
+              </SubmitButton>
             </form>
 
             <div className="mt-4 flex flex-col gap-3">
@@ -138,9 +140,9 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
                 defaultValue={lead.followUpDate ? lead.followUpDate.toISOString().slice(0, 10) : ""}
                 className="h-9"
               />
-              <Button type="submit" size="sm" variant="outline">
+              <SubmitButton size="sm" variant="outline">
                 Save
-              </Button>
+              </SubmitButton>
             </form>
 
             <p className="mt-4 text-xs text-muted-foreground">

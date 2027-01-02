@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
@@ -6,8 +7,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ImageUpload } from "@/components/admin/image-upload";
 import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
 
+import { SubmitButton } from "@/components/admin/submit-button";
+
+export const metadata: Metadata = { title: "Destination" };
 export const dynamic = "force-dynamic";
 
 export default async function EditDestinationPage({ params }: { params: Promise<{ id: string }> }) {
@@ -86,9 +89,9 @@ export default async function EditDestinationPage({ params }: { params: Promise<
           />
         </div>
         <div className="mt-2 flex items-center gap-3">
-          <Button type="submit" className="bg-navy text-white hover:bg-navy-light">
+          <SubmitButton className="bg-navy text-white hover:bg-navy-light">
             Save changes
-          </Button>
+          </SubmitButton>
           <Link href="/admin/destinations" className="text-sm font-medium text-muted-foreground hover:text-navy">
             Cancel
           </Link>

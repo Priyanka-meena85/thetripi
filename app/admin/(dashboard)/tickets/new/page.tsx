@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { createTicket } from "@/lib/actions/tickets";
 import { getAllCustomers } from "@/lib/db/customers";
@@ -5,8 +6,10 @@ import { TICKET_PRIORITIES, TICKET_PRIORITY_META } from "@/lib/tickets";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
 
+import { SubmitButton } from "@/components/admin/submit-button";
+
+export const metadata: Metadata = { title: "New ticket" };
 export default async function NewTicketPage({
   searchParams,
 }: {
@@ -61,9 +64,9 @@ export default async function NewTicketPage({
           <Textarea id="description" name="description" rows={4} required />
         </div>
         <div className="mt-2 flex items-center gap-3">
-          <Button type="submit" className="bg-navy text-white hover:bg-navy-light">
+          <SubmitButton className="bg-navy text-white hover:bg-navy-light">
             Create ticket
-          </Button>
+          </SubmitButton>
           <Link href="/admin/tickets" className="text-sm font-medium text-muted-foreground hover:text-navy">
             Cancel
           </Link>

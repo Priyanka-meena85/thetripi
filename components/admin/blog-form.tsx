@@ -4,9 +4,9 @@ import Link from "next/link";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
 
+import { SubmitButton } from "@/components/admin/submit-button";
 export type BlogFormValues = {
   slug: string;
   title: string;
@@ -113,9 +113,9 @@ export function BlogForm({
       </div>
 
       <div className="mt-2 flex items-center gap-3">
-        <Button type="submit" className="bg-navy text-white hover:bg-navy-light">
+        <SubmitButton className="bg-navy text-white hover:bg-navy-light">
           {submitLabel}
-        </Button>
+        </SubmitButton>
         <Link href="/admin/blogs" className="text-sm font-medium text-muted-foreground hover:text-navy">
           Cancel
         </Link>

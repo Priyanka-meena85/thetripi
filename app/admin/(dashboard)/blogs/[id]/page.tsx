@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { updateBlog } from "@/lib/actions/blogs";
 import { BlogForm } from "@/components/admin/blog-form";
 import { getAllCategories } from "@/lib/db/categories";
 
+
+export const metadata: Metadata = { title: "Blog" };
 export const dynamic = "force-dynamic";
 
 export default async function EditBlogPage({ params }: { params: Promise<{ id: string }> }) {

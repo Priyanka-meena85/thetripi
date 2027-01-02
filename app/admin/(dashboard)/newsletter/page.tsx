@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import { Trash2 } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { deleteNewsletterSubscriber } from "@/lib/actions/newsletter";
 import { ActionButton } from "@/components/admin/action-button";
 import { formatDate } from "@/lib/utils";
 
+
+export const metadata: Metadata = { title: "Newsletter" };
 export const dynamic = "force-dynamic";
 
 export default async function NewsletterPage() {
@@ -20,7 +23,7 @@ export default async function NewsletterPage() {
         </div>
       </div>
 
-      <div className="mt-5 overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
+      <div className="mt-5 overflow-x-auto rounded-2xl border border-border bg-white shadow-sm">
         <table className="w-full text-sm">
           <thead className="bg-muted/50 text-left text-xs uppercase text-muted-foreground">
             <tr>

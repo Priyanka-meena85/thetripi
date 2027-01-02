@@ -38,16 +38,23 @@ export async function createFaq(formData: FormData) {
   revalidateFaqPaths();
 }
 
-export async function updateFaqSortOrder(id: string, formData: FormData) {
+const faqUpdateSchema = faqSchema.extend({
+  sortOrder: z.coerce.number().int("Order must be a whole number").min(0, "Order cannot be negative"),
+});
+
+export async function updateFaq(id: string, formData: FormData) {
   await requireStaff();
   const session = await getSession();
-  const sortOrder = Number(formData.get("sortOrder") ?? 0);
-  await prisma.faq.update({ where: { id }, data: { sortOrder } });
+  const data = parseForm(faqUpdateSchema, formData);
+  await prisma.faq.update({
+    where: { id },
+    data: { question: data.question, answer: data.answer, category: data.category || null, sortOrder: data.sortOrder },
+  });
 
   await logActivity({
     userId: session?.userId,
-    action: "faq.reordered",
-    detail: `${session?.name ?? "Someone"} changed an FAQ's sort order`,
+    action: "faq.updated",
+    detail: `${session?.name ?? "Someone"} edited an FAQ`,
   });
 
   revalidateFaqPaths();

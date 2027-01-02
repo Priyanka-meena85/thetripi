@@ -1,11 +1,14 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { renameCategory } from "@/lib/actions/categories";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
 import Link from "next/link";
 
+import { SubmitButton } from "@/components/admin/submit-button";
+
+export const metadata: Metadata = { title: "Category" };
 export const dynamic = "force-dynamic";
 
 export default async function EditCategoryPage({ params }: { params: Promise<{ id: string }> }) {
@@ -26,9 +29,9 @@ export default async function EditCategoryPage({ params }: { params: Promise<{ i
             <Input id="name" name="name" required defaultValue={category.name} />
           </div>
           <div className="mt-2 flex items-center gap-3">
-            <Button type="submit" className="bg-navy text-white hover:bg-navy-light">
+            <SubmitButton className="bg-navy text-white hover:bg-navy-light">
               Save changes
-            </Button>
+            </SubmitButton>
             <Link href="/admin/categories" className="text-sm font-medium text-muted-foreground hover:text-navy">
               Cancel
             </Link>

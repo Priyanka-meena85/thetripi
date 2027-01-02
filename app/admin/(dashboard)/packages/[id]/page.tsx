@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { updatePackage } from "@/lib/actions/packages";
 import { PackageForm } from "@/components/admin/package-form";
 import type { TripCategory, ItineraryDay } from "@/lib/data/packages";
 
+
+export const metadata: Metadata = { title: "Package" };
 export default async function EditPackagePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const pkg = await prisma.package.findUnique({ where: { id } });

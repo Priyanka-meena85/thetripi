@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { requireOwner } from "@/lib/session";
 import { getAllUsers } from "@/lib/db/users";
@@ -6,9 +7,11 @@ import { DeleteButton } from "@/components/admin/delete-button";
 import { RoleSelect } from "@/components/admin/role-select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/utils";
 
+import { SubmitButton } from "@/components/admin/submit-button";
+
+export const metadata: Metadata = { title: "Staff" };
 export const dynamic = "force-dynamic";
 
 export default async function StaffPage() {
@@ -58,13 +61,13 @@ export default async function StaffPage() {
                 <option value="OWNER">Owner</option>
               </select>
             </div>
-            <Button type="submit" className="w-fit bg-navy text-white hover:bg-navy-light">
+            <SubmitButton className="w-fit bg-navy text-white hover:bg-navy-light">
               Add teammate
-            </Button>
+            </SubmitButton>
           </form>
         </div>
 
-        <div className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
+        <div className="overflow-x-auto rounded-2xl border border-border bg-white shadow-sm">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-border bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
               <tr>

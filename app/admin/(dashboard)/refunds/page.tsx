@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getAllRefunds } from "@/lib/db/refunds";
 import { getSession } from "@/lib/session";
@@ -6,6 +7,8 @@ import { ActionButton } from "@/components/admin/action-button";
 import { REFUND_STATUS_META, type RefundStatus } from "@/lib/sales";
 import { formatDate, formatPrice } from "@/lib/utils";
 
+
+export const metadata: Metadata = { title: "Refunds" };
 export const dynamic = "force-dynamic";
 
 const STATUS_PRIORITY: Record<string, number> = { REQUESTED: 0, APPROVED: 1, PROCESSED: 2, REJECTED: 3 };
@@ -26,7 +29,7 @@ export default async function RefundsPage() {
         </p>
       </div>
 
-      <div className="mt-5 overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
+      <div className="mt-5 overflow-x-auto rounded-2xl border border-border bg-white shadow-sm">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-border bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
             <tr>
