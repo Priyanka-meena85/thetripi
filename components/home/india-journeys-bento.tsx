@@ -79,7 +79,8 @@ export async function IndiaJourneysBento() {
             </ScrollReveal>
           )}
           {second && (
-            <ScrollReveal delay={0.08} className="lg:col-span-5">
+            // With only two regions the second tile takes the full height instead of leaving a gap.
+            <ScrollReveal delay={0.08} className={third ? "lg:col-span-5" : "lg:col-span-5 lg:row-span-2"}>
               <Tile dest={second} trips={tripsFor(second.slug)} size="wide" />
             </ScrollReveal>
           )}
@@ -173,6 +174,8 @@ function Tile({
       <TripImage
         src={dest.image}
         alt={dest.name}
+        fallbackSlug={dest.slug}
+        slideshow
         fill
         sizes={
           size === "lead"

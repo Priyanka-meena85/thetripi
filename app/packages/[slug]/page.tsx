@@ -87,7 +87,7 @@ export default async function PackageDetailPage({
           <div
             className={`relative col-span-4 aspect-[16/9] ${pkg.gallery.length ? "sm:col-span-2 sm:row-span-2 sm:aspect-auto" : "sm:aspect-[16/6]"}`}
           >
-            <TripImage src={pkg.image} alt={pkg.title} fill priority className="object-cover" />
+            <TripImage src={pkg.image} alt={pkg.title} fallbackSlug={pkg.slug} slideshow fill priority className="object-cover" />
           </div>
           {pkg.gallery.slice(0, 4).map((src, i) => (
             <div key={src} className={`relative col-span-2 aspect-[16/9] sm:col-span-1 ${i > 1 ? "hidden sm:block" : ""}`}>

@@ -57,7 +57,7 @@ export default async function DestinationPage({
   return (
     <div>
       <div className="relative h-[42vh] min-h-[320px] w-full overflow-hidden">
-        <TripImage src={destination.image} alt={destination.name} fill priority className="object-cover" />
+        <TripImage src={destination.image} alt={destination.name} fallbackSlug={destination.slug} slideshow fill priority className="object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-navy/80 via-navy/20 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
           <p className="text-xs font-semibold tracking-widest text-brand-blue uppercase">
