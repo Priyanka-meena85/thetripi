@@ -419,3 +419,16 @@ model Package {
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 }
+
+/// One-time login codes for customers (mobile OTP). Only a hash of the code is stored.
+model OtpCode {
+  id         String    @id @default(cuid())
+  phone      String // +91XXXXXXXXXX
+  codeHash   String
+  expiresAt  DateTime
+  attempts   Int       @default(0)
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([phone, createdAt])
+}

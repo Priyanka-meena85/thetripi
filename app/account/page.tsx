@@ -4,6 +4,9 @@ import { UserCircle2, PackageCheck, CreditCard, Heart, LifeBuoy } from "lucide-r
 import { PageBanner } from "@/components/shared/page-banner";
 import { ScrollReveal } from "@/components/shared/scroll-reveal";
 import { Button } from "@/components/ui/button";
+import { redirect } from "next/navigation";
+import { getCustomer } from "@/lib/customer-session";
+import { logoutCustomer } from "@/lib/actions/otp";
 
 export const dynamic = "force-dynamic";
 
@@ -40,14 +43,17 @@ function SectionCard({
   );
 }
 
-export default function AccountPage() {
+export default async function AccountPage() {
+  const customer = await getCustomer();
+  if (!customer) redirect("/login");
+  const ten = customer.phone.replace(/\D/g, "").slice(-10);
 
   return (
     <div>
       <PageBanner
         eyebrow="Your account"
         title="My Account"
-        description="This is a preview of the customer account area — sign in to see your real bookings once login is fully wired up."
+        description="Your profile, and soon your bookings and payments."
       />
 
       <div className="mx-auto flex max-w-5xl flex-col gap-8 px-4 py-12 sm:px-6 lg:px-8">
@@ -55,16 +61,21 @@ export default function AccountPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <p className="text-xs text-muted-foreground">Name</p>
-              <p className="text-sm font-medium text-navy">Demo Traveller</p>
+              <p className="text-sm font-medium text-navy">{customer.name}</p>
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Mobile number</p>
-              <p className="text-sm font-medium text-navy">+91 98xxx xxx10</p>
+              <p className="text-sm font-medium text-navy">+91 {ten.slice(0, 5)} {ten.slice(5)}</p>
             </div>
           </div>
-          <p className="mt-4 text-xs text-muted-foreground">
-            Profile editing will be available once account login is connected to a real backend.
-          </p>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-muted-foreground">Editing your name and email is coming soon.</p>
+            <form action={logoutCustomer}>
+              <Button type="submit" variant="outline" size="sm">
+                Log out
+              </Button>
+            </form>
+          </div>
         </SectionCard>
 
         <SectionCard id="bookings" icon={PackageCheck} title="My Bookings" delay={0.05}>

@@ -9,10 +9,9 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { useReducedMotion } from "@/components/shared/use-reduced-motion";
-import { saveMobileNumberToSheet } from "@/lib/sheets";
+import { requestOtp, verifyOtp } from "@/lib/actions/otp";
 import { SITE } from "@/lib/constants";
 
-const DEMO_OTP = "123456";
 const RESEND_SECONDS = 30;
 
 type Step = "mobile" | "otp" | "success";
@@ -24,6 +23,7 @@ export default function LoginPage() {
   const [otp, setOtp] = useState(Array(6).fill(""));
   const [resendIn, setResendIn] = useState(RESEND_SECONDS);
   const [submitting, setSubmitting] = useState(false);
+  const [comingSoon, setComingSoon] = useState(false);
   const inputsRef = useRef<(HTMLInputElement | null)[]>([]);
   const prefersReducedMotion = useReducedMotion();
 
@@ -33,16 +33,28 @@ export default function LoginPage() {
     return () => clearTimeout(t);
   }, [step, resendIn]);
 
-  function handleMobileSubmit(e: FormEvent<HTMLFormElement>) {
+  async function sendCode() {
+    setSubmitting(true);
+    const res = await requestOtp(mobile);
+    setSubmitting(false);
+    if (!res.ok) {
+      setComingSoon(!!res.comingSoon);
+      setError(res.error);
+      return false;
+    }
+    setError("");
+    setOtp(Array(6).fill(""));
+    setResendIn(RESEND_SECONDS);
+    return true;
+  }
+
+  async function handleMobileSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const digits = mobile.replace(/\D/g, "");
-    if (digits.length !== 10) {
+    if (!/^[6-9]\d{9}$/.test(mobile)) {
       setError("Enter a valid 10-digit mobile number.");
       return;
     }
-    setError("");
-    setResendIn(RESEND_SECONDS);
-    setStep("otp");
+    if (await sendCode()) setStep("otp");
   }
 
   function handleOtpChange(index: number, value: string) {
@@ -65,15 +77,14 @@ export default function LoginPage() {
       setError("Enter the 6-digit code.");
       return;
     }
-    // Demo verification only — any complete code or the fixed demo code both work.
-    if (code !== DEMO_OTP && code.length !== 6) {
-      setError("Incorrect code. Try again.");
+    setSubmitting(true);
+    const res = await verifyOtp(mobile, code);
+    setSubmitting(false);
+    if (!res.ok) {
+      setError(res.error);
       return;
     }
     setError("");
-    setSubmitting(true);
-    await saveMobileNumberToSheet(`+91${mobile.replace(/\D/g, "")}`);
-    setSubmitting(false);
     setStep("success");
   }
 
@@ -128,10 +139,19 @@ export default function LoginPage() {
                     className="border-0 px-0 shadow-none focus-visible:ring-0"
                   />
                 </div>
-                {error && <p className="text-xs text-destructive">{error}</p>}
+                {error && (
+                  <p role="alert" className={comingSoon ? "rounded-lg bg-muted px-3 py-2 text-sm text-navy" : "text-xs text-destructive"}>
+                    {error}
+                    {comingSoon && " You can still enquire or plan a trip without an account."}
+                  </p>
+                )}
               </div>
-              <Button type="submit" className="mt-5 h-11 w-full gap-2 bg-brand-orange-ink text-white hover:bg-brand-orange-dark">
-                <Phone className="size-4" /> Send OTP
+              <Button
+                type="submit"
+                disabled={submitting}
+                className="mt-5 h-11 w-full gap-2 bg-brand-orange-ink text-white hover:bg-brand-orange-dark"
+              >
+                <Phone className="size-4" /> {submitting ? "Sending..." : "Send OTP"}
               </Button>
             </motion.form>
           )}
@@ -147,7 +167,7 @@ export default function LoginPage() {
             >
               <h1 className="font-heading text-xl font-bold text-navy">Enter the 6-digit code</h1>
               <p className="mt-1 text-sm text-muted-foreground">
-                Sent to +91 {mobile}. (Demo: any 6 digits work, or use {DEMO_OTP}.)
+                Sent to +91 {mobile}. It&rsquo;s valid for 10 minutes.
               </p>
               <div className="mt-5 flex justify-between gap-2">
                 {otp.map((digit, i) => (
@@ -174,8 +194,8 @@ export default function LoginPage() {
                 <ShieldCheck className="size-4" /> {submitting ? "Verifying..." : "Verify & Login"}
               </Button>
               <button
-                disabled={resendIn > 0}
-                onClick={() => setResendIn(RESEND_SECONDS)}
+                disabled={resendIn > 0 || submitting}
+                onClick={() => sendCode()}
                 className="mt-3 w-full text-center text-sm font-medium text-brand-blue-dark disabled:text-muted-foreground"
               >
                 {resendIn > 0 ? `Resend code in ${resendIn}s` : "Resend code"}
@@ -194,10 +214,10 @@ export default function LoginPage() {
               <CheckCircle2 className="size-12 text-emerald-500" />
               <h1 className="font-heading text-xl font-bold text-navy">You&rsquo;re logged in</h1>
               <p className="text-sm text-muted-foreground">
-                Your number +91 {mobile} has been verified and saved to your traveller profile.
+                Your number +91 {mobile} is verified.
               </p>
-              <Link href="/">
-                <Button className="mt-2 bg-navy text-white hover:bg-navy-light">Continue to homepage</Button>
+              <Link href="/account">
+                <Button className="mt-2 bg-navy text-white hover:bg-navy-light">Go to my account</Button>
               </Link>
             </motion.div>
           )}
