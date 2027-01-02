@@ -4,7 +4,7 @@ import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { X } from "lucide-react";
 
-const STORAGE_KEY = "thetripi-offer-dismissed-2027-01";
+const STORAGE_KEY = "thetripi-offer-dismissed-full-on-himachal";
 
 function subscribe() {
   return () => {};
@@ -26,8 +26,9 @@ export function OfferBar() {
 
   return (
     <div className="relative bg-navy px-4 py-2 text-center text-xs font-medium text-white sm:text-sm">
-      <Link href="/upcoming-trips" className="inline-flex items-center gap-1.5 hover:underline">
-        ✦ Republic Day departures open — Spiti Valley from ₹17,999, book before seats run out
+      {/* Only ever advertise a trip and price the client has actually given us. */}
+      <Link href="/packages/full-on-himachal" className="inline-flex items-center gap-1.5 hover:underline">
+        ✦ Full on Himachal: Manali, Shimla &amp; Kangra from ₹12,999 per person, leaving from Delhi
       </Link>
       <button
         aria-label="Dismiss offer"

@@ -9,16 +9,17 @@ export type UpcomingDeparture = {
   title: string;
   destination: string;
   departureCity: string;
-  price: number;
+  price?: number;
   nights: number;
-  seatsLeft: number;
-  image: string;
+  /** Only when the client has given a real seat count. */
+  seatsLeft?: number;
+  image?: string;
 };
 
 export function buildDepartures(packages: TravelPackage[]): UpcomingDeparture[] {
   const departures: UpcomingDeparture[] = [];
   for (const pkg of packages) {
-    pkg.startDates.forEach((date, i) => {
+    pkg.startDates.forEach((date) => {
       departures.push({
         id: `${pkg.slug}-${date}`,
         date,
@@ -29,7 +30,7 @@ export function buildDepartures(packages: TravelPackage[]): UpcomingDeparture[] 
         departureCity: pkg.departureCity,
         price: pkg.price,
         nights: pkg.nights,
-        seatsLeft: Math.max(2, (pkg.seatsLeft ?? 8) - i * 2),
+        seatsLeft: pkg.seatsLeft,
         image: pkg.image,
       });
     });

@@ -43,6 +43,10 @@ export default async function EditPackagePage({ params }: { params: Promise<{ id
           itinerary: JSON.parse(pkg.itinerary) as ItineraryDay[],
           inclusions: JSON.parse(pkg.inclusions) as string[],
           exclusions: JSON.parse(pkg.exclusions) as string[],
+          stays: JSON.parse(pkg.stays),
+          pricingTiers: JSON.parse(pkg.pricingTiers),
+          addOns: JSON.parse(pkg.addOns),
+          termsSlug: pkg.termsSlug,
         }}
       />
     </div>

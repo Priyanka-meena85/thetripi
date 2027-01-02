@@ -1,11 +1,11 @@
 "use client";
 
-import Image from "next/image";
+import { TripImage } from "@/components/shared/trip-image";
 import Link from "next/link";
 import { MapPin, Users, CalendarDays } from "lucide-react";
 import type { TravelPackage } from "@/lib/data/packages";
 import { CATEGORY_LABELS } from "@/lib/data/packages";
-import { formatPrice, formatDateShort, cn } from "@/lib/utils";
+import { formatPrice, formatDateShort, formatDuration, cn } from "@/lib/utils";
 import { RatingBadge } from "@/components/shared/rating-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -45,7 +45,7 @@ export function TripCard({
     >
       <TiltCard className="aspect-[4/3] w-full overflow-hidden">
         <Link href={`/packages/${pkg.slug}`} className="absolute inset-0">
-          <Image
+          <TripImage
             src={pkg.image}
             alt={pkg.title}
             fill
@@ -81,10 +81,12 @@ export function TripCard({
           </h3>
         </Link>
         <div className="flex items-center justify-between">
-          <RatingBadge rating={pkg.rating} reviewCount={pkg.reviewCount} />
-          <span className="text-xs text-muted-foreground">
-            {pkg.nights}N/{pkg.days}D
-          </span>
+          {pkg.rating !== undefined ? (
+            <RatingBadge rating={pkg.rating} reviewCount={pkg.reviewCount} />
+          ) : (
+            <span className="text-xs text-muted-foreground">{pkg.stays.map((s) => s.place).join(" · ")}</span>
+          )}
+          <span className="text-xs text-muted-foreground">{formatDuration(pkg.nights, pkg.days)}</span>
         </div>
         <div className="flex items-center justify-between text-xs text-muted-foreground">
           <span>From {pkg.departureCity}</span>
@@ -102,10 +104,15 @@ export function TripCard({
                 {formatPrice(pkg.oldPrice)}
               </span>
             )}
-            <span className="font-heading text-lg font-bold text-navy">
-              {formatPrice(pkg.price)}
-            </span>
-            <span className="text-xs text-muted-foreground"> /person</span>
+            {pkg.price !== undefined ? (
+              <>
+                {pkg.pricingTiers.length > 0 && <span className="text-xs text-muted-foreground">From </span>}
+                <span className="font-heading text-lg font-bold text-navy">{formatPrice(pkg.price)}</span>
+                <span className="text-xs text-muted-foreground"> /person</span>
+              </>
+            ) : (
+              <span className="font-heading text-base font-semibold text-navy">Price on request</span>
+            )}
           </div>
           <div className="flex gap-2">
             <Link href={`/packages/${pkg.slug}`} className="min-w-0 flex-1">

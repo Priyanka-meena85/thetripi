@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
 import { UserCircle2, PackageCheck, CreditCard, Heart, LifeBuoy } from "lucide-react";
 import { PageBanner } from "@/components/shared/page-banner";
 import { ScrollReveal } from "@/components/shared/scroll-reveal";
 import { Button } from "@/components/ui/button";
-import { getAllPackages } from "@/lib/db/packages";
-import { formatPrice, formatDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -43,20 +40,7 @@ function SectionCard({
   );
 }
 
-export default async function AccountPage() {
-  const packages = await getAllPackages();
-
-  const MOCK_BOOKINGS = [
-    packages[0] && { pkg: packages[0], status: "Upcoming", date: "2027-01-16" },
-    packages[4] && { pkg: packages[4], status: "Completed", date: "2026-11-02" },
-  ].filter(Boolean) as { pkg: (typeof packages)[number]; status: string; date: string }[];
-
-  const MOCK_PAYMENTS = [
-    packages[0] && { label: "Booking deposit — " + packages[0].title, amount: 5000, date: "2026-12-10", status: "Paid" },
-    packages[4] && { label: "Balance payment — " + packages[4].title, amount: 4999, date: "2026-10-20", status: "Paid" },
-  ].filter(Boolean) as { label: string; amount: number; date: string; status: string }[];
-
-  const SAVED_SLUGS = [packages[2]?.slug, packages[9]?.slug].filter(Boolean) as string[];
+export default function AccountPage() {
 
   return (
     <div>
@@ -84,71 +68,15 @@ export default async function AccountPage() {
         </SectionCard>
 
         <SectionCard id="bookings" icon={PackageCheck} title="My Bookings" delay={0.05}>
-          <div className="flex flex-col gap-3">
-            {MOCK_BOOKINGS.map(({ pkg, status, date }) => (
-              <div
-                key={pkg.slug}
-                className="flex items-center gap-3 rounded-xl border border-border p-3 transition-colors hover:border-brand-blue/40"
-              >
-                <div className="relative size-14 shrink-0 overflow-hidden rounded-lg">
-                  <Image src={pkg.image} alt={pkg.title} fill className="object-cover" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-navy">{pkg.title}</p>
-                  <p className="text-xs text-muted-foreground">{formatDate(date)}</p>
-                </div>
-                <span
-                  className={
-                    "shrink-0 rounded-full px-2 py-0.5 text-xs font-medium " +
-                    (status === "Upcoming" ? "bg-brand-blue/15 text-brand-blue-dark" : "bg-muted text-muted-foreground")
-                  }
-                >
-                  {status}
-                </span>
-              </div>
-            ))}
-          </div>
+          <p className="text-sm text-muted-foreground">Your trip bookings will show here once online booking goes live. Coming soon.</p>
         </SectionCard>
 
         <SectionCard id="payments" icon={CreditCard} title="My Payments" delay={0.1}>
-          <div className="flex flex-col divide-y divide-border">
-            {MOCK_PAYMENTS.map((p) => (
-              <div key={p.label} className="flex items-center justify-between py-3 text-sm">
-                <div>
-                  <p className="font-medium text-navy">{p.label}</p>
-                  <p className="text-xs text-muted-foreground">{formatDate(p.date)}</p>
-                </div>
-                <div className="text-right">
-                  <p className="font-semibold text-navy">{formatPrice(p.amount)}</p>
-                  <p className="text-xs text-emerald-600">{p.status}</p>
-                </div>
-              </div>
-            ))}
-          </div>
+          <p className="text-sm text-muted-foreground">Payment receipts will show here once online payments go live. Coming soon.</p>
         </SectionCard>
 
         <SectionCard id="saved" icon={Heart} title="Saved Packages" delay={0.15}>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {SAVED_SLUGS.map((slug) => {
-              const pkg = packages.find((p) => p.slug === slug);
-              if (!pkg) return null;
-              return (
-                <Link
-                  key={slug}
-                  href={`/packages/${slug}`}
-                  className="flex items-center gap-3 rounded-xl border border-border p-3 transition-colors hover:border-brand-blue/50 hover:bg-brand-blue/5"
-                >
-                  <div className="relative size-14 shrink-0 overflow-hidden rounded-lg">
-                    <Image src={pkg.image} alt={pkg.title} fill className="object-cover" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-navy">{pkg.title}</p>
-                    <p className="text-xs text-muted-foreground">{formatPrice(pkg.price)} /person</p>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
+          <p className="text-sm text-muted-foreground">Trips you save will show here. Coming soon.</p>
         </SectionCard>
 
         <SectionCard id="support" icon={LifeBuoy} title="Support Requests" delay={0.2}>

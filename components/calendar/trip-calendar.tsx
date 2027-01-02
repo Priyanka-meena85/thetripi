@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Image from "next/image";
+import { TripImage } from "@/components/shared/trip-image";
 import Link from "next/link";
 import { format, parseISO } from "date-fns";
 import { enIN } from "date-fns/locale";
@@ -13,7 +13,7 @@ import {
   getNextDeparture,
   type UpcomingDeparture,
 } from "@/lib/data/trips";
-import { formatPrice } from "@/lib/utils";
+import { formatPriceOrRequest } from "@/lib/utils";
 
 const TODAY_ISO = "2027-01-01";
 
@@ -88,7 +88,7 @@ export function TripCalendar({ departures }: { departures: UpcomingDeparture[] }
                 className="group flex items-center gap-3 rounded-xl border border-border p-3 transition-colors hover:border-brand-blue hover:bg-muted/60"
               >
                 <div className="relative size-16 shrink-0 overflow-hidden rounded-lg">
-                  <Image src={trip.image} alt={trip.title} fill className="object-cover" />
+                  <TripImage src={trip.image} alt={trip.title} fill className="object-cover" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-heading text-sm font-semibold text-navy">
@@ -99,11 +99,13 @@ export function TripCalendar({ departures }: { departures: UpcomingDeparture[] }
                     {trip.destination} · {trip.nights}N
                   </p>
                   <p className="flex items-center gap-2 text-xs">
-                    <span className="font-semibold text-navy">{formatPrice(trip.price)}</span>
-                    <span className="inline-flex items-center gap-1 text-muted-foreground">
-                      <Users className="size-3" />
-                      {trip.seatsLeft} left
-                    </span>
+                    <span className="font-semibold text-navy">{formatPriceOrRequest(trip.price)}</span>
+                    {trip.seatsLeft !== undefined && (
+                      <span className="inline-flex items-center gap-1 text-muted-foreground">
+                        <Users className="size-3" />
+                        {trip.seatsLeft} left
+                      </span>
+                    )}
                   </p>
                 </div>
               </Link>

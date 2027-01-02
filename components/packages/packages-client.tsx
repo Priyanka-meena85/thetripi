@@ -70,8 +70,9 @@ export function PackagesClient({ packages }: { packages: TravelPackage[] }) {
     let list = packages.filter((pkg) => {
       if (region !== "all" && pkg.region !== region) return false;
       if (categories.length && !categories.some((c) => pkg.categories.includes(c))) return false;
-      if (maxBudget && pkg.price > Number(maxBudget)) return false;
-      if (minBudget && pkg.price < Number(minBudget)) return false;
+      // Trips without a price yet ("on request") stay in the list whatever the budget.
+      if (maxBudget && pkg.price !== undefined && pkg.price > Number(maxBudget)) return false;
+      if (minBudget && pkg.price !== undefined && pkg.price < Number(minBudget)) return false;
       if (afterDate && !pkg.startDates.some((d) => d >= afterDate)) return false;
       if (departureCity !== "any" && pkg.departureCity !== departureCity) return false;
       if (query) {
@@ -87,8 +88,9 @@ export function PackagesClient({ packages }: { packages: TravelPackage[] }) {
     });
 
     list = [...list].sort((a, b) => {
-      if (sort === "price-asc") return a.price - b.price;
-      if (sort === "price-desc") return b.price - a.price;
+      // Unpriced trips sort last either way.
+      if (sort === "price-asc") return (a.price ?? Infinity) - (b.price ?? Infinity);
+      if (sort === "price-desc") return (b.price ?? -1) - (a.price ?? -1);
       if (sort === "duration") return a.nights - b.nights;
       return b.reviewCount - a.reviewCount;
     });

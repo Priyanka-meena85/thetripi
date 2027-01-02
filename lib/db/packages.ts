@@ -11,21 +11,25 @@ type PackageRow = {
   region: string;
   departureCity: string;
   nights: number;
-  days: number;
-  price: number;
+  days: number | null;
+  price: number | null;
   oldPrice: number | null;
-  rating: number;
+  rating: number | null;
   reviewCount: number;
   seatsLeft: number | null;
   categories: string;
   badge: string | null;
-  image: string;
+  image: string | null;
   gallery: string;
   startDates: string;
-  overview: string;
+  overview: string | null;
   itinerary: string;
   inclusions: string;
   exclusions: string;
+  stays: string;
+  pricingTiers: string;
+  addOns: string;
+  termsSlug: string | null;
 };
 
 function toPackage(row: PackageRow): TravelPackage {
@@ -38,21 +42,25 @@ function toPackage(row: PackageRow): TravelPackage {
     region: row.region as Region,
     departureCity: row.departureCity,
     nights: row.nights,
-    days: row.days,
-    price: row.price,
+    days: row.days ?? undefined,
+    price: row.price ?? undefined,
     oldPrice: row.oldPrice ?? undefined,
-    rating: row.rating,
+    rating: row.rating ?? undefined,
     reviewCount: row.reviewCount,
     seatsLeft: row.seatsLeft ?? undefined,
     categories: JSON.parse(row.categories) as TripCategory[],
     badge: (row.badge ?? undefined) as TravelPackage["badge"],
-    image: row.image,
+    image: row.image ?? undefined,
     gallery: JSON.parse(row.gallery),
     startDates: JSON.parse(row.startDates),
-    overview: row.overview,
+    overview: row.overview ?? undefined,
     itinerary: JSON.parse(row.itinerary),
     inclusions: JSON.parse(row.inclusions),
     exclusions: JSON.parse(row.exclusions),
+    stays: JSON.parse(row.stays),
+    pricingTiers: JSON.parse(row.pricingTiers),
+    addOns: JSON.parse(row.addOns),
+    termsSlug: row.termsSlug ?? undefined,
   };
 }
 

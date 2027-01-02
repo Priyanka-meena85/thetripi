@@ -26,9 +26,8 @@ export async function IndiaJourneysBento() {
   const india = packages.filter((p) => p.region === "india");
   const tripsFor = (slug: string) =>
     india.filter((p) => p.destinationSlug === slug).length;
-  const fromPrice = india.length
-    ? Math.min(...india.map((p) => p.price))
-    : null;
+  const prices = india.flatMap((p) => (p.price === undefined ? [] : [p.price]));
+  const fromPrice = prices.length ? Math.min(...prices) : null;
 
   const [lead, second, third, ...rest] = dests;
 
